@@ -28,8 +28,8 @@ permissions:
 env:
   # Pre-existing findings on main (see frontend/README.md > Staging).
   # CI fails only if these numbers go UP; lower them as findings are fixed.
-  TSC_BASELINE_ERRORS: 15
-  LINT_BASELINE_ERRORS: 464
+  TSC_BASELINE_ERRORS: 12
+  LINT_BASELINE_ERRORS: 448
 
 jobs:
   verify:
