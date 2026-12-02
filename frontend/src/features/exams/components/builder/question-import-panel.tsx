@@ -110,7 +110,7 @@ function Step({
   return (
     <li className="flex flex-col gap-3 rounded-lg border border-border p-4">
       <div className="flex items-center gap-2.5">
-        <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary text-xs font-semibold text-primary-foreground">
+        <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary text-xs font-semibold text-primary-foreground shadow-md shadow-primary/25 transition-all hover:bg-primary/90 active:scale-[0.98] motion-reduce:active:scale-100">
           {n}
         </span>
         <span className="font-medium text-sm">{title}</span>
@@ -267,7 +267,7 @@ export const QuestionImportPanel = memo(function QuestionImportPanel({
   const examMismatch = form?.formExamId != null && form.formExamId !== examId;
 
   return (
-    <section className="bg-card border border-border rounded-xl">
+    <section className="rounded-2xl bg-card shadow-sm ring-1 ring-border/50">
       <div className="p-6 pb-4">
         <h3 className="font-semibold flex items-center gap-2">
           <FileSpreadsheet className="w-5 h-5 text-primary" /> Import from question form
@@ -287,7 +287,7 @@ export const QuestionImportPanel = memo(function QuestionImportPanel({
             type="button"
             onClick={onDownloadForm}
             disabled={downloadBusy}
-            className="inline-flex items-center justify-center gap-2 px-3 py-2 rounded-lg border border-border hover:bg-accent text-sm disabled:opacity-50"
+            className="inline-flex items-center justify-center gap-2 px-3 py-2 rounded-xl border border-border text-sm disabled:opacity-50 bg-card shadow-sm transition-all hover:border-primary/45 active:scale-[0.98] motion-reduce:active:scale-100 hover:bg-accent/55"
           >
             {downloadBusy ? (
               <Loader2 className="w-4 h-4 animate-spin" />
@@ -425,7 +425,7 @@ export const QuestionImportPanel = memo(function QuestionImportPanel({
               type="button"
               onClick={onImport}
               disabled={status !== "valid" || importBusy}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-primary text-primary-foreground disabled:opacity-50"
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-primary text-primary-foreground disabled:opacity-50 shadow-md shadow-primary/25 transition-all hover:bg-primary/90 active:scale-[0.98] motion-reduce:active:scale-100"
             >
               {importBusy && <Loader2 className="w-4 h-4 animate-spin" />}
               {importBusy
@@ -434,7 +434,7 @@ export const QuestionImportPanel = memo(function QuestionImportPanel({
             </button>
             <FilePicker
               onFile={onFile}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-border hover:bg-accent text-sm"
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-border text-sm bg-card shadow-sm transition-all hover:border-primary/45 active:scale-[0.98] motion-reduce:active:scale-100 hover:bg-accent/55"
             >
               <Upload className="w-4 h-4" />
               {status === "invalid" ? "Upload corrected file" : "Upload a different file"}
