@@ -1,50 +1,38 @@
 import { brand } from "../../../core/config/brand";
-import { cn } from "../ui/utils";
+import { AppBackground } from "./app-background";
 
 type SchoolBackgroundProps = {
-  /** Stronger overlay on workspace pages for readability over data tables. */
+  /** Kept for call-site compatibility; both variants use the static page layer. */
   variant?: "public" | "workspace";
-  /** Pin to viewport (public marketing pages). */
+  /** Kept for call-site compatibility; the page layer is always viewport-fixed. */
   fixed?: boolean;
+  /** Faint campus photo above the page layer (public landing only). */
+  campus?: boolean;
   className?: string;
 };
 
 /**
- * Campus backdrop rendered as an "etched plate": the photo is desaturated,
- * blended into the paper background, and finished with the ruled dot grid
- * and grain. Replace the image at `brand.schoolCampusImage`.
+ * Page backdrop: the static `.app-page-background` layer, optionally with the
+ * campus photo (`brand.schoolCampusImage`) at very low opacity. Nothing here
+ * animates.
  */
 export function SchoolBackground({
   variant = "public",
-  fixed = false,
+  campus = false,
   className,
 }: SchoolBackgroundProps) {
-  const overlay =
-    variant === "workspace"
-      ? "bg-background/92 dark:bg-background/93"
-      : "bg-background/80 dark:bg-background/86";
+  const showCampus = campus && variant === "public";
 
   return (
-    <div
-      className={cn(
-        "pointer-events-none inset-0 z-0 overflow-hidden",
-        fixed ? "fixed" : "absolute",
-        className,
+    <>
+      <AppBackground className={className} />
+      {showCampus && (
+        <div
+          aria-hidden
+          className="pointer-events-none fixed inset-0 z-0 bg-cover bg-center bg-no-repeat opacity-[0.1] grayscale dark:opacity-[0.07]"
+          style={{ backgroundImage: `url(${brand.schoolCampusImage})` }}
+        />
       )}
-      aria-hidden
-    >
-      <div
-        className="absolute inset-0 bg-cover bg-center bg-no-repeat opacity-70 mix-blend-luminosity grayscale"
-        style={{ backgroundImage: `url(${brand.schoolCampusImage})` }}
-      />
-
-      <div className={cn("absolute inset-0", overlay)} />
-
-      <div className={cn("ambient-bg", variant === "workspace" && "ambient-bg--workspace")} />
-
-      <div className="grid-background !absolute" />
-
-      <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-background/70" />
-    </div>
+    </>
   );
 }

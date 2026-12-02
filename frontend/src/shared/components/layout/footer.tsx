@@ -6,8 +6,8 @@ export function Footer() {
   const currentYear = new Date().getFullYear();
 
   return (
-    <footer className="mt-auto border-t border-border/70 bg-card/60">
-      <div className="container mx-auto px-4 py-10 sm:px-6 lg:px-8">
+    <footer className="mt-auto px-3 pb-3 pt-6 sm:px-4 lg:px-6">
+      <div className="float-surface mx-auto max-w-7xl rounded-3xl border border-border/60 bg-card/90 px-5 py-8 shadow-lg backdrop-blur-md sm:px-8 sm:py-10">
         <div className="grid gap-8 sm:grid-cols-[1fr_auto_auto] sm:items-start">
           <div>
             <div className="flex items-center gap-3">
@@ -58,8 +58,8 @@ export function Footer() {
             </p>
             <div className="flex items-center gap-3">
               <div className="logo-duo">
-                <InstitutionLogo className="h-10 w-10 rounded-md border border-border bg-card p-1" />
-                <DepartmentLogo className="h-10 w-10 rounded-md border border-border bg-card p-1" />
+                <InstitutionLogo className="h-10 w-10 rounded-xl border border-border bg-card p-1" />
+                <DepartmentLogo className="h-10 w-10 rounded-xl border border-border bg-card p-1" />
               </div>
               <div className="text-xs leading-relaxed text-muted-foreground">
                 <p className="font-medium text-foreground">{brand.institutionName}</p>

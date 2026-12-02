@@ -13,8 +13,8 @@ type PublicLayoutProps = {
 export function PublicLayout({ children, centered = true }: PublicLayoutProps) {
   return (
     <div className="relative flex min-h-screen flex-col">
-      <SchoolBackground variant="public" fixed />
-      <span className="relative z-10 h-16" aria-hidden />
+      <SchoolBackground variant="public" fixed campus />
+      <span className="relative z-10 h-[calc(3.75rem+env(safe-area-inset-top,0px))]" aria-hidden />
       <div className="relative z-10 flex min-h-screen flex-col">
         <Header />
         <main
