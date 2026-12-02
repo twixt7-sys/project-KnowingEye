@@ -1,5 +1,53 @@
 import type { Config } from "tailwindcss";
-import colors from "tailwindcss/colors";
+
+/**
+ * Tremor ignores the shadcn `--chart-*` tokens and reads its own
+ * `tremor` / `dark-tremor` colour scale. Both scales are derived here from the
+ * live theme variables (src/styles/theme.css, injected per palette by
+ * src/core/theme), so Tremor cards, tooltips, axes and legends follow the
+ * active palette and light/dark mode with no per-component work. Because the
+ * variables themselves switch on `.dark`, `tremor` and `dark-tremor` resolve
+ * to the same expressions.
+ *
+ * Series colours: Tremor's `colors={[...]}` accepts any non-built-in name and
+ * turns it into `fill-<name>` / `bg-<name>` / `stroke-<name>` / `text-<name>`
+ * (see the safelist in src/styles/tremor.css), so `colors={["chart-1"]}` or
+ * `["primary"]` paint with the live palette.
+ */
+const mixed = (colorVar: string, percent: number, withVar: string) =>
+  `color-mix(in srgb, var(${colorVar}) ${percent}%, var(${withVar}))`;
+
+const tremorColors = {
+  brand: {
+    faint: mixed("--primary", 8, "--card"),
+    muted: mixed("--primary", 25, "--card"),
+    subtle: mixed("--primary", 60, "--card"),
+    DEFAULT: "var(--primary)",
+    emphasis: mixed("--primary", 82, "--foreground"),
+    inverted: "var(--primary-foreground)",
+  },
+  background: {
+    muted: "var(--surface-tint)",
+    subtle: "var(--muted)",
+    DEFAULT: "var(--card)",
+    emphasis: mixed("--foreground", 80, "--card"),
+  },
+  border: {
+    DEFAULT: "var(--border)",
+  },
+  ring: {
+    DEFAULT: "var(--border)",
+  },
+  content: {
+    subtle: mixed("--muted-foreground", 70, "--card"),
+    DEFAULT: "var(--muted-foreground)",
+    emphasis: mixed("--foreground", 85, "--card"),
+    strong: "var(--foreground)",
+    inverted: "var(--card)",
+  },
+};
+
+const shadow = "color-mix(in srgb, var(--foreground) 10%, transparent)";
 
 const config: Config = {
   content: ["./src/**/*.{js,ts,jsx,tsx}"],
@@ -8,80 +56,21 @@ const config: Config = {
     current: "currentColor",
     extend: {
       colors: {
-        tremor: {
-          brand: {
-            faint: colors.blue[50],
-            muted: colors.blue[200],
-            subtle: colors.blue[400],
-            DEFAULT: colors.blue[600],
-            emphasis: colors.blue[700],
-            inverted: colors.white,
-          },
-          background: {
-            muted: colors.gray[50],
-            subtle: colors.gray[100],
-            DEFAULT: colors.white,
-            emphasis: colors.gray[700],
-          },
-          border: {
-            DEFAULT: colors.gray[200],
-          },
-          ring: {
-            DEFAULT: colors.gray[200],
-          },
-          content: {
-            subtle: colors.gray[400],
-            DEFAULT: colors.gray[500],
-            emphasis: colors.gray[700],
-            strong: colors.gray[900],
-            inverted: colors.white,
-          },
-        },
-        "dark-tremor": {
-          brand: {
-            faint: "#0B1229",
-            muted: colors.blue[950],
-            subtle: colors.blue[800],
-            DEFAULT: colors.blue[500],
-            emphasis: colors.blue[400],
-            inverted: colors.blue[950],
-          },
-          background: {
-            muted: "#131A2B",
-            subtle: colors.gray[800],
-            DEFAULT: colors.gray[900],
-            emphasis: colors.gray[300],
-          },
-          border: {
-            DEFAULT: colors.gray[800],
-          },
-          ring: {
-            DEFAULT: colors.gray[800],
-          },
-          content: {
-            subtle: colors.gray[600],
-            DEFAULT: colors.gray[500],
-            emphasis: colors.gray[200],
-            strong: colors.gray[50],
-            inverted: colors.gray[950],
-          },
-        },
+        tremor: tremorColors,
+        "dark-tremor": tremorColors,
       },
       boxShadow: {
-        "tremor-input": "0 1px 2px 0 rgb(0 0 0 / 0.05)",
-        "tremor-card":
-          "0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1)",
-        "tremor-dropdown":
-          "0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1)",
-        "dark-tremor-input": "0 1px 2px 0 rgb(0 0 0 / 0.05)",
-        "dark-tremor-card":
-          "0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1)",
+        "tremor-input": `0 1px 2px 0 ${shadow}`,
+        "tremor-card": `0 1px 3px 0 ${shadow}, 0 1px 2px -1px ${shadow}`,
+        "tremor-dropdown": `0 4px 6px -1px ${shadow}, 0 2px 4px -2px ${shadow}`,
+        "dark-tremor-input": "0 1px 2px 0 rgb(0 0 0 / 0.2)",
+        "dark-tremor-card": "0 1px 3px 0 rgb(0 0 0 / 0.3), 0 1px 2px -1px rgb(0 0 0 / 0.3)",
         "dark-tremor-dropdown":
-          "0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1)",
+          "0 4px 6px -1px rgb(0 0 0 / 0.35), 0 2px 4px -2px rgb(0 0 0 / 0.35)",
       },
       borderRadius: {
-        "tremor-small": "0.375rem",
-        "tremor-default": "0.5rem",
+        "tremor-small": "calc(var(--radius) - 4px)",
+        "tremor-default": "var(--radius)",
         "tremor-full": "9999px",
       },
       fontSize: {
