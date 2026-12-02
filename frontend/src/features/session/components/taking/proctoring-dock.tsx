@@ -40,8 +40,8 @@ const DOCK_POSITIONS: {
 }[] = [
   { id: "bottom-right", label: "Bottom right", className: "bottom-4 right-4", icon: CornerDownRight },
   { id: "bottom-left", label: "Bottom left", className: "bottom-4 left-4", icon: CornerDownLeft },
-  { id: "top-right", label: "Top right", className: "top-20 right-4", icon: CornerUpRight },
-  { id: "top-left", label: "Top left", className: "top-20 left-4", icon: CornerUpLeft },
+  { id: "top-right", label: "Top right", className: "top-36 right-4", icon: CornerUpRight },
+  { id: "top-left", label: "Top left", className: "top-36 left-4", icon: CornerUpLeft },
   { id: "inline", label: "Below progress", className: "", icon: PinIcon },
 ];
 
@@ -182,7 +182,7 @@ export function ProctoringDock({
                         : "bg-muted text-muted-foreground"
                     }`}
                   >
-                    <div className="w-1.5 h-1.5 rounded-full bg-primary-foreground animate-pulse" />
+                    <div className="w-1.5 h-1.5 rounded-full bg-primary-foreground animate-pulse motion-reduce:animate-none" />
                     {monitoring.status === "live"
                       ? "Live"
                       : monitoring.status === "fallback-rest"

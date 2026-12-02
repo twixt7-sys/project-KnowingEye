@@ -25,7 +25,7 @@ export function Footer() {
           </div>
 
           <nav aria-label="Footer">
-            <p className="mb-3 font-mono text-[0.625rem] font-medium uppercase tracking-[0.18em] text-muted-foreground/70">
+            <p className="mb-3 font-mono text-[0.625rem] font-medium uppercase tracking-[0.18em] text-muted-foreground">
               Explore
             </p>
             <ul className="space-y-2 text-sm text-muted-foreground">
@@ -53,7 +53,7 @@ export function Footer() {
           </nav>
 
           <div>
-            <p className="mb-3 font-mono text-[0.625rem] font-medium uppercase tracking-[0.18em] text-muted-foreground/70">
+            <p className="mb-3 font-mono text-[0.625rem] font-medium uppercase tracking-[0.18em] text-muted-foreground">
               Institution
             </p>
             <div className="flex items-center gap-3">
@@ -73,7 +73,7 @@ export function Footer() {
           <p className="font-mono text-[0.6875rem] tracking-[0.06em] text-muted-foreground">
             © {currentYear} {brand.appName} — all rights reserved
           </p>
-          <p className="font-mono text-[0.6875rem] tracking-[0.06em] text-muted-foreground/70">
+          <p className="font-mono text-[0.6875rem] tracking-[0.06em] text-muted-foreground">
             fair assessment · academic integrity
           </p>
         </div>

@@ -169,9 +169,7 @@ export function IndexCard({
     >
       <div className="flex items-center justify-between">
         <AccentChip icon={icon} accent={key} />
-        <span className="font-mono text-xs tracking-[0.14em] text-muted-foreground/70">
-          {index}
-        </span>
+        <span className="font-mono text-xs tracking-[0.14em] text-muted-foreground">{index}</span>
       </div>
       <h3 className="mt-4 font-serif text-lg font-semibold tracking-tight sm:text-xl">{title}</h3>
       <div className="mt-3 flex-1">{children}</div>

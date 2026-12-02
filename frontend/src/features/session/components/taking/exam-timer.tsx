@@ -15,7 +15,7 @@ export function ExamTimer({ seconds, paused = false }: { seconds: number; paused
   const tone = paused
     ? "bg-muted text-muted-foreground"
     : seconds <= 60
-      ? "bg-status-alert/12 text-status-alert animate-pulse"
+      ? "bg-status-alert/12 text-status-alert animate-pulse motion-reduce:animate-none"
       : seconds <= 300
         ? "bg-status-watch/12 text-status-watch"
         : "bg-primary/10 text-primary";

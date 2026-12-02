@@ -84,7 +84,7 @@ export function WorkspaceTopBar({
                 className={cn(
                   "flex h-10 w-10 items-center justify-center rounded-full",
                   FLOAT_SURFACE,
-                  "[&_button[aria-expanded]]:h-full [&_button[aria-expanded]]:w-full [&_button[aria-expanded]]:rounded-full [&_button[aria-expanded]]:border-transparent [&_button[aria-expanded]]:bg-transparent",
+                  "[&>div]:h-full [&>div]:w-full [&_button[aria-expanded]]:h-full [&_button[aria-expanded]]:w-full [&_button[aria-expanded]]:rounded-full [&_button[aria-expanded]]:border-transparent [&_button[aria-expanded]]:bg-transparent",
                 )}
               >
                 <WorkspaceAlertsBell />

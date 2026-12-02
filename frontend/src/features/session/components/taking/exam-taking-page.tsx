@@ -1,7 +1,14 @@
 import { AlertTriangle, Loader2 } from "@/shared/icons";
-import { useEffect } from "react";
+import { useRef } from "react";
 
 import { Button } from "@/shared/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/shared/components/ui/dialog";
 
 import { ExamPausedOverlay } from "@/features/session/components/taking/exam-paused-overlay";
 import { ExamTerminatedScreen } from "@/features/session/components/taking/exam-terminated-screen";
@@ -50,16 +57,8 @@ export function ExamTakingPage() {
     handleSubmit,
   } = useExamTaking();
 
-  // Submit confirmation: Escape dismisses it and focus moves into it while it is open.
-  useEffect(() => {
-    if (!showSubmitModal) return;
-    document.getElementById("submit-exam-continue")?.focus();
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setShowSubmitModal(false);
-    };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [showSubmitModal, setShowSubmitModal]);
+  // Remember what opened the submit confirmation so focus can go back to it on close.
+  const submitOpenerRef = useRef<HTMLElement | null>(null);
 
   if (loading) {
     return (
@@ -107,6 +106,9 @@ export function ExamTakingPage() {
   // lives in it) but is inert - not focusable or editable - behind the overlay.
   // React 18 has no boolean `inert` prop, so it goes in as a plain attribute.
   // Inert behind the pause overlay and behind the submit confirmation (aria-modal alone does not trap Tab).
+  // An open floating dock at the bottom would cover the question's Next button; leave room to scroll past it.
+  const reserveForDock =
+    monitoringEnabled && feedOpen && (dockPosition === "bottom-right" || dockPosition === "bottom-left");
   const behindOverlay = paused || showSubmitModal;
   const inertProps = behindOverlay ? ({ inert: "" } as Record<string, string>) : {};
 
@@ -120,14 +122,17 @@ export function ExamTakingPage() {
       timeRemaining={attempt.timeRemaining}
       paused={paused}
       submitting={submitting}
-      onSubmitClick={() => setShowSubmitModal(true)}
+      onSubmitClick={() => {
+        submitOpenerRef.current = document.activeElement as HTMLElement | null;
+        setShowSubmitModal(true);
+      }}
     >
       {paused && (
         <ExamPausedOverlay reason={pauseReason} secondsRemaining={attempt.timeRemaining} />
       )}
 
       <div
-        className="container mx-auto px-4 py-6"
+        className={`container mx-auto px-4 py-6 ${reserveForDock ? "pb-[24.5rem]" : ""}`}
         aria-hidden={behindOverlay || undefined}
         {...inertProps}
       >
@@ -200,70 +205,66 @@ export function ExamTakingPage() {
         />
       )}
 
-      {showSubmitModal && !paused && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4"
-          onClick={() => setShowSubmitModal(false)}
+      <Dialog open={showSubmitModal && !paused} onOpenChange={setShowSubmitModal}>
+        <DialogContent
+          className="max-w-md gap-0 rounded-2xl p-6"
+          onOpenAutoFocus={(e) => {
+            e.preventDefault();
+            document.getElementById("submit-exam-continue")?.focus();
+          }}
+          onCloseAutoFocus={(e) => {
+            e.preventDefault();
+            submitOpenerRef.current?.focus();
+          }}
         >
-          {/* biome-ignore lint/a11y/useSemanticElements: styled modal card; a native <dialog> would change focus/backdrop behaviour */}
-          <div
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="submit-exam-title"
-            className="w-full max-w-md rounded-2xl bg-card p-6 shadow-xl ring-1 ring-border/50"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="text-center mb-6">
-              <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-primary/10 text-primary">
-                <AlertTriangle className="h-8 w-8" />
-              </div>
-              <h3 id="submit-exam-title" className="text-2xl font-semibold mb-2">
-                Submit Exam?
-              </h3>
-              <p className="text-muted-foreground">
-                Are you sure you want to submit your exam? This action cannot be undone.
-              </p>
+          <DialogHeader className="mb-6 items-center text-center sm:text-center">
+            <div className="mb-2 flex h-16 w-16 items-center justify-center rounded-2xl bg-primary/10 text-primary">
+              <AlertTriangle className="h-8 w-8" />
             </div>
+            <DialogTitle className="text-2xl font-semibold">Submit Exam?</DialogTitle>
+            <DialogDescription className="text-base">
+              Are you sure you want to submit your exam? This action cannot be undone.
+            </DialogDescription>
+          </DialogHeader>
 
-            <div className="mb-6 rounded-xl bg-muted/50 p-4 ring-1 ring-border/40">
-              <div className="grid grid-cols-2 gap-4 text-sm">
-                <div>
-                  <span className="text-muted-foreground">Answered:</span>
-                  <div className="font-medium">
-                    {answeredCount}/{questions.length}
-                  </div>
-                </div>
-                <div>
-                  <span className="text-muted-foreground">Unanswered:</span>
-                  <div className="font-medium text-status-watch">
-                    {questions.length - answeredCount}
-                  </div>
+          <div className="mb-6 rounded-xl bg-muted/50 p-4 ring-1 ring-border/40">
+            <div className="grid grid-cols-2 gap-4 text-sm">
+              <div>
+                <span className="text-muted-foreground">Answered:</span>
+                <div className="font-medium">
+                  {answeredCount}/{questions.length}
                 </div>
               </div>
-            </div>
-
-            <div className="flex gap-3">
-              <Button
-                type="button"
-                id="submit-exam-continue"
-                variant="outline"
-                onClick={() => setShowSubmitModal(false)}
-                className="h-11 flex-1"
-              >
-                Continue Exam
-              </Button>
-              <Button
-                type="button"
-                onClick={() => void handleSubmit()}
-                disabled={submitting}
-                className="h-11 flex-1"
-              >
-                {submitting ? <Loader2 className="w-4 h-4 animate-spin mx-auto" /> : "Submit Now"}
-              </Button>
+              <div>
+                <span className="text-muted-foreground">Unanswered:</span>
+                <div className="font-medium text-status-watch">
+                  {questions.length - answeredCount}
+                </div>
+              </div>
             </div>
           </div>
-        </div>
-      )}
+
+          <div className="flex gap-3">
+            <Button
+              type="button"
+              id="submit-exam-continue"
+              variant="outline"
+              onClick={() => setShowSubmitModal(false)}
+              className="h-11 flex-1"
+            >
+              Continue Exam
+            </Button>
+            <Button
+              type="button"
+              onClick={() => void handleSubmit()}
+              disabled={submitting}
+              className="h-11 flex-1"
+            >
+              {submitting ? <Loader2 className="w-4 h-4 animate-spin mx-auto" /> : "Submit Now"}
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
     </FocusShell>
   );
 }

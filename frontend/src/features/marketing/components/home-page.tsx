@@ -90,7 +90,7 @@ export function HomePage() {
               <div className="flex items-start justify-between">
                 <AccentChip icon={portal.icon} accent={portal.accent} className="h-12 w-12" />
                 <span
-                  className="font-mono text-xs tracking-[0.14em] text-muted-foreground/70"
+                  className="font-mono text-xs tracking-[0.14em] text-muted-foreground"
                   aria-hidden
                 >
                   {portal.index}

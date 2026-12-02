@@ -109,7 +109,7 @@ export function WorkspaceLayout({ role, variant = "default", children }: Workspa
               <p className="truncate font-serif text-[0.9375rem] font-semibold leading-tight tracking-tight">
                 {brand.appName}
               </p>
-              <p className="truncate font-mono text-[0.625rem] uppercase tracking-[0.14em] text-sidebar-foreground/60">
+              <p className="truncate font-mono text-[0.625rem] uppercase tracking-[0.14em] text-sidebar-foreground/75">
                 {meta.subtitle}
               </p>
             </div>
@@ -118,7 +118,7 @@ export function WorkspaceLayout({ role, variant = "default", children }: Workspa
 
         <nav className="min-h-0 flex-1 space-y-1 overflow-y-auto p-2">
           {!isCollapsed && (
-            <p className="mb-2 px-3 pt-1 font-mono text-[0.625rem] font-medium uppercase tracking-[0.18em] text-sidebar-foreground/50">
+            <p className="mb-2 px-3 pt-1 font-mono text-[0.625rem] font-medium uppercase tracking-[0.18em] text-sidebar-foreground/75">
               {meta.title}
             </p>
           )}
@@ -181,7 +181,7 @@ export function WorkspaceLayout({ role, variant = "default", children }: Workspa
                 <span className="block truncate text-sm font-medium leading-tight">
                   {user.username}
                 </span>
-                <span className="block truncate font-mono text-[0.625rem] uppercase tracking-[0.12em] text-sidebar-foreground/60">
+                <span className="block truncate font-mono text-[0.625rem] uppercase tracking-[0.12em] text-sidebar-foreground/75">
                   {user.role}
                 </span>
               </span>

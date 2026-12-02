@@ -158,7 +158,7 @@ export function SchoolYearSection() {
             data={chartData}
             index="year"
             categories={["Pass rate", "Avg score", "Flagged rate"]}
-            colors={["status-safe", "chart-1", "status-alert"]}
+            colors={["status-safe", "status-watch", "status-alert"]}
             yAxisWidth={40}
             showAnimation
             valueFormatter={(v) => `${v.toFixed(0)}%`}

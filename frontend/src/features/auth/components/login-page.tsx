@@ -204,9 +204,7 @@ export function LoginPage() {
                 aria-selected={tab.active}
                 onClick={tab.onSelect}
                 className={`rounded-md text-[1.5rem] font-semibold tracking-tight outline-none transition-colors duration-300 focus-visible:ring-[3px] focus-visible:ring-ring/50 sm:text-[1.625rem] ${
-                  tab.active
-                    ? "text-foreground"
-                    : "text-muted-foreground/50 hover:text-muted-foreground"
+                  tab.active ? "text-foreground" : "text-muted-foreground hover:text-foreground"
                 }`}
               >
                 {tab.label}

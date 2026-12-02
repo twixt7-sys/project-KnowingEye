@@ -115,7 +115,7 @@ export function IrisGauge({
               style={{ fontSize: size * 0.22 }}
             >
               {displayValue}
-              <span className="text-[0.55em] opacity-70">{suffix}</span>
+              <span className="text-[0.55em] opacity-90">{suffix}</span>
             </span>
           )}
         </div>

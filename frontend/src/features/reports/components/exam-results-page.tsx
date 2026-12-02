@@ -339,8 +339,8 @@ export function ExamResultsPage() {
                   data={scoreComparisonData}
                   index="label"
                   categories={["Score"]}
-                  colors={["blue"]}
-                  yAxisWidth={40}
+                  colors={["chart-1"]}
+                  yAxisWidth={48}
                   showAnimation
                   valueFormatter={(v) => `${v.toFixed(0)}%`}
                 />
@@ -377,8 +377,8 @@ export function ExamResultsPage() {
                     data={eventChartData}
                     index="name"
                     categories={["Events"]}
-                    colors={["amber"]}
-                    yAxisWidth={40}
+                    colors={["status-watch"]}
+                    yAxisWidth={140}
                     showAnimation
                     layout="vertical"
                   />
@@ -396,7 +396,7 @@ export function ExamResultsPage() {
                     data={alertSeverityData}
                     index="name"
                     category="value"
-                    colors={["emerald", "amber", "red"]}
+                    colors={["status-safe", "status-watch", "status-alert"]}
                     showAnimation
                   />
                 </section>

@@ -295,7 +295,7 @@ export function ReportsPage() {
                 data={series}
                 index="day"
                 categories={["sessions", "alerts", "behaviors"]}
-                colors={["chart-1", "status-alert", "status-watch"]}
+                colors={["chart-3", "status-alert", "status-watch"]}
                 yAxisWidth={40}
                 showAnimation
               />
@@ -311,7 +311,7 @@ export function ReportsPage() {
                 data={eventsData}
                 index="name"
                 category="value"
-                colors={["chart-1", "chart-2", "chart-3", "chart-4", "chart-5", "care"]}
+                colors={["chart-1", "chart-3", "care", "chart-5", "chart-2", "chart-4"]}
                 showAnimation
               />
             </ChartCard>
@@ -346,8 +346,8 @@ export function ReportsPage() {
                   data={departmentScoreData}
                   index="department"
                   categories={["Avg score", "Pass rate"]}
-                  colors={["chart-1", "status-safe"]}
-                  yAxisWidth={40}
+                  colors={["chart-1", "chart-3"]}
+                  yAxisWidth={48}
                   showAnimation
                   valueFormatter={(v) => `${v.toFixed(0)}%`}
                 />
@@ -362,7 +362,7 @@ export function ReportsPage() {
                   data={departmentSessionsData}
                   index="department"
                   categories={["Sessions", "Alerts"]}
-                  colors={["chart-2", "status-alert"]}
+                  colors={["chart-3", "status-alert"]}
                   yAxisWidth={40}
                   showAnimation
                 />

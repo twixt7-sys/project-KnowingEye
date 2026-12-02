@@ -167,7 +167,7 @@ export function AboutPage() {
               className="relative rounded-3xl border border-border/60 bg-card/90 p-6 pt-7 text-center shadow-sm backdrop-blur-sm transition-shadow hover:shadow-lg"
             >
               <span
-                className="absolute left-4 top-3 font-mono text-xs tracking-[0.14em] text-muted-foreground/70"
+                className="absolute left-4 top-3 font-mono text-xs tracking-[0.14em] text-muted-foreground"
                 aria-hidden
               >
                 {String(i + 1).padStart(2, "0")}

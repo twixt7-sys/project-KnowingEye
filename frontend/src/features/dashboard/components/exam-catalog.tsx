@@ -277,9 +277,10 @@ export function ExamCatalog({ view, exams, loading, error, onRetry, onCreate }: 
                     onClick={() => setCategoryFilter(c.id)}
                     className={cn(
                       "rounded-full px-3 py-1 text-xs font-semibold transition-all active:scale-95 motion-reduce:transition-none motion-reduce:active:scale-100 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50",
+                      "border",
                       active
-                        ? "bg-primary text-primary-foreground shadow-md shadow-primary/25"
-                        : "bg-muted/60 text-muted-foreground ring-1 ring-border/50 hover:bg-muted hover:text-foreground",
+                        ? "border-transparent bg-primary text-primary-foreground shadow-md shadow-primary/25"
+                        : "border-border/50 bg-muted/60 text-muted-foreground hover:bg-muted hover:text-foreground",
                     )}
                   >
                     {c.name}
@@ -444,7 +445,7 @@ export function ExamCatalog({ view, exams, loading, error, onRetry, onCreate }: 
 function StatusPill({ status }: { status: string }) {
   const styles: Record<string, string> = {
     active: "bg-status-safe/12 text-status-safe",
-    draft: "bg-chart-5/12 text-chart-5",
+    draft: "bg-foreground/8 text-foreground ring-1 ring-inset ring-border",
     archived: "bg-muted text-muted-foreground",
   };
   const labels: Record<string, string> = { active: "published" };

@@ -229,7 +229,7 @@ export function FeaturesPage() {
               className="relative rounded-3xl border border-border/60 bg-card/90 p-5 shadow-sm backdrop-blur-sm sm:p-6"
             >
               <span
-                className="absolute right-5 top-5 font-mono text-xs tracking-[0.14em] text-muted-foreground/70"
+                className="absolute right-5 top-5 font-mono text-xs tracking-[0.14em] text-muted-foreground"
                 aria-hidden
               >
                 {String(i + 1).padStart(2, "0")}
