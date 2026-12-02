@@ -59,7 +59,7 @@ function SnapshotTile({
     <button
       type="button"
       onClick={() => onOpen(snapshot)}
-      className="group block w-full overflow-hidden rounded-lg border bg-card text-left transition hover:border-primary/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      className="group block w-full overflow-hidden rounded-xl bg-card text-left shadow-sm ring-1 ring-border/50 transition hover:ring-primary/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
     >
       <SnapshotImage snapshot={snapshot} className="aspect-[4/3] w-full object-cover" />
       <div className="px-2 py-1.5">
@@ -88,8 +88,11 @@ export function SessionEvidencePanel({ sessionId }: { sessionId: string }) {
   const termination = snapshots.filter((s) => s.kind === "termination");
 
   return (
-    <section className="mt-6 rounded-xl border bg-card p-4" aria-label="Evidence snapshots">
-      <h2 className="mb-1 flex items-center gap-2 font-semibold">
+    <section
+      className="mt-6 rounded-2xl bg-card p-4 shadow-sm ring-1 ring-border/50 sm:p-5"
+      aria-label="Evidence snapshots"
+    >
+      <h2 className="section-title mb-1 flex items-center gap-2">
         <Camera className="h-4 w-4" />
         Evidence snapshots
         {snapshots.length > 0 && (

@@ -21,6 +21,8 @@ import { useSessionPause } from "@/features/monitoring/hooks/use-session-pause";
 import { monitoringQueries } from "@/features/monitoring/queries/queries";
 import { monitoringKeys } from "@/features/monitoring/queries/keys";
 import { useConfirm } from "@/shared/components/common/confirm-dialog";
+import { PageShell } from "@/shared/components/layout/page-shell";
+import { MetricCard } from "@/shared/components/patterns/metric-card";
 import { Button } from "@/shared/components/ui/button";
 import { examMonitoringPath } from "@/features/monitoring/components/exam-overview";
 import { groupAlerts } from "@/shared/lib/alert-grouping";
@@ -147,28 +149,28 @@ export function SessionMonitorPage() {
   };
 
   return (
-    <div className="min-h-screen py-8">
-      <div className="container mx-auto px-4 sm:px-6 lg:px-8">
+    <PageShell accent="monitoring" enter>
+      <div>
         <Link
           to={backTo}
-          className="mb-4 inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground"
+          className="mb-4 inline-flex items-center gap-2 text-sm text-muted-foreground transition-colors hover:text-foreground"
         >
           <ArrowLeft className="h-4 w-4" /> Back to monitoring
         </Link>
 
-        <header className="mb-6 flex flex-wrap items-center justify-between gap-4">
-          <div>
-            <h1 className="text-3xl font-bold">Session inspector</h1>
-            <p className="text-sm text-muted-foreground">
+        <header className="page-header mb-5 flex flex-wrap items-end justify-between gap-4">
+          <div className="min-w-0">
+            <h1 className="page-title">Session inspector</h1>
+            <p className="mt-1.5 text-sm text-muted-foreground">
               Live observe · <code className="text-xs">{sessionId}</code> · {observer.status}
               {pauseControls.paused && (
-                <span className="status-pill ml-2 bg-status-watch/15 text-status-watch">
+                <span className="status-pill ml-2 bg-status-watch/12 text-status-watch">
                   Exam paused
                 </span>
               )}
             </p>
           </div>
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
             <Button variant="outline" size="sm" onClick={refreshHistory}>
               <RefreshCw className="h-4 w-4" />
               Refresh log
@@ -225,15 +227,15 @@ export function SessionMonitorPage() {
         />
 
         {error && (
-          <div className="mb-4 rounded-lg border border-destructive/30 bg-destructive/5 px-4 py-3 text-sm text-destructive">
+          <div className="mb-4 rounded-2xl bg-destructive/5 px-4 py-3 text-sm text-destructive ring-1 ring-destructive/30">
             {error}
           </div>
         )}
 
         <div className="grid gap-6 lg:grid-cols-3">
-          <div className="rounded-xl border bg-card p-4 lg:col-span-2">
-            <h2 className="mb-3 font-semibold">Live feed</h2>
-            <div className="relative aspect-video overflow-hidden rounded-lg bg-black">
+          <div className="min-w-0 rounded-2xl bg-card p-4 shadow-sm ring-1 ring-border/50 sm:p-5 lg:col-span-2">
+            <h2 className="section-title mb-3">Live feed</h2>
+            <div className="relative aspect-video overflow-hidden rounded-xl bg-black">
               {observer.snapshot ? (
                 <img
                   src={observer.snapshot}
@@ -246,9 +248,9 @@ export function SessionMonitorPage() {
                 </div>
               )}
             </div>
-            <div className="mt-4 flex items-center justify-between rounded-lg border border-primary/30 bg-primary/5 p-3">
+            <div className="module-accent-soft mt-4 flex items-center justify-between gap-3 rounded-2xl p-3.5 ring-1 ring-border/40">
               <div>
-                <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+                <p className="font-mono text-[0.65rem] font-medium uppercase tracking-[0.12em] text-muted-foreground">
                   Exam Behavior Index (live)
                 </p>
                 <p className="text-[0.7rem] text-muted-foreground">
@@ -257,7 +259,7 @@ export function SessionMonitorPage() {
               </div>
               <p
                 className={`text-2xl font-bold tabular-nums ${
-                  liveEbi != null && liveEbi < 80 ? "text-destructive" : ""
+                  liveEbi != null && liveEbi < 80 ? "text-status-alert" : ""
                 }`}
               >
                 {liveEbi === null ? "—" : `${liveEbi.toFixed(0)}%`}
@@ -268,19 +270,18 @@ export function SessionMonitorPage() {
                 const raw = metrics?.[m.key];
                 const val = typeof raw === "number" ? raw : null;
                 return (
-                  <div key={m.key} className="rounded-lg border p-3">
-                    <p className="text-xs text-muted-foreground">{m.label}</p>
-                    <p className="text-lg font-semibold">
-                      {val === null ? "-" : `${val.toFixed(0)}%`}
-                    </p>
-                  </div>
+                  <MetricCard
+                    key={m.key}
+                    label={m.label}
+                    value={val === null ? "-" : `${val.toFixed(0)}%`}
+                  />
                 );
               })}
             </div>
 
             {ebiReport && ebiReport.average != null && (
-              <div className="mt-4 rounded-lg border p-4">
-                <div className="flex items-baseline justify-between">
+              <div className="mt-4 rounded-2xl bg-muted/30 p-4 ring-1 ring-border/40">
+                <div className="flex items-baseline justify-between gap-3">
                   <div>
                     <h3 className="font-semibold">Session EBI (average)</h3>
                     <p className="font-mono text-[0.7rem] text-muted-foreground">
@@ -291,7 +292,7 @@ export function SessionMonitorPage() {
                   </div>
                   <p
                     className={`text-2xl font-bold tabular-nums ${
-                      ebiReport.average < 80 ? "text-destructive" : ""
+                      ebiReport.average < 80 ? "text-status-alert" : ""
                     }`}
                   >
                     {ebiReport.average.toFixed(1)}%
@@ -304,7 +305,7 @@ export function SessionMonitorPage() {
                     { label: "Upper body (Uₚ)", v: ebiReport.components.upper_body_presence },
                     { label: "Looking-away (G𝒸)", v: ebiReport.components.looking_away_compliance },
                   ].map((c) => (
-                    <div key={c.label} className="rounded-md bg-muted/40 px-2 py-1.5">
+                    <div key={c.label} className="rounded-xl bg-card px-2.5 py-2 ring-1 ring-border/40">
                       <dt className="text-[0.68rem] text-muted-foreground">{c.label}</dt>
                       <dd className="font-mono text-sm font-medium tabular-nums">
                         {c.v == null ? "n/e" : `${c.v.toFixed(0)}%`}
@@ -321,14 +322,14 @@ export function SessionMonitorPage() {
             )}
           </div>
 
-          <div className="flex flex-col rounded-xl border bg-card p-4">
-            <h2 className="mb-4 flex items-center gap-2 font-semibold">
+          <div className="flex min-w-0 flex-col rounded-2xl bg-card p-4 shadow-sm ring-1 ring-border/50 sm:p-5">
+            <h2 className="section-title mb-4 flex items-center gap-2">
               <AlertTriangle className="h-4 w-4" />
               Alerts
             </h2>
             <ul className="min-h-0 flex-1 space-y-2 overflow-y-auto text-sm">
               {historyAlertGroups.map((g) => (
-                <li key={g.key} className="rounded border px-3 py-2">
+                <li key={g.key} className="rounded-xl bg-muted/30 px-3 py-2 ring-1 ring-border/40">
                   <p className="font-medium">
                     {g.message}
                     {g.count > 1 && (
@@ -344,7 +345,7 @@ export function SessionMonitorPage() {
                         type="button"
                         disabled={resolvingGroup === g.key}
                         onClick={() => void handleResolveGroup(g.alertType, g.key)}
-                        className="text-xs text-status-safe hover:underline disabled:opacity-50"
+                        className="rounded-full bg-status-safe/10 px-2.5 py-0.5 text-xs font-semibold text-status-safe transition-colors hover:bg-status-safe/20 disabled:opacity-50"
                       >
                         {g.unresolvedIds.length > 1
                           ? `Resolve all (${g.unresolvedIds.length})`
@@ -355,7 +356,10 @@ export function SessionMonitorPage() {
                 </li>
               ))}
               {liveAlertGroups.map((g) => (
-                <li key={`live-${g.key}`} className="rounded border border-status-watch/30 px-3 py-2">
+                <li
+                  key={`live-${g.key}`}
+                  className="rounded-xl bg-status-watch/[0.06] px-3 py-2 ring-1 ring-status-watch/30"
+                >
                   <p className="font-medium">
                     {g.message}
                     {g.count > 1 && (
@@ -376,6 +380,6 @@ export function SessionMonitorPage() {
 
         {sessionId && <SessionEvidencePanel sessionId={sessionId} />}
       </div>
-    </div>
+    </PageShell>
   );
 }

@@ -112,7 +112,12 @@ export function LiveSessionCard({
   );
 
   return (
-    <div className={`surface-panel overflow-hidden ${hasAlerts ? "border-status-alert/40" : ""}`}>
+    <div
+      className={cn(
+        "overflow-hidden rounded-2xl bg-card shadow-sm ring-1",
+        hasAlerts ? "ring-status-alert/40" : "ring-border/50",
+      )}
+    >
       <div className="relative aspect-video bg-black">
         {observer.snapshot ? (
           <img
@@ -203,7 +208,7 @@ export function LiveSessionCard({
         </div>
       ) : (
         <div className={cn("space-y-3", large ? "p-5" : "p-4")}>
-          <div className="flex items-start justify-between gap-2">
+          <div className="flex min-h-6 items-center justify-between gap-2">
             <p className="min-w-0 truncate text-xs text-muted-foreground">{session.exam_title}</p>
             {hasAlerts && (
               <span className="status-pill shrink-0 bg-status-alert/12 text-status-alert">
@@ -212,7 +217,7 @@ export function LiveSessionCard({
             )}
           </div>
 
-          <dl className="grid grid-cols-3 divide-x divide-border/60 rounded-lg border border-border/70 bg-muted/25">
+          <dl className="grid grid-cols-3 divide-x divide-border/60 rounded-xl bg-muted/40 ring-1 ring-border/40">
             <div className={large ? "px-4 py-3" : "px-3 py-2"}>
               <dt
                 className="font-mono text-[0.6rem] uppercase tracking-[0.12em] text-muted-foreground"
@@ -220,12 +225,7 @@ export function LiveSessionCard({
               >
                 EBI
               </dt>
-              <dd
-                className={cn(
-                  "mt-0.5 font-mono font-medium tabular-nums",
-                  large ? "text-lg" : "text-sm",
-                )}
-              >
+              <dd className={cn("mt-0.5 font-bold tabular-nums", large ? "text-lg" : "text-sm")}>
                 {compliance == null ? "—" : `${compliance.toFixed(0)}%`}
               </dd>
             </div>
@@ -233,12 +233,7 @@ export function LiveSessionCard({
               <dt className="font-mono text-[0.6rem] uppercase tracking-[0.12em] text-muted-foreground">
                 Face
               </dt>
-              <dd
-                className={cn(
-                  "mt-0.5 font-mono font-medium tabular-nums",
-                  large ? "text-lg" : "text-sm",
-                )}
-              >
+              <dd className={cn("mt-0.5 font-bold tabular-nums", large ? "text-lg" : "text-sm")}>
                 {facePresence == null ? "—" : `${facePresence.toFixed(0)}%`}
               </dd>
             </div>
@@ -248,7 +243,7 @@ export function LiveSessionCard({
               </dt>
               <dd
                 className={cn(
-                  "mt-0.5 font-mono font-medium tabular-nums",
+                  "mt-0.5 font-bold tabular-nums",
                   large ? "text-lg" : "text-sm",
                   hasAlerts && "text-status-alert",
                 )}
