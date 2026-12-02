@@ -1,0 +1,142 @@
+name: Staging
+
+# Builds and verifies the frontend on every push/PR to `staging`, and publishes
+# a Vercel preview from pushes to `staging` when Vercel credentials exist.
+#
+# Repository configuration (Settings > Secrets and variables > Actions):
+#   secrets:   VERCEL_TOKEN, VERCEL_ORG_ID, VERCEL_PROJECT_ID   (optional; deploy is skipped without them)
+#   variables: STAGING_API_URL  absolute URL of the staging API, e.g. https://knowing-eye-staging.up.railway.app/api
+#              (baked into the bundle as VITE_API_BASE_URL; the WebSocket host is derived from it)
+# The staging API must list the preview origin in CORS_ALLOWED_ORIGINS.
+
+on:
+  push:
+    branches: [staging]
+    paths: ["frontend/**", ".github/workflows/staging.yml"]
+  pull_request:
+    branches: [staging]
+    paths: ["frontend/**", ".github/workflows/staging.yml"]
+  workflow_dispatch:
+
+concurrency:
+  group: staging-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  # Pre-existing findings on main (see frontend/README.md > Staging).
+  # CI fails only if these numbers go UP; lower them as findings are fixed.
+  TSC_BASELINE_ERRORS: 15
+  LINT_BASELINE_ERRORS: 464
+
+jobs:
+  verify:
+    name: Lint, test, build
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - run: npm ci --no-audit --no-fund
+
+      - name: Lint (no new Biome errors)
+        run: |
+          set -uo pipefail
+          npx --no-install biome check . 2>&1 | tee biome.log || true
+          COUNT=$(grep -oE "^Found [0-9]+ error" biome.log | grep -oE "[0-9]+" || echo 0)
+          echo "biome errors: $COUNT (baseline $LINT_BASELINE_ERRORS)"
+          if [ "$COUNT" -gt "$LINT_BASELINE_ERRORS" ]; then
+            echo "::error::Biome errors increased from $LINT_BASELINE_ERRORS to $COUNT"
+            exit 1
+          fi
+
+      - name: Type check (no new errors)
+        run: |
+          set -uo pipefail
+          npx --no-install tsc -p tsconfig.app.json --noEmit --ignoreDeprecations 6.0 | tee tsc.log || true
+          COUNT=$(grep -c "error TS" tsc.log || true)
+          echo "tsc errors: $COUNT (baseline $TSC_BASELINE_ERRORS)"
+          if [ "$COUNT" -gt "$TSC_BASELINE_ERRORS" ]; then
+            echo "::error::Type errors increased from $TSC_BASELINE_ERRORS to $COUNT"
+            exit 1
+          fi
+
+      - name: Unit tests
+        run: npm test
+
+      - name: Build
+        env:
+          VITE_API_BASE_URL: ${{ vars.STAGING_API_URL }}
+        run: npm run build
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: frontend-dist
+          path: frontend/dist
+          retention-days: 7
+
+  deploy-preview:
+    name: Vercel preview
+    needs: verify
+    if: github.event_name == 'push' && github.ref == 'refs/heads/staging'
+    runs-on: ubuntu-latest
+    env:
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+    steps:
+      - name: Check Vercel credentials
+        id: creds
+        run: |
+          if [ -n "$VERCEL_TOKEN" ] && [ -n "$VERCEL_ORG_ID" ] && [ -n "$VERCEL_PROJECT_ID" ]; then
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "present=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::Vercel secrets not set; skipping preview deploy (the build artifact is still uploaded by the verify job)."
+          fi
+
+      - uses: actions/checkout@v4
+        if: steps.creds.outputs.present == 'true'
+
+      - uses: actions/setup-node@v4
+        if: steps.creds.outputs.present == 'true'
+        with:
+          node-version: 22
+
+      - uses: actions/download-artifact@v4
+        if: steps.creds.outputs.present == 'true'
+        with:
+          name: frontend-dist
+          path: frontend/dist
+
+      - name: Assemble Vercel build output
+        if: steps.creds.outputs.present == 'true'
+        run: |
+          # Deploy the already-built, already-tested bundle as a prebuilt
+          # output so project root-directory settings in Vercel cannot change
+          # what ships. SPA fallback mirrors frontend/vercel.json.
+          mkdir -p .vercel/output/static
+          cp -R frontend/dist/. .vercel/output/static/
+          cat > .vercel/output/config.json <<'JSON'
+          { "version": 3, "routes": [ { "handle": "filesystem" }, { "src": "/(.*)", "dest": "/index.html" } ] }
+          JSON
+
+      - name: Deploy preview
+        if: steps.creds.outputs.present == 'true'
+        id: deploy
+        run: |
+          URL=$(npx --yes vercel@latest deploy --prebuilt --token "$VERCEL_TOKEN" \
+            --meta githubSha="$GITHUB_SHA" --meta githubBranch=staging)
+          echo "url=$URL" >> "$GITHUB_OUTPUT"
+          echo "### Staging preview" >> "$GITHUB_STEP_SUMMARY"
+          echo "$URL" >> "$GITHUB_STEP_SUMMARY"

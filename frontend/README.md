@@ -78,6 +78,35 @@ WebSocket monitoring URLs are built with `buildMonitoringWsUrl(sessionId)`.
 | `VITE_API_BASE_URL` | `/api` | REST base URL. Use `/api` (same-origin; Vite proxies to Django) so LAN devices work on any network. Use an absolute URL only when the API is on another host. |
 | `VITE_APP_NAME` | `Knowing Eye` | Display name |
 
+## Staging
+
+The `staging` branch is the deploy target for work that is not on `main` yet. Pushes and PRs to
+`staging` run `.github/workflows/staging.yml`:
+
+| Step | Gate |
+|------|------|
+| Lint | `biome check .`; fails only if the error count rises above the baseline of 464 (`LINT_BASELINE_ERRORS`). |
+| Type check | `tsc -p tsconfig.app.json --noEmit --ignoreDeprecations 6.0`; fails only if the error count rises above the baseline of 15 (`TSC_BASELINE_ERRORS` in the workflow). Lower the number as errors are fixed. |
+| Tests / build | `npm test` and `npm run build` must pass. |
+| Preview | Pushes to `staging` publish a Vercel preview when the secrets below exist; otherwise the build is only uploaded as an artifact. |
+
+Repository settings used by the workflow:
+
+| Name | Kind | Purpose |
+|------|------|---------|
+| `VERCEL_TOKEN`, `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID` | secrets | Enable the preview deploy. |
+| `STAGING_API_URL` | variable | Absolute API URL baked in as `VITE_API_BASE_URL` (the WebSocket host is derived from it). |
+
+The preview can only talk to an API that allows its origin: add the preview URL to the backend's
+`CORS_ALLOWED_ORIGINS`. The Django backend (Railway) is configured separately; see
+[docs/deployment.md](../docs/deployment.md).
+
+## Appearance
+
+The UI uses the Theria design system: self-hosted Inter / Poppins / Spline Sans Mono, a palette ×
+light/dark × background theme engine (Settings → Appearance), glass floating navigation, and
+module accent colours.
+
 ## Further reading
 
 - Root [README.md](../README.md) - full stack overview
