@@ -80,7 +80,7 @@ export function IrisGauge({
             cy={size / 2}
             r={radius}
             fill="none"
-            stroke="var(--border)"
+            stroke="var(--muted)"
             strokeWidth={strokeWidth}
           />
           <circle
@@ -111,7 +111,7 @@ export function IrisGauge({
             </span>
           ) : (
             <span
-              className={cn("font-mono font-semibold tabular-nums leading-none", toneText[tone])}
+              className={cn("font-bold tabular-nums leading-none", toneText[tone])}
               style={{ fontSize: size * 0.22 }}
             >
               {displayValue}
@@ -124,7 +124,7 @@ export function IrisGauge({
       {(label || sublabel) && (
         <div className="text-center">
           {label && (
-            <p className="font-mono text-[0.65rem] font-medium uppercase tracking-[0.14em] text-muted-foreground">
+            <p className="text-[9px] font-semibold uppercase tracking-widest text-muted-foreground sm:text-[11px]">
               {label}
             </p>
           )}
