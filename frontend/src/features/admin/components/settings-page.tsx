@@ -20,6 +20,7 @@ import {
 } from "@/features/admin/api/admin-api";
 import { adminQueries } from "@/features/admin/queries/queries";
 import { adminKeys } from "@/features/admin/queries/keys";
+import { AppearancePicker } from "@/shared/components/appearance-picker";
 import { useConfirm } from "@/shared/components/common/confirm-dialog";
 import { IconAction } from "@/shared/components/common/icon-action";
 import { ScrollableDataTable } from "@/shared/components/common/scrollable-data-table";
@@ -227,6 +228,8 @@ export function SettingsPage() {
           </table>
         </ScrollableDataTable>
       </SectionPanel>
+
+      <AppearancePicker className="mt-6" />
 
       {showForm && (
         <div
