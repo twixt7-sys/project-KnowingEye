@@ -1,5 +1,7 @@
 import { AlertTriangle, Loader2 } from "@/shared/icons";
 
+import { Button } from "@/shared/components/ui/button";
+
 import { ExamPausedOverlay } from "@/features/session/components/taking/exam-paused-overlay";
 import { ExamTerminatedScreen } from "@/features/session/components/taking/exam-terminated-screen";
 import { FocusShell } from "@/features/session/components/taking/focus-shell";
@@ -73,17 +75,15 @@ export function ExamTakingPage() {
   if (error || !session || !activeQuestion) {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center">
-        <div className="text-center">
-          <AlertTriangle className="w-16 h-16 text-destructive mx-auto mb-4" />
+        <div className="w-full max-w-md rounded-2xl bg-card p-8 text-center shadow-sm ring-1 ring-border/50">
+          <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-status-alert/12 text-status-alert">
+            <AlertTriangle className="h-8 w-8" />
+          </div>
           <h2 className="text-2xl font-semibold mb-2">Error Loading Exam</h2>
           <p className="text-muted-foreground mb-4">{error}</p>
-          <button
-            type="button"
-            onClick={() => navigate("/examinee")}
-            className="px-6 py-2 bg-primary text-primary-foreground rounded-lg hover:opacity-90"
-          >
+          <Button type="button" onClick={() => navigate("/examinee")} className="px-6">
             Return to Dashboard
-          </button>
+          </Button>
         </div>
       </div>
     );
@@ -112,7 +112,7 @@ export function ExamTakingPage() {
         <ExamPausedOverlay reason={pauseReason} secondsRemaining={attempt.timeRemaining} />
       )}
 
-      <div className="container mx-auto px-4 py-8" aria-hidden={paused || undefined} {...inertProps}>
+      <div className="container mx-auto px-4 py-6" aria-hidden={paused || undefined} {...inertProps}>
         <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
           <div className="lg:col-span-3">
             <QuestionPanel
@@ -184,24 +184,30 @@ export function ExamTakingPage() {
 
       {showSubmitModal && !paused && (
         <div
-          className="fixed inset-0 bg-black/80 flex items-center justify-center z-50 p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4"
           onClick={() => setShowSubmitModal(false)}
         >
+          {/* biome-ignore lint/a11y/useSemanticElements: styled modal card; a native <dialog> would change focus/backdrop behaviour */}
           <div
-            className="bg-card rounded-2xl p-6 max-w-md w-full"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="submit-exam-title"
+            className="w-full max-w-md rounded-2xl bg-card p-6 shadow-xl ring-1 ring-border/50"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="text-center mb-6">
-              <div className="w-16 h-16 rounded-full bg-primary flex items-center justify-center mx-auto mb-4">
-                <AlertTriangle className="w-8 h-8 text-primary-foreground" />
+              <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-primary/10 text-primary">
+                <AlertTriangle className="h-8 w-8" />
               </div>
-              <h3 className="text-2xl font-semibold mb-2">Submit Exam?</h3>
+              <h3 id="submit-exam-title" className="text-2xl font-semibold mb-2">
+                Submit Exam?
+              </h3>
               <p className="text-muted-foreground">
                 Are you sure you want to submit your exam? This action cannot be undone.
               </p>
             </div>
 
-            <div className="bg-accent/50 rounded-lg p-4 mb-6">
+            <div className="mb-6 rounded-xl bg-muted/50 p-4 ring-1 ring-border/40">
               <div className="grid grid-cols-2 gap-4 text-sm">
                 <div>
                   <span className="text-muted-foreground">Answered:</span>
@@ -211,7 +217,7 @@ export function ExamTakingPage() {
                 </div>
                 <div>
                   <span className="text-muted-foreground">Unanswered:</span>
-                  <div className="font-medium text-accent-foreground">
+                  <div className="font-medium text-status-watch">
                     {questions.length - answeredCount}
                   </div>
                 </div>
@@ -219,21 +225,22 @@ export function ExamTakingPage() {
             </div>
 
             <div className="flex gap-3">
-              <button
+              <Button
                 type="button"
+                variant="outline"
                 onClick={() => setShowSubmitModal(false)}
-                className="flex-1 px-4 py-3 rounded-lg border border-border hover:bg-accent transition-colors"
+                className="h-11 flex-1"
               >
                 Continue Exam
-              </button>
-              <button
+              </Button>
+              <Button
                 type="button"
                 onClick={() => void handleSubmit()}
                 disabled={submitting}
-                className="flex-1 px-4 py-3 rounded-lg bg-primary text-primary-foreground font-medium hover:opacity-90 transition-opacity disabled:opacity-50"
+                className="h-11 flex-1"
               >
                 {submitting ? <Loader2 className="w-4 h-4 animate-spin mx-auto" /> : "Submit Now"}
-              </button>
+              </Button>
             </div>
           </div>
         </div>

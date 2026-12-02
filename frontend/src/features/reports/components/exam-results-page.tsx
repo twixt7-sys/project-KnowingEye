@@ -21,7 +21,9 @@ import { formatApiError } from "@/core/config/api";
 import { downloadSessionReportPdf } from "@/features/reports/api/reports-api";
 import { reportsQueries } from "@/features/reports/queries/queries";
 import { IrisGauge } from "@/shared/components/patterns/iris-gauge";
+import { MetricCard as SharedMetricCard } from "@/shared/components/patterns/metric-card";
 import { Button } from "@/shared/components/ui/button";
+import { cn } from "@/shared/components/ui/utils";
 import { groupAlerts } from "@/shared/lib/alert-grouping";
 
 function formatEventLabel(eventType: string): string {
@@ -126,7 +128,7 @@ export function ExamResultsPage() {
         messageOf: (a) => a.message || a.alert_type,
         timeOf: (a) => a.created_at,
       }),
-    [alerts]
+    [alerts],
   );
 
   const scoreComparisonData = useMemo(() => {
@@ -144,7 +146,7 @@ export function ExamResultsPage() {
 
   if (loading) {
     return (
-      <div className="flex min-h-screen items-center justify-center">
+      <div className="flex min-h-[50vh] items-center justify-center">
         <Loader2 className="h-8 w-8 animate-spin text-primary" />
       </div>
     );
@@ -154,23 +156,23 @@ export function ExamResultsPage() {
   const score = sessionRow?.percentage_score;
 
   return (
-    <div className="print-root min-h-screen bg-gradient-to-b from-background via-background to-muted/30 py-8">
-      <div className="container mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
+    <div className="print-root pb-6">
+      <div className="mx-auto w-full max-w-5xl">
         <Link
           to="/examinee"
-          className="print-hidden mb-6 inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground"
+          className="print-hidden mb-5 inline-flex items-center gap-2 text-sm text-muted-foreground transition-colors hover:text-foreground"
         >
           <ArrowLeft className="h-4 w-4" /> Back to dashboard
         </Link>
 
         {error && (
-          <div className="mb-6 rounded-lg border border-destructive/30 bg-destructive/5 px-4 py-3 text-sm text-destructive">
+          <div className="mb-6 rounded-2xl bg-destructive/5 px-4 py-3 text-sm text-destructive ring-1 ring-destructive/30">
             {error}
           </div>
         )}
 
         {downloadError && (
-          <div className="print-hidden mb-6 rounded-lg border border-destructive/30 bg-destructive/5 px-4 py-3 text-sm text-destructive">
+          <div className="print-hidden mb-6 rounded-2xl bg-destructive/5 px-4 py-3 text-sm text-destructive ring-1 ring-destructive/30">
             {downloadError}
           </div>
         )}
@@ -200,10 +202,26 @@ export function ExamResultsPage() {
               </Button>
             </div>
 
-            <header className="mb-8">
-              <div className="flex flex-wrap items-start justify-between gap-4">
-                <div>
-                  <p className="mb-1 text-sm font-medium text-primary">Exam results</p>
+            <header
+              className={cn(
+                "relative mb-6 overflow-hidden rounded-3xl bg-card p-5 shadow-sm ring-1 sm:p-6 print:shadow-none print:ring-zinc-300",
+                passed ? "ring-status-safe/30" : "ring-border/50",
+              )}
+            >
+              <div
+                aria-hidden
+                className={cn(
+                  "pointer-events-none absolute -left-12 -top-12 h-44 w-44 rounded-full blur-3xl print:hidden",
+                  passed ? "bg-status-safe/15" : "bg-primary/10",
+                )}
+              />
+              <div
+                aria-hidden
+                className="pointer-events-none absolute -bottom-16 -right-12 h-40 w-40 rounded-full bg-secondary/10 blur-3xl print:hidden"
+              />
+              <div className="relative flex flex-wrap items-start justify-between gap-4">
+                <div className="min-w-0">
+                  <p className="page-eyebrow">Exam results</p>
                   <h1 className="mb-2 text-3xl font-bold tracking-tight">
                     {sessionRow.exam_title}
                   </h1>
@@ -220,7 +238,7 @@ export function ExamResultsPage() {
                     )}
                   </p>
                 </div>
-                <div className="surface-panel min-w-[10rem] px-6 py-4 text-center">
+                <div className="min-w-[10rem] rounded-2xl bg-muted/40 px-6 py-4 text-center ring-1 ring-border/40 print:bg-white print:ring-zinc-300">
                   <p className="mb-2 font-mono text-[0.65rem] font-medium uppercase tracking-[0.14em] text-muted-foreground">
                     Score
                   </p>
@@ -235,7 +253,7 @@ export function ExamResultsPage() {
               </div>
             </header>
 
-            <div className="mb-8 grid grid-cols-2 gap-3 lg:grid-cols-4">
+            <div className="mb-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
               <MetricCard
                 icon={passed ? CheckCircle : XCircle}
                 label="Outcome"
@@ -280,7 +298,7 @@ export function ExamResultsPage() {
             </div>
 
             {departmentAnalytics && scoreComparisonData.length > 0 && (
-              <section className="mb-6 surface-panel p-6">
+              <section className={sectionCard("mb-6")}>
                 <div className="mb-1 flex items-center gap-2">
                   <Building2 className="h-4 w-4 text-primary" />
                   <h2 className="font-semibold">Department performance</h2>
@@ -327,7 +345,7 @@ export function ExamResultsPage() {
                   valueFormatter={(v) => `${v.toFixed(0)}%`}
                 />
                 <div className="mt-4 grid grid-cols-1 gap-3 text-sm sm:grid-cols-2">
-                  <div className="rounded-lg bg-muted/40 px-4 py-3">
+                  <div className="rounded-xl bg-muted/40 px-4 py-3">
                     <p className="text-muted-foreground">Department pass rate</p>
                     <p className="text-lg font-semibold">
                       {departmentAnalytics.department_pass_rate != null
@@ -335,7 +353,7 @@ export function ExamResultsPage() {
                         : "—"}
                     </p>
                   </div>
-                  <div className="rounded-lg bg-muted/40 px-4 py-3">
+                  <div className="rounded-xl bg-muted/40 px-4 py-3">
                     <p className="text-muted-foreground">Exam pass rate</p>
                     <p className="text-lg font-semibold">
                       {departmentAnalytics.exam_pass_rate != null
@@ -349,7 +367,7 @@ export function ExamResultsPage() {
 
             <div className="mb-6 grid grid-cols-1 gap-6 lg:grid-cols-2">
               {eventChartData.length > 0 && (
-                <section className="surface-panel p-6">
+                <section className={sectionCard()}>
                   <h2 className="mb-1 font-semibold">Behavior events</h2>
                   <p className="mb-4 text-sm text-muted-foreground">
                     Flags recorded during your session.
@@ -368,7 +386,7 @@ export function ExamResultsPage() {
               )}
 
               {alertSeverityData.length > 0 && (
-                <section className="surface-panel p-6">
+                <section className={sectionCard()}>
                   <h2 className="mb-1 font-semibold">Alert severity</h2>
                   <p className="mb-4 text-sm text-muted-foreground">
                     Distribution of proctoring alerts.
@@ -386,13 +404,13 @@ export function ExamResultsPage() {
             </div>
 
             {alertGroups.length > 0 && (
-              <section className="mb-6 surface-panel p-6">
+              <section className={sectionCard("mb-6")}>
                 <h2 className="mb-4 font-semibold">Alerts ({alerts.length})</h2>
                 <ul className="space-y-2 text-sm">
                   {alertGroups.slice(0, 10).map((g) => (
                     <li
                       key={g.key}
-                      className="flex items-start gap-2 rounded-lg bg-muted/30 px-3 py-2"
+                      className="flex items-start gap-2 rounded-xl bg-muted/30 px-3 py-2"
                     >
                       <Clock className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" />
                       <span>
@@ -410,7 +428,7 @@ export function ExamResultsPage() {
             )}
 
             {logs.length > 0 && (
-              <section className="surface-panel p-6">
+              <section className={sectionCard()}>
                 <h2 className="mb-4 font-semibold">Recent behavior events</h2>
                 <ul className="space-y-2 text-sm text-muted-foreground">
                   {logs.slice(0, 15).map((log) => (
@@ -426,7 +444,7 @@ export function ExamResultsPage() {
             )}
 
             {responses.length > 0 && (
-              <section className="mb-6 mt-6 surface-panel p-6">
+              <section className={sectionCard("mb-6 mt-6")}>
                 <h2 className="mb-1 font-semibold">Your answers</h2>
                 {pendingReview && (
                   <p className="mb-3 text-sm text-muted-foreground">
@@ -436,7 +454,7 @@ export function ExamResultsPage() {
                 )}
                 <div className="overflow-x-auto">
                   <table className="w-full text-left text-sm">
-                    <thead className="text-xs uppercase tracking-wide text-muted-foreground">
+                    <thead className="font-mono text-[0.65rem] uppercase tracking-[0.12em] text-muted-foreground">
                       <tr className="border-b border-border">
                         <th className="py-2 pr-3">#</th>
                         <th className="py-2 pr-3">Question</th>
@@ -486,7 +504,7 @@ export function ExamResultsPage() {
             )}
 
             {!behaviorSummary.length && !alerts.length && !logs.length && (
-              <section className="surface-panel p-8 text-center text-muted-foreground">
+              <section className={sectionCard("p-8 text-center text-muted-foreground")}>
                 No proctoring events were recorded for this session.
               </section>
             )}
@@ -494,6 +512,14 @@ export function ExamResultsPage() {
         )}
       </div>
     </div>
+  );
+}
+
+/** Theria card surface for a results section; print.css flattens `section` for paper. */
+function sectionCard(extra?: string) {
+  return cn(
+    "rounded-2xl bg-card p-6 shadow-sm ring-1 ring-border/50 print:shadow-none print:ring-zinc-300",
+    extra,
   );
 }
 
@@ -508,20 +534,20 @@ function MetricCard({
   value: string;
   tone?: "default" | "success" | "warning" | "danger";
 }) {
-  const tones = {
-    default: "text-foreground",
-    success: "text-status-safe",
-    warning: "text-status-watch",
-    danger: "text-status-alert",
-  };
+  const metricTone = {
+    default: "neutral",
+    success: "income",
+    warning: "watch",
+    danger: "expense",
+  } as const;
   return (
-    <div className="surface-panel p-4">
-      <div className="mb-1 flex items-center gap-2 text-sm text-muted-foreground">
-        <Icon className="h-4 w-4" />
-        {label}
-      </div>
-      <p className={`text-xl font-semibold tracking-tight ${tones[tone]}`}>{value}</p>
-    </div>
+    <SharedMetricCard
+      label={label}
+      value={value}
+      tone={metricTone[tone]}
+      icon={<Icon className="h-4 w-4" weight="duotone" />}
+      className="print:shadow-none print:ring-zinc-300"
+    />
   );
 }
 
@@ -536,10 +562,8 @@ function CompareTile({
 }) {
   return (
     <div
-      className={`rounded-lg px-4 py-3 ${
-        highlight
-          ? "border border-primary/20 bg-primary/10"
-          : "border border-transparent bg-muted/40"
+      className={`rounded-xl px-4 py-3 ${
+        highlight ? "bg-primary/10 ring-1 ring-primary/25" : "bg-muted/40"
       }`}
     >
       <p className="text-xs text-muted-foreground">{label}</p>

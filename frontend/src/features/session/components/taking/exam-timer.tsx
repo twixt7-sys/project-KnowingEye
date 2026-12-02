@@ -22,7 +22,7 @@ export function ExamTimer({ seconds, paused = false }: { seconds: number; paused
 
   return (
     <div
-      className={`flex items-center gap-2 rounded-md border border-current/15 px-4 py-2 ${tone}`}
+      className={`flex items-center gap-2 rounded-xl border border-current/15 px-3.5 py-1.5 ${tone}`}
       role="timer"
       aria-live={!paused && seconds <= 60 ? "assertive" : "off"}
       aria-label={
