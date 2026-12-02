@@ -10,11 +10,18 @@ import {
   UserCog,
 } from "@/shared/icons";
 
+import { motion } from "motion/react";
+
+import { cardEnterAt, pageEnter, useMotionSafe } from "@/shared/lib/motion";
 import {
+  AccentChip,
+  HeroBlobs,
   IndexCard,
   SectionHeading,
+  SoftPanel,
   StampChip,
   TickList,
+  accentAt,
 } from "./marketing-primitives";
 
 const coreFeatures = [
@@ -163,22 +170,30 @@ const metrics = [
 ];
 
 export function FeaturesPage() {
+  const { safe } = useMotionSafe();
+
   return (
     <div className="mx-auto w-full max-w-6xl py-4">
       {/* Hero */}
-      <header className="mx-auto mb-16 max-w-3xl text-center">
-        <StampChip>Platform capabilities</StampChip>
-        <h1 className="mt-5 font-serif text-4xl font-semibold tracking-tight sm:text-5xl">
-          Platform Features
-        </h1>
-        <p className="mx-auto mt-4 max-w-2xl text-base leading-relaxed text-muted-foreground">
-          A comprehensive examination platform powered by advanced AI and computer vision
-          technology to ensure academic integrity.
-        </p>
-      </header>
+      <motion.header
+        {...safe(pageEnter)}
+        className="relative mx-auto mb-12 max-w-3xl overflow-hidden rounded-3xl border border-border/60 bg-card/90 px-5 py-10 text-center shadow-lg backdrop-blur-md sm:mb-16 sm:px-10 sm:py-12"
+      >
+        <HeroBlobs />
+        <div className="relative">
+          <StampChip>Platform capabilities</StampChip>
+          <h1 className="mt-5 font-serif text-3xl font-semibold tracking-tight sm:text-5xl">
+            Platform Features
+          </h1>
+          <p className="mx-auto mt-4 max-w-2xl text-base leading-relaxed text-muted-foreground">
+            A comprehensive examination platform powered by advanced AI and computer vision
+            technology to ensure academic integrity.
+          </p>
+        </div>
+      </motion.header>
 
       {/* Capability index — numbered custom cards */}
-      <section className="mb-24">
+      <section className="mb-16 sm:mb-24">
         <SectionHeading
           kicker="Capability index"
           title="Eight systems, one platform"
@@ -191,6 +206,7 @@ export function FeaturesPage() {
               index={String(i + 1).padStart(2, "0")}
               icon={feature.icon}
               title={feature.category}
+              order={i}
             >
               <TickList items={feature.items} />
             </IndexCard>
@@ -199,42 +215,49 @@ export function FeaturesPage() {
       </section>
 
       {/* Instrument rack — one panel, divided cells */}
-      <section className="mb-24">
+      <section className="mb-16 sm:mb-24">
         <SectionHeading
           kicker="Under the hood"
           title="Technology Stack"
           description="The frameworks and services running underneath every feature above."
         />
-        <div className="surface-panel grid grid-cols-1 divide-y divide-border/70 sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-4 lg:divide-x">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {techStack.map((tech, i) => (
-            <div key={tech.name} className="relative p-6 sm:p-7">
-              <span className="portal-index absolute right-5 top-5" aria-hidden>
+            <motion.div
+              key={tech.name}
+              {...safe(cardEnterAt(i))}
+              className="relative rounded-3xl border border-border/60 bg-card/90 p-5 shadow-sm backdrop-blur-sm sm:p-6"
+            >
+              <span
+                className="absolute right-5 top-5 font-mono text-xs tracking-[0.14em] text-muted-foreground/70"
+                aria-hidden
+              >
                 {String(i + 1).padStart(2, "0")}
               </span>
-              <tech.icon className="h-7 w-7 text-primary" weight="light" />
-              <h3 className="mt-4 font-serif text-lg font-semibold tracking-tight">
-                {tech.name}
-              </h3>
+              <AccentChip icon={tech.icon} accent={accentAt(i + 2)} />
+              <h3 className="mt-4 font-serif text-lg font-semibold tracking-tight">{tech.name}</h3>
               <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
                 {tech.description}
               </p>
-            </div>
+            </motion.div>
           ))}
         </div>
 
         {/* Spec sheet */}
-        <div className="tick-frame surface-panel mx-auto mt-10 max-w-4xl p-7 sm:p-9">
-          <span className="tick-frame-corners" aria-hidden />
-          <h3 className="text-center font-serif text-2xl font-semibold tracking-tight">
+        <SoftPanel className="relative mx-auto mt-8 max-w-4xl overflow-hidden p-6 sm:mt-10 sm:p-9">
+          <HeroBlobs />
+          <h3 className="relative text-center font-serif text-2xl font-semibold tracking-tight">
             AI Capabilities
           </h3>
-          <div className="mt-7 grid gap-x-12 gap-y-8 md:grid-cols-2">
+          <div className="relative mt-7 grid gap-x-12 gap-y-8 md:grid-cols-2">
             <div>
-              <p className="kicker mb-4">Detection models</p>
+              <p className="mb-4 font-mono text-[0.6875rem] font-medium uppercase tracking-[0.16em] text-primary">
+                Detection models
+              </p>
               <ol className="space-y-2.5">
                 {detectionModels.map((item, i) => (
                   <li key={item} className="flex items-baseline gap-3 text-sm">
-                    <span className="font-mono text-[0.6875rem] text-gold">
+                    <span className="font-mono text-[0.6875rem] font-medium text-primary">
                       D{i + 1}
                     </span>
                     <span className="flex-1 border-b border-dotted border-border/80 pb-1 text-muted-foreground">
@@ -245,11 +268,13 @@ export function FeaturesPage() {
               </ol>
             </div>
             <div>
-              <p className="kicker mb-4">Analysis features</p>
+              <p className="mb-4 font-mono text-[0.6875rem] font-medium uppercase tracking-[0.16em] text-primary">
+                Analysis features
+              </p>
               <ol className="space-y-2.5">
                 {analysisFeatures.map((item, i) => (
                   <li key={item} className="flex items-baseline gap-3 text-sm">
-                    <span className="font-mono text-[0.6875rem] text-gold">
+                    <span className="font-mono text-[0.6875rem] font-medium text-primary">
                       A{i + 1}
                     </span>
                     <span className="flex-1 border-b border-dotted border-border/80 pb-1 text-muted-foreground">
@@ -260,21 +285,21 @@ export function FeaturesPage() {
               </ol>
             </div>
           </div>
-        </div>
+        </SoftPanel>
       </section>
 
       {/* Workflow — timeline spine */}
-      <section className="mb-24">
+      <section className="mb-16 sm:mb-24">
         <SectionHeading
           kicker="How it runs"
           title="Complete Workflow"
           description="End-to-end process from exam creation to behavioral reporting."
         />
-        <ol className="relative mx-auto max-w-2xl space-y-0 border-l border-border pl-0">
+        <ol className="relative mx-auto max-w-2xl space-y-0 border-l-2 border-primary/20 pl-0">
           {workflowSteps.map((step, index) => (
             <li key={step} className="relative flex items-start gap-5 pb-7 pl-8 last:pb-0">
               <span
-                className="absolute -left-[5px] top-1.5 h-2.5 w-2.5 rotate-45 border border-gold/70 bg-background"
+                className="absolute -left-[7px] top-1.5 h-3 w-3 rounded-full border-2 border-primary bg-background"
                 aria-hidden
               />
               <span className="w-8 shrink-0 pt-0.5 font-mono text-xs font-medium tabular-nums text-primary">
@@ -289,16 +314,20 @@ export function FeaturesPage() {
       {/* Metrics band */}
       <section className="mb-8">
         <SectionHeading kicker="By the numbers" title="Platform at a Glance" />
-        <div className="surface-panel mx-auto grid max-w-4xl grid-cols-1 divide-y divide-border/70 sm:grid-cols-3 sm:divide-x sm:divide-y-0">
-          {metrics.map((metric) => (
-            <div key={metric.label} className="p-8 text-center">
+        <div className="mx-auto grid max-w-4xl grid-cols-1 gap-4 sm:grid-cols-3">
+          {metrics.map((metric, i) => (
+            <motion.div
+              key={metric.label}
+              {...safe(cardEnterAt(i))}
+              className="rounded-3xl border border-border/60 bg-card/90 p-7 text-center shadow-sm backdrop-blur-sm"
+            >
               <p className="font-mono text-4xl font-medium tabular-nums tracking-tight text-primary">
                 {metric.value}
               </p>
               <p className="mt-2 font-mono text-[0.6875rem] uppercase tracking-[0.16em] text-muted-foreground">
                 {metric.label}
               </p>
-            </div>
+            </motion.div>
           ))}
         </div>
       </section>

@@ -1,11 +1,18 @@
-import { Lightbulb, MapPin, Target } from "@/shared/icons";
+import { motion } from "motion/react";
 
 import { brand } from "@/core/config/brand";
-import { DepartmentLogo, InstitutionLogo } from "@/shared/components/layout/logo";
+import { Lightbulb, MapPin, Target } from "@/shared/icons";
+import { accentStyle } from "@/shared/lib/accent-style";
+import { cardEnterAt, pageEnter, useMotionSafe } from "@/shared/lib/motion";
 import {
+  AccentChip,
+  FloatingSeals,
+  HeroBlobs,
   SectionHeading,
+  SoftPanel,
   StampChip,
   TickList,
+  accentAt,
 } from "./marketing-primitives";
 
 const team = [
@@ -43,104 +50,109 @@ const outOfScope = [
 ];
 
 export function AboutPage() {
+  const { safe, reduced } = useMotionSafe();
+
   return (
     <div className="mx-auto w-full max-w-6xl py-4">
       {/* Hero */}
-      <header className="mx-auto mb-16 max-w-3xl text-center">
-        <StampChip>Capstone Project 2026</StampChip>
-        <h1 className="mt-5 font-serif text-4xl font-semibold tracking-tight sm:text-5xl">
-          About Knowing Eye
-        </h1>
-        <p className="mx-auto mt-4 max-w-2xl font-serif text-lg italic leading-relaxed text-muted-foreground">
-          A Web-Based Examination Platform with Behavior Monitoring Using Facial and
-          Postural Analysis
-        </p>
-      </header>
+      <motion.header
+        {...safe(pageEnter)}
+        className="relative mx-auto mb-12 max-w-3xl overflow-hidden rounded-3xl border border-border/60 bg-card/90 px-5 py-10 text-center shadow-lg backdrop-blur-md sm:mb-16 sm:px-10 sm:py-12"
+      >
+        <HeroBlobs />
+        <div className="relative">
+          <StampChip>Capstone Project 2026</StampChip>
+          <h1 className="mt-5 font-serif text-3xl font-semibold tracking-tight sm:text-5xl">
+            About Knowing Eye
+          </h1>
+          <p className="mx-auto mt-4 max-w-2xl font-serif text-base italic leading-relaxed text-muted-foreground sm:text-lg">
+            A Web-Based Examination Platform with Behavior Monitoring Using Facial and Postural
+            Analysis
+          </p>
+        </div>
+      </motion.header>
 
       {/* Problem / Solution dossier */}
-      <section className="mb-24">
+      <section className="mb-16 sm:mb-24">
         <div className="mx-auto grid max-w-4xl gap-6 md:grid-cols-2">
-          <div className="tick-frame surface-panel relative overflow-hidden p-7 sm:p-8">
-            <span className="tick-frame-corners" aria-hidden />
-            <Lightbulb
-              className="pointer-events-none absolute -right-4 -top-4 h-24 w-24 text-foreground opacity-[0.06]"
-              weight="duotone"
-              aria-hidden
-            />
-            <p className="kicker">The problem</p>
-            <p className="mt-4 font-serif text-xl font-medium leading-relaxed tracking-tight">
-              Online examination systems lack reliable real-time monitoring, leading to
-              increased risk of cheating and heavy reliance on manual supervision.
-            </p>
-          </div>
-          <div className="tick-frame surface-panel relative overflow-hidden p-7 sm:p-8">
-            <span className="tick-frame-corners" aria-hidden />
-            <Target
-              className="pointer-events-none absolute -right-4 -top-4 h-24 w-24 text-foreground opacity-[0.06]"
-              weight="duotone"
-              aria-hidden
-            />
-            <p className="kicker">Our solution</p>
-            <p className="mt-4 font-serif text-xl font-medium leading-relaxed tracking-tight">
-              A full-stack examination platform with AI-powered behavioral monitoring —
-              computer vision and deep learning working to protect exam integrity,
-              automatically.
-            </p>
-          </div>
+          <motion.div {...safe(cardEnterAt(0))}>
+            <SoftPanel className="relative h-full overflow-hidden p-6 sm:p-8">
+              <AccentChip icon={Lightbulb} accent="reports" />
+              <p className="mt-4 font-mono text-[0.6875rem] font-medium uppercase tracking-[0.16em] text-primary">
+                The problem
+              </p>
+              <p className="mt-3 font-serif text-lg font-medium leading-relaxed tracking-tight sm:text-xl">
+                Online examination systems lack reliable real-time monitoring, leading to increased
+                risk of cheating and heavy reliance on manual supervision.
+              </p>
+            </SoftPanel>
+          </motion.div>
+          <motion.div {...safe(cardEnterAt(1))}>
+            <SoftPanel className="relative h-full overflow-hidden p-6 sm:p-8">
+              <AccentChip icon={Target} accent="monitoring" />
+              <p className="mt-4 font-mono text-[0.6875rem] font-medium uppercase tracking-[0.16em] text-primary">
+                Our solution
+              </p>
+              <p className="mt-3 font-serif text-lg font-medium leading-relaxed tracking-tight sm:text-xl">
+                A full-stack examination platform with AI-powered behavioral monitoring — computer
+                vision and deep learning working to protect exam integrity, automatically.
+              </p>
+            </SoftPanel>
+          </motion.div>
         </div>
       </section>
 
       {/* Objectives ledger */}
-      <section className="mb-24">
+      <section className="mb-16 sm:mb-24">
         <SectionHeading
           kicker="Project objectives"
           title="What this project set out to do"
           description="To design and develop a centralized web-based examination platform with integrated real-time behavioral monitoring."
         />
-        <div className="surface-panel mx-auto max-w-4xl overflow-hidden">
+        <SoftPanel className="mx-auto max-w-4xl overflow-hidden">
           <ol className="grid md:grid-cols-2">
             {objectives.map((objective, index) => (
               <li
                 key={objective}
                 className="flex items-baseline gap-4 border-b border-border/60 px-6 py-4 last:border-b-0 md:odd:border-r md:[&:nth-last-child(2)]:border-b-0"
               >
-                <span className="font-mono text-xs font-medium tabular-nums text-gold">
+                <span className="font-mono text-xs font-medium tabular-nums text-primary">
                   {String(index + 1).padStart(2, "0")}
                 </span>
                 <p className="text-sm leading-relaxed text-foreground/85">{objective}</p>
               </li>
             ))}
           </ol>
-        </div>
+        </SoftPanel>
       </section>
 
       {/* Scope */}
-      <section className="mb-24">
+      <section className="mb-16 sm:mb-24">
         <SectionHeading
           kicker="Boundaries"
           title="System Scope"
           description="What the platform covers today — and what it deliberately leaves out."
         />
         <div className="mx-auto grid max-w-4xl gap-6 md:grid-cols-2">
-          <div className="surface-panel p-6 sm:p-7">
+          <SoftPanel className="p-6 sm:p-7">
             <p className="flex items-center gap-2 font-mono text-[0.6875rem] font-medium uppercase tracking-[0.16em] text-status-safe">
               <span className="h-1.5 w-1.5 rounded-full bg-status-safe" aria-hidden />
               Included features
             </p>
             <TickList items={includedScope} tone="safe" className="mt-4" />
-          </div>
-          <div className="surface-panel bg-muted/30 p-6 sm:p-7">
+          </SoftPanel>
+          <SoftPanel className="bg-muted/40 p-6 sm:p-7">
             <p className="flex items-center gap-2 font-mono text-[0.6875rem] font-medium uppercase tracking-[0.16em] text-muted-foreground">
               <span className="h-1.5 w-1.5 rounded-full bg-muted-foreground/60" aria-hidden />
               Out of scope
             </p>
             <TickList items={outOfScope} tone="muted" className="mt-4" />
-          </div>
+          </SoftPanel>
         </div>
       </section>
 
       {/* Team registry */}
-      <section className="mb-24">
+      <section className="mb-16 sm:mb-24">
         <SectionHeading
           kicker="The registry"
           title="Development Team"
@@ -148,33 +160,38 @@ export function AboutPage() {
         />
         <div className="mx-auto grid max-w-4xl gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {team.map((member, i) => (
-            <div
+            <motion.div
               key={member.name}
-              className="surface-panel-interactive relative p-6 pt-7 text-center"
+              {...safe(cardEnterAt(i))}
+              whileHover={reduced ? undefined : { y: -4 }}
+              className="relative rounded-3xl border border-border/60 bg-card/90 p-6 pt-7 text-center shadow-sm backdrop-blur-sm transition-shadow hover:shadow-lg"
             >
-              <span className="portal-index absolute left-4 top-3" aria-hidden>
+              <span
+                className="absolute left-4 top-3 font-mono text-xs tracking-[0.14em] text-muted-foreground/70"
+                aria-hidden
+              >
                 {String(i + 1).padStart(2, "0")}
               </span>
-              <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full border border-gold/50 bg-primary/10 font-serif text-2xl font-semibold text-primary shadow-[0_0_0_4px_var(--card),0_0_0_5px_var(--border)]">
+              <div
+                style={accentStyle(accentAt(i))}
+                className="module-accent-soft module-accent-text mx-auto flex h-16 w-16 items-center justify-center rounded-2xl font-serif text-2xl font-semibold"
+              >
                 {member.name.charAt(0)}
               </div>
               <h3 className="mt-4 font-serif text-[0.9975rem] font-semibold leading-snug tracking-tight">
                 {member.name}
               </h3>
-            </div>
+            </motion.div>
           ))}
         </div>
       </section>
 
       {/* Institution band */}
       <section className="mb-8">
-        <div className="greeting-band mx-auto max-w-3xl px-7 py-8 text-center sm:px-10">
+        <SoftPanel className="relative mx-auto max-w-3xl overflow-hidden px-6 py-8 text-center shadow-lg sm:px-10">
+          <HeroBlobs />
           <div className="relative">
-            <div className="flex items-center justify-center gap-3">
-              <InstitutionLogo className="h-14 w-14 rounded-full border border-border bg-card p-1.5" />
-              <span className="h-8 w-px bg-border" aria-hidden />
-              <DepartmentLogo className="h-14 w-14 rounded-full border border-border bg-card p-1.5" />
-            </div>
+            <FloatingSeals />
             <h2 className="mt-5 font-serif text-2xl font-semibold tracking-tight">
               {brand.institutionName}
             </h2>
@@ -186,7 +203,7 @@ export function AboutPage() {
               Compostela, Davao de Oro, Philippines
             </p>
           </div>
-        </div>
+        </SoftPanel>
       </section>
     </div>
   );
