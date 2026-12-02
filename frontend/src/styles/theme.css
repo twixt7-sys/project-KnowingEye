@@ -916,28 +916,28 @@
   }
 
   .public-header-btn-cta {
-    border: 1px solid transparent !important;
-    background-color: var(--primary) !important;
-    color: var(--primary-foreground) !important;
+    border: 1px solid transparent;
+    background-color: var(--primary);
+    color: var(--primary-foreground);
     font-weight: 600;
     border-radius: 9999px;
   }
 
   .public-header-btn-cta:hover {
-    background-color: color-mix(in srgb, var(--primary) 88%, var(--foreground)) !important;
-    color: var(--primary-foreground) !important;
+    background-color: color-mix(in srgb, var(--primary) 88%, var(--foreground));
+    color: var(--primary-foreground);
   }
 
   .public-header-btn-outline {
-    border-color: var(--input) !important;
-    background-color: transparent !important;
-    color: var(--foreground) !important;
+    border-color: var(--input);
+    background-color: transparent;
+    color: var(--foreground);
     border-radius: 9999px;
   }
 
   .public-header-btn-outline:hover {
-    background-color: var(--accent) !important;
-    color: var(--accent-foreground) !important;
+    background-color: var(--accent);
+    color: var(--accent-foreground);
   }
 
   .public-header-menu-btn {

@@ -17,8 +17,8 @@ type HeaderNavLinkProps = {
 
 /**
  * Public header link. Keeps the legacy `public-header-link*` class names and
- * re-asserts the glass look with important utilities (the legacy rules are
- * unlayered, so plain utilities would lose to them).
+ * re-asserts the glass look with important utilities so it holds even if a
+ * legacy rule sets the same property.
  */
 export function HeaderNavLink({
   to,

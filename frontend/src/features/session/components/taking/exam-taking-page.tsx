@@ -1,4 +1,5 @@
 import { AlertTriangle, Loader2 } from "@/shared/icons";
+import { useEffect } from "react";
 
 import { Button } from "@/shared/components/ui/button";
 
@@ -49,6 +50,17 @@ export function ExamTakingPage() {
     handleSubmit,
   } = useExamTaking();
 
+  // Submit confirmation: Escape dismisses it and focus moves into it while it is open.
+  useEffect(() => {
+    if (!showSubmitModal) return;
+    document.getElementById("submit-exam-continue")?.focus();
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setShowSubmitModal(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [showSubmitModal, setShowSubmitModal]);
+
   if (loading) {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center">
@@ -94,7 +106,9 @@ export function ExamTakingPage() {
   // While a proctor has the exam paused the exam stays mounted (the camera feed
   // lives in it) but is inert - not focusable or editable - behind the overlay.
   // React 18 has no boolean `inert` prop, so it goes in as a plain attribute.
-  const inertProps = paused ? ({ inert: "" } as Record<string, string>) : {};
+  // Inert behind the pause overlay and behind the submit confirmation (aria-modal alone does not trap Tab).
+  const behindOverlay = paused || showSubmitModal;
+  const inertProps = behindOverlay ? ({ inert: "" } as Record<string, string>) : {};
 
   return (
     <FocusShell
@@ -112,7 +126,11 @@ export function ExamTakingPage() {
         <ExamPausedOverlay reason={pauseReason} secondsRemaining={attempt.timeRemaining} />
       )}
 
-      <div className="container mx-auto px-4 py-6" aria-hidden={paused || undefined} {...inertProps}>
+      <div
+        className="container mx-auto px-4 py-6"
+        aria-hidden={behindOverlay || undefined}
+        {...inertProps}
+      >
         <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
           <div className="lg:col-span-3">
             <QuestionPanel
@@ -227,6 +245,7 @@ export function ExamTakingPage() {
             <div className="flex gap-3">
               <Button
                 type="button"
+                id="submit-exam-continue"
                 variant="outline"
                 onClick={() => setShowSubmitModal(false)}
                 className="h-11 flex-1"

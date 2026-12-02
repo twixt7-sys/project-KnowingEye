@@ -52,7 +52,7 @@ export function Header() {
   };
 
   return (
-    <header className="public-header fixed inset-x-0 top-0 z-50 w-full border-0! bg-transparent! text-foreground! shadow-none!">
+    <header className="public-header fixed inset-x-0 top-0 z-50 w-full border-0! bg-transparent! text-foreground! shadow-none! backdrop-blur-none">
       {/* Fades page content into the floating row from above. */}
       <div aria-hidden className={TOP_SCRIM} />
 
