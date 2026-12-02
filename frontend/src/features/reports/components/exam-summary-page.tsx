@@ -1,6 +1,6 @@
-import { Link, useParams } from "react-router";
-import { useQuery } from "@tanstack/react-query";
 import { ArrowLeft, Eye, Users } from "@/shared/icons";
+import { useQuery } from "@tanstack/react-query";
+import { Link, useParams } from "react-router";
 
 import { formatApiError } from "@/core/config/api";
 import { useAuth } from "@/core/providers/auth-provider";
@@ -8,15 +8,22 @@ import { reportsQueries } from "@/features/reports/queries/queries";
 import { DataTablePagination } from "@/shared/components/common/data-table-pagination";
 import { IconAction } from "@/shared/components/common/icon-action";
 import { ScrollableDataTable } from "@/shared/components/common/scrollable-data-table";
+import { PageShell } from "@/shared/components/layout/page-shell";
 import { SectionPanel } from "@/shared/components/layout/section-panel";
 import { EmptyState } from "@/shared/components/patterns/empty-state";
 import { TableLoadingRow } from "@/shared/components/patterns/loading-state";
 import { PageHeaderV2 } from "@/shared/components/patterns/page-header-v2";
 import { usePagination } from "@/shared/hooks/use-pagination";
 
+const SESSION_TONE: Record<string, string> = {
+  completed: "bg-status-safe/12 text-status-safe",
+  in_progress: "bg-primary/10 text-primary",
+  paused: "bg-status-watch/12 text-status-watch",
+  terminated: "bg-status-alert/12 text-status-alert",
+};
+
 function CorrectnessBar({ pct }: { pct: number }) {
-  const tone =
-    pct >= 70 ? "bg-status-safe" : pct >= 40 ? "bg-status-watch" : "bg-status-alert";
+  const tone = pct >= 70 ? "bg-status-safe" : pct >= 40 ? "bg-status-watch" : "bg-status-alert";
   return (
     <div className="flex items-center gap-2.5">
       <span className="h-1.5 w-20 overflow-hidden rounded-full bg-muted" aria-hidden>
@@ -39,7 +46,7 @@ export function ExamSummaryPage() {
   const sessionParams = { page, page_size: pageSize };
   const sessionsQuery = useQuery(reportsQueries.examSummary(examNumericId, sessionParams));
   const analyticsQuery = useQuery(
-    reportsQueries.examAnalytics(examNumericId, user?.role === "ADMIN")
+    reportsQueries.examAnalytics(examNumericId, user?.role === "ADMIN"),
   );
 
   const sessions = sessionsQuery.data?.results ?? [];
@@ -49,12 +56,12 @@ export function ExamSummaryPage() {
   const backHref = user?.role === "ADMIN" ? "/examiner" : "/examinee";
 
   const displayError =
-    sessionsQuery.error ?? analyticsQuery.error
+    (sessionsQuery.error ?? analyticsQuery.error)
       ? formatApiError(sessionsQuery.error ?? analyticsQuery.error, "Failed to load exam summary.")
       : null;
 
   return (
-    <div className="page-flow">
+    <PageShell accent="reports" enter>
       <Link
         to={backHref}
         className="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-[0.1em] text-muted-foreground transition-colors hover:text-foreground"
@@ -69,10 +76,12 @@ export function ExamSummaryPage() {
       )}
 
       <PageHeaderV2
+        hero
+        accent="reports"
         eyebrow="Exam summary"
         title={title}
         actions={
-          <span className="inline-flex items-center gap-2 rounded-md border border-border bg-card px-3 py-1.5 font-mono text-xs tabular-nums text-muted-foreground">
+          <span className="inline-flex items-center gap-2 rounded-full bg-muted/60 px-3 py-1.5 font-mono text-xs tabular-nums text-muted-foreground">
             <Users className="h-3.5 w-3.5" />
             {totalCount} session{totalCount === 1 ? "" : "s"}
           </span>
@@ -116,10 +125,7 @@ export function ExamSummaryPage() {
         </SectionPanel>
       )}
 
-      <SectionPanel
-        title="Sessions"
-        description="Every attempt recorded for this examination."
-      >
+      <SectionPanel title="Sessions" description="Every attempt recorded for this examination.">
         <ScrollableDataTable>
           <table className="data-table">
             <thead>
@@ -150,14 +156,14 @@ export function ExamSummaryPage() {
                   <tr key={row.id}>
                     <td className="font-medium">{row.user_full_name || row.user}</td>
                     <td>
-                      <span className="status-pill bg-muted text-muted-foreground">
+                      <span
+                        className={`status-pill ${SESSION_TONE[row.status] ?? "bg-muted text-muted-foreground"}`}
+                      >
                         {row.status.replace("_", " ")}
                       </span>
                     </td>
                     <td className="font-mono text-sm tabular-nums">
-                      {row.percentage_score != null
-                        ? `${row.percentage_score.toFixed(1)}%`
-                        : "—"}
+                      {row.percentage_score != null ? `${row.percentage_score.toFixed(1)}%` : "—"}
                     </td>
                     <td
                       className={`hidden font-mono text-sm tabular-nums sm:table-cell ${
@@ -195,6 +201,6 @@ export function ExamSummaryPage() {
           loading={sessionsQuery.isLoading}
         />
       </SectionPanel>
-    </div>
+    </PageShell>
   );
 }

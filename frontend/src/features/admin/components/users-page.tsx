@@ -1,4 +1,3 @@
-import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   AlertCircle,
   KeyRound,
@@ -8,6 +7,7 @@ import {
   ShieldOff,
   Users as UsersIcon,
 } from "@/shared/icons";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 
 import { type ProfileUser, type Role, formatApiError } from "@/core/config/api";
@@ -31,14 +31,7 @@ import { Button } from "@/shared/components/ui/button";
 import { useDebounce } from "@/shared/hooks/use-debounce";
 import { usePagination } from "@/shared/hooks/use-pagination";
 
-const ROLES: Role[] = [
-  "ADMIN",
-  "GUIDANCE_STAFF",
-  "PROGRAM_HEAD",
-  "FACULTY",
-  "PROCTOR",
-  "STUDENT",
-];
+const ROLES: Role[] = ["ADMIN", "GUIDANCE_STAFF", "PROGRAM_HEAD", "FACULTY", "PROCTOR", "STUDENT"];
 
 const ROLE_LABEL: Record<Role, string> = {
   ADMIN: "Admin",
@@ -116,8 +109,10 @@ export function UsersPage() {
     (usersQuery.error ? formatApiError(usersQuery.error, "Failed to load users") : null);
 
   return (
-    <PageShell>
+    <PageShell accent="users" enter>
       <PageHeaderV2
+        hero
+        accent="users"
         eyebrow="Examiner"
         title="Users"
         description="Manage accounts, roles, and delegated access."
@@ -129,6 +124,7 @@ export function UsersPage() {
         }
         metrics={
           <StatGrid
+            accent="users"
             items={[
               { label: "Total users", value: String(stats.total), icon: UsersIcon },
               {
@@ -162,13 +158,14 @@ export function UsersPage() {
       />
 
       {displayError && (
-        <div className="flex items-center gap-2 rounded-lg border border-destructive/30 bg-destructive/5 px-4 py-3 text-sm text-destructive">
+        <div className="flex items-center gap-2 rounded-xl border border-destructive/30 bg-destructive/5 px-4 py-3 text-sm text-destructive">
           <AlertCircle className="h-4 w-4 shrink-0" />
           {displayError}
         </div>
       )}
 
       <SectionPanel
+        accent="users"
         title="Directory"
         description="Search, filter, and manage workspace accounts."
         toolbar={
@@ -231,7 +228,7 @@ export function UsersPage() {
                 <tr key={u.id}>
                   <td>
                     <div className="flex items-center gap-3">
-                      <div className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-md bg-primary/10 font-serif text-sm font-semibold text-primary ring-1 ring-border">
+                      <div className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-primary/10 font-serif text-sm font-semibold text-primary ring-1 ring-border/50">
                         {u.avatar_url ? (
                           <img
                             src={u.avatar_url}

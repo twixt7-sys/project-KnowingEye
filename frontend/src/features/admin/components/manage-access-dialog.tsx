@@ -1,5 +1,5 @@
-import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Loader2 } from "@/shared/icons";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 
 import { type ProfileUser, formatApiError } from "@/core/config/api";
@@ -109,8 +109,8 @@ export function ManageAccessDialog({ user, onClose }: ManageAccessDialogProps) {
         <DialogHeader>
           <DialogTitle>Manage access — {user.username}</DialogTitle>
           <DialogDescription>
-            Role: <span className="font-medium">{user.role}</span>. Switches show what this user
-            can do now. Turning one away from the role&apos;s setting overrides Role permissions for
+            Role: <span className="font-medium">{user.role}</span>. Switches show what this user can
+            do now. Turning one away from the role&apos;s setting overrides Role permissions for
             this user only; a module denied here stays denied even if the role would see it.
           </DialogDescription>
         </DialogHeader>
@@ -132,7 +132,7 @@ export function ManageAccessDialog({ user, onClose }: ManageAccessDialogProps) {
                     .map((module) => (
                       <div
                         key={module}
-                        className="flex items-center justify-between rounded-md border border-border px-3 py-2"
+                        className="flex items-center justify-between rounded-xl bg-card px-3 py-2 shadow-sm ring-1 ring-border/50"
                       >
                         <span className="text-sm">
                           {moduleLabel(module)}
@@ -163,7 +163,7 @@ export function ManageAccessDialog({ user, onClose }: ManageAccessDialogProps) {
                     .map((action) => (
                       <div
                         key={action}
-                        className="flex items-center justify-between rounded-md border border-border px-3 py-2"
+                        className="flex items-center justify-between rounded-xl bg-card px-3 py-2 shadow-sm ring-1 ring-border/50"
                       >
                         <span className="text-sm">
                           {actionLabel(action)}

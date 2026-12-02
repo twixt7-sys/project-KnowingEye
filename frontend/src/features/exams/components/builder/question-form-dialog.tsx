@@ -1,3 +1,4 @@
+import { Dialog, DialogContent, DialogTitle } from "@/shared/components/ui/dialog";
 import { memo, useEffect, useState } from "react";
 
 import { FileText, ImagePlus, Loader2, Plus, Trash2, Upload, X } from "@/shared/icons";
@@ -100,7 +101,7 @@ function SectionSelect({
             type="button"
             disabled={!title.trim() || creating}
             onClick={() => void create()}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-3 py-2 text-sm text-primary-foreground disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-primary px-3 py-2 text-sm text-primary-foreground disabled:opacity-50 shadow-md shadow-primary/25 transition-all hover:bg-primary/90 active:scale-[0.98] motion-reduce:active:scale-100"
           >
             {creating ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />}
             Add
@@ -112,7 +113,7 @@ function SectionSelect({
               setAdding(false);
               setTitle("");
             }}
-            className="rounded-lg border border-border px-3 py-2 text-sm"
+            className="rounded-xl border border-border px-3 py-2 text-sm bg-card shadow-sm transition-all hover:border-primary/45 active:scale-[0.98] motion-reduce:active:scale-100 hover:bg-accent/55"
           >
             Cancel
           </button>
@@ -228,14 +229,14 @@ export const QuestionFormDialog = memo(function QuestionFormDialog({
       const after = optionLabel(options[index], index);
       // The correct answer is stored by label, so keep it attached to this
       // choice when its text or picture changes.
-      const correct_answer =
-        before && prev.correct_answer === before ? after : prev.correct_answer;
+      const correct_answer = before && prev.correct_answer === before ? after : prev.correct_answer;
       return { ...prev, options, correct_answer };
     });
   };
 
   const pickOptionImage = async (index: number, file: File) => {
-    const problem = validateAttachment(file) ?? (isPictureFile(file) ? null : `"${file.name}" isn't a picture.`);
+    const problem =
+      validateAttachment(file) ?? (isPictureFile(file) ? null : `"${file.name}" isn't a picture.`);
     if (problem) {
       setOptionImageError(problem);
       return;
@@ -246,14 +247,16 @@ export const QuestionFormDialog = memo(function QuestionFormDialog({
       const url = await onUploadOptionImage(file);
       updateOption(index, { image: url });
     } catch {
-      setOptionImageError("Could not upload that image. Try a JPEG, PNG, GIF, or WebP under 10 MB.");
+      setOptionImageError(
+        "Could not upload that image. Try a JPEG, PNG, GIF, or WebP under 10 MB.",
+      );
     } finally {
       setOptionImageBusy(null);
     }
   };
 
   const correctIndex = questionDraft.options.findIndex(
-    (opt, i) => optionLabel(opt, i) !== "" && optionLabel(opt, i) === questionDraft.correct_answer
+    (opt, i) => optionLabel(opt, i) !== "" && optionLabel(opt, i) === questionDraft.correct_answer,
   );
 
   const isMultipleChoice = questionDraft.question_type === "multiple_choice";
@@ -266,11 +269,21 @@ export const QuestionFormDialog = memo(function QuestionFormDialog({
   const canRemoveOption = questionDraft.options.length > MIN_OPTIONS && optionImageBusy === null;
 
   return (
-    <div className="fixed inset-0 bg-black/70 flex items-center justify-center z-50 p-4">
-      <div className="bg-card rounded-2xl p-6 max-w-2xl w-full max-h-[90vh] overflow-y-auto border border-border">
-        <h3 className="text-xl font-semibold mb-4">
+    <Dialog
+      open
+      onOpenChange={(next) => {
+        if (!next) onClose();
+      }}
+    >
+      <DialogContent
+        // Keep the draft safe: only Cancel / Escape / the X close it, not a stray overlay click.
+        onInteractOutside={(e) => e.preventDefault()}
+        aria-describedby={undefined}
+        className="max-h-[90vh] gap-0 overflow-y-auto sm:max-w-2xl"
+      >
+        <DialogTitle className="mb-4 text-xl font-bold tracking-tight">
           {editingQuestion ? "Edit question" : "Add question"}
-        </h3>
+        </DialogTitle>
         <div className="space-y-4">
           <BuilderField label="Question text">
             <textarea
@@ -401,7 +414,7 @@ export const QuestionFormDialog = memo(function QuestionFormDialog({
                   type="button"
                   onClick={() => setQuestionDraft((prev) => addOption(prev))}
                   disabled={!canAddOption}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-border px-3 py-2 text-sm hover:bg-accent/50 disabled:opacity-50"
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-border px-3 py-2 text-sm disabled:opacity-50 bg-card shadow-sm transition-all hover:border-primary/45 active:scale-[0.98] motion-reduce:active:scale-100 hover:bg-accent/55"
                 >
                   <Plus className="h-4 w-4" />
                   Add choice
@@ -419,7 +432,10 @@ export const QuestionFormDialog = memo(function QuestionFormDialog({
                       correct_answer:
                         e.target.value === ""
                           ? ""
-                          : optionLabel(prev.options[Number(e.target.value)], Number(e.target.value)),
+                          : optionLabel(
+                              prev.options[Number(e.target.value)],
+                              Number(e.target.value),
+                            ),
                     }))
                   }
                   className="field-input"
@@ -469,7 +485,7 @@ export const QuestionFormDialog = memo(function QuestionFormDialog({
             </BuilderField>
           )}
 
-          <div className="rounded-lg border border-border p-4 space-y-3">
+          <div className="rounded-xl bg-muted/20 p-4 space-y-3 ring-1 ring-border/50">
             <div className="flex items-start justify-between gap-3">
               <div>
                 <p className="text-sm font-medium">Question picture</p>
@@ -523,7 +539,7 @@ export const QuestionFormDialog = memo(function QuestionFormDialog({
             )}
           </div>
 
-          <div className="rounded-lg border border-border p-4 space-y-3">
+          <div className="rounded-xl bg-muted/20 p-4 space-y-3 ring-1 ring-border/50">
             <p className="text-sm font-medium">Other attachments (PDF, audio)</p>
             <p className="text-xs text-muted-foreground">Max 10 MB each. PDF, MP3 or WAV.</p>
             <label className="flex cursor-pointer flex-col items-center gap-2 rounded-lg border border-dashed border-border p-4 hover:bg-accent/50">
@@ -592,7 +608,7 @@ export const QuestionFormDialog = memo(function QuestionFormDialog({
             <button
               type="button"
               onClick={onClose}
-              className="flex-1 px-4 py-2 rounded-lg border border-border"
+              className="flex-1 px-4 py-2 rounded-xl border border-border bg-card shadow-sm transition-all hover:border-primary/45 active:scale-[0.98] motion-reduce:active:scale-100 hover:bg-accent/55"
             >
               Cancel
             </button>
@@ -600,13 +616,13 @@ export const QuestionFormDialog = memo(function QuestionFormDialog({
               type="button"
               onClick={onSave}
               disabled={saving || duplicateRows.size > 0}
-              className="flex-1 px-4 py-2 rounded-lg bg-primary text-primary-foreground disabled:opacity-50"
+              className="flex-1 px-4 py-2 rounded-xl bg-primary text-primary-foreground disabled:opacity-50 shadow-md shadow-primary/25 transition-all hover:bg-primary/90 active:scale-[0.98] motion-reduce:active:scale-100"
             >
               {saving ? "Saving…" : "Save question"}
             </button>
           </div>
         </div>
-      </div>
-    </div>
+      </DialogContent>
+    </Dialog>
   );
 });

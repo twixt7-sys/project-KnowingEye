@@ -5,14 +5,13 @@ import { Link } from "react-router";
 
 import { formatApiError } from "@/core/config/api";
 import { useAuth } from "@/core/providers/auth-provider";
-import {
-  downloadIntegrityCsv,
-  downloadIntegrityPdf,
-} from "@/features/reports/api/reports-api";
+import { downloadIntegrityCsv, downloadIntegrityPdf } from "@/features/reports/api/reports-api";
 import { reportsQueries } from "@/features/reports/queries/queries";
 import { ScrollableDataTable } from "@/shared/components/common/scrollable-data-table";
 import { SectionPanel } from "@/shared/components/layout/section-panel";
+import { ChartCard } from "@/shared/components/patterns/chart-card";
 import { TableLoadingRow } from "@/shared/components/patterns/loading-state";
+import { MetricCard } from "@/shared/components/patterns/metric-card";
 import { Button } from "@/shared/components/ui/button";
 import { Download } from "@/shared/icons";
 import type { IntegrityExamRow, IntegrityParams } from "@/shared/types/api";
@@ -25,15 +24,19 @@ const SEVERITY_TONE: Record<string, string> = {
   low: "text-muted-foreground",
 };
 
-function Tile({ name, value, hint, danger }: { name: string; value: string; hint?: string; danger?: boolean }) {
+function Tile({
+  name,
+  value,
+  hint,
+  danger,
+}: {
+  name: string;
+  value: string;
+  hint?: string;
+  danger?: boolean;
+}) {
   return (
-    <div className="surface-panel px-4 py-3">
-      <p className="text-xs text-muted-foreground">{name}</p>
-      <p className={`mt-0.5 text-xl font-semibold tracking-tight ${danger ? "text-destructive" : ""}`}>
-        {value}
-      </p>
-      {hint && <p className="mt-0.5 text-[0.6875rem] text-muted-foreground">{hint}</p>}
-    </div>
+    <MetricCard label={name} value={value} hint={hint} tone={danger ? "expense" : "neutral"} />
   );
 }
 
@@ -85,6 +88,7 @@ export function IntegrityReportSection() {
   return (
     <div className="space-y-5">
       <SectionPanel
+        accent="reports"
         title="Exam integrity"
         description="Candidates flagged for suspected cheating or monitoring violations: a session is flagged when monitoring raised an alert or a proctor terminated it. Each candidate is counted once."
         toolbar={
@@ -96,7 +100,7 @@ export function IntegrityReportSection() {
                 setSchoolYear(e.target.value);
                 setOpenExam(null);
               }}
-              className="form-field text-sm"
+              className="form-field text-sm sm:w-auto"
             >
               <option value="">All school years</option>
               {yearsQuery.data?.years.map((y) => (
@@ -112,7 +116,7 @@ export function IntegrityReportSection() {
                 setDepartment(e.target.value);
                 setOpenExam(null);
               }}
-              className="form-field text-sm"
+              className="form-field text-sm sm:w-auto"
             >
               <option value="">All departments</option>
               {departmentsQuery.data?.map((d) => (
@@ -123,7 +127,11 @@ export function IntegrityReportSection() {
             </select>
             {can("reports.export") && (
               <div className="flex gap-2 sm:ml-auto">
-                <Button variant="outline" onClick={() => runExport("csv")} disabled={exporting !== null}>
+                <Button
+                  variant="outline"
+                  onClick={() => runExport("csv")}
+                  disabled={exporting !== null}
+                >
                   <Download className="h-4 w-4" />
                   {exporting === "csv" ? "Exporting…" : "Export CSV"}
                 </Button>
@@ -142,7 +150,10 @@ export function IntegrityReportSection() {
           </div>
         )}
         {totals && (
-          <div className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-5" data-testid="integrity-tiles">
+          <div
+            className="grid grid-cols-2 gap-3 p-4 sm:p-5 md:grid-cols-3 lg:grid-cols-5"
+            data-testid="integrity-tiles"
+          >
             <Tile
               name="Flagged candidates"
               value={`${totals.flagged_candidates} of ${totals.candidates}`}
@@ -153,28 +164,44 @@ export function IntegrityReportSection() {
               name="Flagged sessions"
               value={`${totals.flagged_sessions} of ${totals.sessions}`}
             />
-            <Tile name="Terminated sessions" value={String(totals.terminated_sessions)} danger={totals.terminated_sessions > 0} />
+            <Tile
+              name="Terminated sessions"
+              value={String(totals.terminated_sessions)}
+              danger={totals.terminated_sessions > 0}
+            />
             <Tile name="Alerts" value={String(totals.alert_count)} />
-            <Tile name="Unresolved alerts" value={String(totals.unresolved_alerts)} danger={totals.unresolved_alerts > 0} />
+            <Tile
+              name="Unresolved alerts"
+              value={String(totals.unresolved_alerts)}
+              danger={totals.unresolved_alerts > 0}
+            />
           </div>
         )}
       </SectionPanel>
 
       {typeData.length > 0 && (
-        <SectionPanel title="Alerts by type" description="What the monitoring flagged, across the exams in scope.">
+        <ChartCard
+          accent="reports"
+          title="Alerts by type"
+          subtitle="What the monitoring flagged, across the exams in scope."
+          heightClass="h-[220px] sm:h-[240px]"
+        >
           <BarChart
-            className="h-56 p-4 pt-0"
+            className="h-full"
             data={typeData}
             index="type"
             categories={["Alerts"]}
-            colors={["rose"]}
+            colors={["status-alert"]}
             yAxisWidth={40}
             showAnimation
           />
-        </SectionPanel>
+        </ChartCard>
       )}
 
-      <SectionPanel title="By exam" description="Select an exam to see its flagged candidates and the alerts raised.">
+      <SectionPanel
+        title="By exam"
+        description="Select an exam to see its flagged candidates and the alerts raised."
+      >
         <ScrollableDataTable>
           <table className="data-table">
             <thead>
@@ -190,7 +217,9 @@ export function IntegrityReportSection() {
               </tr>
             </thead>
             <tbody>
-              {reportQuery.isLoading && <TableLoadingRow colSpan={8} label="Loading integrity report…" />}
+              {reportQuery.isLoading && (
+                <TableLoadingRow colSpan={8} label="Loading integrity report…" />
+              )}
               {report?.by_exam.map((exam) => {
                 const open = openExam === exam.exam_id;
                 return (
@@ -199,14 +228,20 @@ export function IntegrityReportSection() {
                       <td>
                         <p className="font-medium">{exam.exam_title}</p>
                         {exam.department_abbreviation && (
-                          <p className="text-xs text-muted-foreground">{exam.department_abbreviation}</p>
+                          <p className="text-xs text-muted-foreground">
+                            {exam.department_abbreviation}
+                          </p>
                         )}
                       </td>
                       <td className="text-right">{exam.candidates}</td>
-                      <td className={`text-right font-medium ${exam.flagged_candidates ? "text-destructive" : ""}`}>
+                      <td
+                        className={`text-right font-medium ${exam.flagged_candidates ? "text-destructive" : ""}`}
+                      >
                         {exam.flagged_candidates} ({pct(exam.candidate_flag_rate)})
                       </td>
-                      <td className="hidden text-right sm:table-cell">{exam.terminated_sessions}</td>
+                      <td className="hidden text-right sm:table-cell">
+                        {exam.terminated_sessions}
+                      </td>
                       <td className="text-right">{exam.alert_count}</td>
                       <td className="hidden text-right md:table-cell">{exam.unresolved_alerts}</td>
                       <td className="hidden text-xs text-muted-foreground md:table-cell">
@@ -255,21 +290,26 @@ function FlaggedSessions({ exam, params }: { exam: IntegrityExamRow; params: Int
   const query = useQuery(reportsQueries.integritySessions({ ...params, exam: exam.exam_id }));
   const rows = query.data?.results ?? [];
 
-  if (query.isLoading) return <p className="p-3 text-sm text-muted-foreground">Loading flagged sessions…</p>;
-  if (query.error) return <p className="p-3 text-sm text-destructive">{formatApiError(query.error)}</p>;
-  if (rows.length === 0) return <p className="p-3 text-sm text-muted-foreground">No flagged sessions.</p>;
+  if (query.isLoading)
+    return <p className="p-3 text-sm text-muted-foreground">Loading flagged sessions…</p>;
+  if (query.error)
+    return <p className="p-3 text-sm text-destructive">{formatApiError(query.error)}</p>;
+  if (rows.length === 0)
+    return <p className="p-3 text-sm text-muted-foreground">No flagged sessions.</p>;
 
   return (
     <div className="space-y-3 p-3" data-testid={`flagged-${exam.exam_id}`}>
       {rows.map((r) => (
-        <div key={r.session_id} className="rounded-lg border border-border bg-card p-3">
+        <div key={r.session_id} className="rounded-xl bg-card p-3 shadow-sm ring-1 ring-border/50">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
               <p className="text-sm font-medium">
                 {r.full_name || r.username}{" "}
                 <span className="text-xs font-normal text-muted-foreground">({r.username})</span>
                 {r.seat_label && (
-                  <span className="ml-2 text-xs font-normal text-muted-foreground">seat {r.seat_label}</span>
+                  <span className="ml-2 text-xs font-normal text-muted-foreground">
+                    seat {r.seat_label}
+                  </span>
                 )}
               </p>
               <p className="text-xs text-muted-foreground">
@@ -287,21 +327,28 @@ function FlaggedSessions({ exam, params }: { exam: IntegrityExamRow; params: Int
               {r.alerts.map((a) => (
                 <li key={a.id} className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5 py-1.5">
                   <span className="font-medium capitalize">{label(a.alert_type)}</span>
-                  <span className={`capitalize ${SEVERITY_TONE[a.severity] ?? ""}`}>{a.severity}</span>
+                  <span className={`capitalize ${SEVERITY_TONE[a.severity] ?? ""}`}>
+                    {a.severity}
+                  </span>
                   <span className="min-w-0 flex-1 text-muted-foreground">{a.message}</span>
                   <span className="text-muted-foreground">
-                    {a.resolved ? "resolved" : "unresolved"} · {new Date(a.created_at).toLocaleTimeString()}
+                    {a.resolved ? "resolved" : "unresolved"} ·{" "}
+                    {new Date(a.created_at).toLocaleTimeString()}
                   </span>
                 </li>
               ))}
             </ul>
           ) : (
-            <p className="mt-2 text-xs text-muted-foreground">Terminated by a proctor; no alerts recorded.</p>
+            <p className="mt-2 text-xs text-muted-foreground">
+              Terminated by a proctor; no alerts recorded.
+            </p>
           )}
         </div>
       ))}
       {query.data?.truncated && (
-        <p className="text-xs text-muted-foreground">Showing the most recent {rows.length} flagged sessions.</p>
+        <p className="text-xs text-muted-foreground">
+          Showing the most recent {rows.length} flagged sessions.
+        </p>
       )}
     </div>
   );

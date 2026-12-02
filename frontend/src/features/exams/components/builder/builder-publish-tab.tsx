@@ -1,6 +1,14 @@
+import {
+  AlertTriangle,
+  CheckCircle2,
+  ClipboardList,
+  EyeOff,
+  Send,
+  ShieldCheck,
+  XCircle,
+} from "@/shared/icons";
 import { useState } from "react";
 import { Link } from "react-router";
-import { AlertTriangle, CheckCircle2, ClipboardList, EyeOff, Send, ShieldCheck, XCircle } from "@/shared/icons";
 
 import type { Exam, PublishReadiness } from "@/core/config/api";
 import { useAuth } from "@/core/providers/auth-provider";
@@ -66,17 +74,14 @@ export function BuilderPublishTab({
   const ongoing = exam.edit_lock === "ongoing";
 
   return (
-    <div className="bg-card border border-border rounded-xl p-6 space-y-4">
+    <div className="rounded-2xl bg-card p-5 shadow-sm ring-1 ring-border/50 sm:p-6 space-y-4">
       <div className="flex flex-wrap gap-2">
         {canPreviewExam(exam.created_by) && (
           <Link to={examPreviewPath(exam.id)} className="text-sm text-primary underline">
             Preview as student
           </Link>
         )}
-        <Link
-          to={`/examiner/exams/${exam.id}/grading`}
-          className="text-sm text-primary underline"
-        >
+        <Link to={`/examiner/exams/${exam.id}/grading`} className="text-sm text-primary underline">
           Open Speed Grader
         </Link>
         <Link to={`/exams/${exam.id}`} className="text-sm text-primary underline">
@@ -93,7 +98,7 @@ export function BuilderPublishTab({
       </div>
 
       {isDraft && (
-        <div className="rounded-lg border border-border p-4 space-y-3">
+        <div className="rounded-xl bg-muted/20 p-4 space-y-3 ring-1 ring-border/50">
           <div className="flex items-center justify-between gap-3">
             <p className="text-sm font-medium">Approval status</p>
             <span
@@ -122,7 +127,7 @@ export function BuilderPublishTab({
                 type="button"
                 onClick={onSubmitForReview}
                 disabled={submitPending}
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-primary text-primary hover:bg-primary/5 text-sm"
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-primary text-primary transition-all hover:bg-primary/5 active:scale-[0.98] text-sm"
               >
                 <Send className="w-4 h-4" />
                 {submitPending
@@ -139,7 +144,7 @@ export function BuilderPublishTab({
                   type="button"
                   onClick={onApprove}
                   disabled={approvePending}
-                  className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-status-safe text-white hover:opacity-90 text-sm"
+                  className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-status-safe text-white shadow-md shadow-status-safe/25 transition-all hover:opacity-90 active:scale-[0.98] text-sm"
                 >
                   <ShieldCheck className="w-4 h-4" />
                   {approvePending ? "Approving…" : "Approve"}
@@ -147,7 +152,7 @@ export function BuilderPublishTab({
                 <button
                   type="button"
                   onClick={() => setShowRejectForm((v) => !v)}
-                  className="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-status-alert text-status-alert hover:bg-status-alert/5 text-sm"
+                  className="inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-status-alert text-status-alert transition-all hover:bg-status-alert/5 active:scale-[0.98] text-sm"
                 >
                   <XCircle className="w-4 h-4" />
                   Reject
@@ -173,7 +178,7 @@ export function BuilderPublishTab({
                   setRejectNote("");
                 }}
                 disabled={rejectPending || !rejectNote.trim()}
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-status-alert text-white hover:opacity-90 text-sm disabled:opacity-50"
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-status-alert text-white shadow-md shadow-status-alert/25 transition-all hover:opacity-90 active:scale-[0.98] text-sm disabled:opacity-50"
               >
                 {rejectPending ? "Rejecting…" : "Confirm rejection"}
               </button>
@@ -211,7 +216,7 @@ export function BuilderPublishTab({
           type="button"
           onClick={onPublish}
           disabled={saving}
-          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-status-safe text-white hover:opacity-90"
+          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-status-safe text-white shadow-md shadow-status-safe/25 transition-all hover:opacity-90 active:scale-[0.98]"
         >
           <CheckCircle2 className="w-4 h-4" />
           {saving ? "Publishing…" : "Publish entrance exam"}
@@ -230,7 +235,7 @@ export function BuilderPublishTab({
             type="button"
             onClick={onUnpublish}
             disabled={unpublishPending || !canUnpublish}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-border hover:bg-muted text-sm disabled:opacity-50"
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-border text-sm disabled:opacity-50 bg-card shadow-sm transition-all hover:border-primary/45 active:scale-[0.98] motion-reduce:active:scale-100 hover:bg-accent/55"
           >
             <EyeOff className="w-4 h-4" />
             {unpublishPending ? "Unpublishing…" : "Unpublish"}

@@ -1,12 +1,12 @@
-import { memo, useMemo } from "react";
+import { GripVertical, Trash2 } from "@/shared/icons";
 import {
   DndContext,
+  type DragEndEvent,
   KeyboardSensor,
   PointerSensor,
   closestCenter,
   useSensor,
   useSensors,
-  type DragEndEvent,
 } from "@dnd-kit/core";
 import {
   SortableContext,
@@ -16,8 +16,8 @@ import {
   verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
+import { memo, useMemo } from "react";
 import { Link } from "react-router";
-import { GripVertical, Trash2 } from "@/shared/icons";
 
 import type { Question } from "@/core/config/api";
 import { BuilderIconBtn } from "@/features/exams/components/builder/builder-primitives";
@@ -53,7 +53,11 @@ const SortableQuestionRow = memo(function SortableQuestionRow({
   };
 
   return (
-    <div ref={setNodeRef} style={style} className="p-4 flex gap-4 items-start">
+    <div
+      ref={setNodeRef}
+      style={style}
+      className="flex items-start gap-4 bg-card p-4 first:rounded-t-2xl last:rounded-b-2xl"
+    >
       {editable && (
         <button
           type="button"
@@ -130,7 +134,7 @@ export const SortableQuestionList = memo(function SortableQuestionList({
 }: SortableQuestionListProps) {
   const sensors = useSensors(
     useSensor(PointerSensor),
-    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates })
+    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
   );
 
   const questionIds = useMemo(() => questions.map((q) => q.id), [questions]);
@@ -147,7 +151,7 @@ export const SortableQuestionList = memo(function SortableQuestionList({
 
   if (questions.length === 0) {
     return (
-      <div className="bg-card border border-border rounded-xl p-10 text-center text-muted-foreground text-sm">
+      <div className="rounded-2xl bg-card p-10 shadow-sm ring-1 ring-border/50 text-center text-muted-foreground text-sm">
         No questions yet. Add them one by one, or import a filled-in question form below.
       </div>
     );
@@ -155,7 +159,7 @@ export const SortableQuestionList = memo(function SortableQuestionList({
 
   if (!editable) {
     return (
-      <div className="bg-card border border-border rounded-xl divide-y divide-border">
+      <div className="rounded-2xl bg-card shadow-sm ring-1 ring-border/50 divide-y divide-border/60">
         {questions.map((q) => (
           <SortableQuestionRow
             key={q.id}
@@ -174,7 +178,7 @@ export const SortableQuestionList = memo(function SortableQuestionList({
   return (
     <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
       <SortableContext items={questionIds} strategy={verticalListSortingStrategy}>
-        <div className="bg-card border border-border rounded-xl divide-y divide-border">
+        <div className="rounded-2xl bg-card shadow-sm ring-1 ring-border/50 divide-y divide-border/60">
           {questions.map((q) => (
             <SortableQuestionRow
               key={q.id}
