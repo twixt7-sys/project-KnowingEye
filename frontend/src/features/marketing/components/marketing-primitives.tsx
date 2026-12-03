@@ -1,6 +1,7 @@
 import { motion } from "motion/react";
 import type { ReactNode } from "react";
 
+import { AnimatedEye } from "@/shared/components/brand/animated-eye";
 import { DepartmentLogo, InstitutionLogo } from "@/shared/components/layout/logo";
 import { cn } from "@/shared/components/ui/utils";
 import type { AppIcon } from "@/shared/icons";
@@ -32,9 +33,24 @@ export function HeroBlobs({ className }: { className?: string }) {
   );
 }
 
+/** Shared coin treatment: both institution seals use exactly the same box and ring. */
+const SEAL_COIN =
+  "shrink-0 rounded-full border border-border/70 bg-card object-contain shadow-lg ring-4 ring-background/70";
+const SEAL_SIZE = {
+  sm: "h-12 w-12 p-1.5",
+  md: "h-20 w-20 p-2 sm:h-24 sm:w-24 sm:p-2.5",
+  /** Side logos of the home hero lockup: 48px on phones, 88px from `sm`. */
+  hero: "h-12 w-12 p-1.5 sm:h-[5.5rem] sm:w-[5.5rem] sm:p-2.5",
+} as const;
+
+export type SealSize = keyof typeof SEAL_SIZE;
+
+/** Class string for one seal; the LCC and WCC seals always receive the identical value. */
+export const sealClass = (size: SealSize = "md") => cn(SEAL_COIN, SEAL_SIZE[size]);
+
 /**
- * Institution + department seals as two floating coins. They bob gently unless
- * the user prefers reduced motion.
+ * Institution + department seals as two floating coins of the same size. They
+ * bob gently unless the user prefers reduced motion.
  */
 export function FloatingSeals({
   className,
@@ -44,8 +60,6 @@ export function FloatingSeals({
   size?: "sm" | "md";
 }) {
   const { reduced } = useMotionSafe();
-  const coin =
-    "rounded-full border border-border/70 bg-card object-contain shadow-lg ring-4 ring-background/70";
   const bob = (delay: number) =>
     reduced
       ? {}
@@ -62,21 +76,28 @@ export function FloatingSeals({
   return (
     <div className={cn("flex items-center justify-center", className)}>
       <motion.div {...bob(0)} className="relative z-10">
-        <InstitutionLogo
-          className={cn(
-            coin,
-            size === "sm" ? "h-12 w-12 p-1.5" : "h-20 w-20 p-2 sm:h-24 sm:w-24 sm:p-2.5",
-          )}
-        />
+        <InstitutionLogo className={sealClass(size)} />
       </motion.div>
       <motion.div {...bob(1.4)} className={size === "sm" ? "-ml-3" : "-ml-4"}>
-        <DepartmentLogo
-          className={cn(
-            coin,
-            size === "sm" ? "h-10 w-10 p-1" : "h-16 w-16 p-1.5 sm:h-20 sm:w-20 sm:p-2",
-          )}
-        />
+        <DepartmentLogo className={sealClass(size)} />
       </motion.div>
+    </div>
+  );
+}
+
+/**
+ * Home hero lockup: LCC seal | big animated Knowing Eye | WCC seal, in one
+ * vertically centred row. The two seals are rendered with an identical box.
+ */
+export function HeroLockup({ className }: { className?: string }) {
+  return (
+    <div
+      data-testid="hero-lockup"
+      className={cn("flex items-center justify-center gap-3 sm:gap-8", className)}
+    >
+      <InstitutionLogo className={sealClass("hero")} />
+      <AnimatedEye className="w-[10.5rem] shrink-0 sm:w-[21rem]" />
+      <DepartmentLogo className={sealClass("hero")} />
     </div>
   );
 }

@@ -2,12 +2,11 @@ import { motion } from "motion/react";
 import { Link } from "react-router";
 
 import { brand } from "@/core/config/brand";
-import { Logo } from "@/shared/components/layout/logo";
 import { Button } from "@/shared/components/ui/button";
 import { ArrowRight, GraduationCap, UserCog } from "@/shared/icons";
 import { accentStyle } from "@/shared/lib/accent-style";
 import { cardEnterAt, pageEnter, pressable, useMotionSafe } from "@/shared/lib/motion";
-import { AccentChip, FloatingSeals, HeroBlobs } from "./marketing-primitives";
+import { AccentChip, HeroBlobs, HeroLockup } from "./marketing-primitives";
 
 const portals = [
   {
@@ -39,15 +38,9 @@ export function HomePage() {
       >
         <HeroBlobs />
         <div className="relative">
-          <FloatingSeals />
+          <HeroLockup />
 
-          <div className="mt-6 flex justify-center" aria-hidden>
-            <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-primary/10">
-              <Logo className="h-7 w-7" />
-            </span>
-          </div>
-
-          <p className="mt-4 font-mono text-[0.6875rem] font-medium uppercase tracking-[0.2em] text-primary">
+          <p className="mt-5 font-mono text-[0.6875rem] font-medium uppercase tracking-[0.2em] text-primary">
             {brand.institutionName}
           </p>
           <p className="mt-1.5 font-mono text-xs leading-snug tracking-[0.06em] text-muted-foreground">
@@ -70,7 +63,7 @@ export function HomePage() {
         </div>
       </motion.div>
 
-      <p className="mb-5 font-mono text-[0.6875rem] font-medium uppercase tracking-[0.18em] text-muted-foreground">
+      <p className="mb-5 font-mono text-[0.6875rem] font-medium uppercase tracking-[0.18em] text-foreground">
         Choose your portal
       </p>
 

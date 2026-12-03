@@ -86,7 +86,7 @@ The `staging` branch is the deploy target for work that is not on `main` yet. Pu
 
 | Step | Gate |
 |------|------|
-| Lint | `biome check .`; fails only if the error count rises above the baseline of 405 (`LINT_BASELINE_ERRORS`). |
+| Lint | `biome check .`; fails only if the error count rises above the baseline of 403 (`LINT_BASELINE_ERRORS`). |
 | Type check | `tsc -p tsconfig.app.json --noEmit --ignoreDeprecations 6.0`; fails only if the error count rises above the baseline of 12 (`TSC_BASELINE_ERRORS` in the workflow). Lower the number as errors are fixed. |
 | Tests / build | `npm test` and `npm run build` must pass. |
 | Preview | Pushes to `staging` publish a Vercel preview when the secrets below exist; otherwise the build is only uploaded as an artifact. |

@@ -1,27 +1,13 @@
+import { AlertTriangle, CheckCircle2, Circle, Loader2, ScanFace } from "@/shared/icons";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router";
-import {
-  AlertTriangle,
-  CheckCircle2,
-  Circle,
-  Loader2,
-  ScanFace,
-} from "@/shared/icons";
 
-import {
-  apiClient,
-  formatApiError,
-  type Exam,
-  type ExamSession,
-} from "@/core/config/api";
+import { type Exam, type ExamSession, apiClient, formatApiError } from "@/core/config/api";
 import { CameraStep } from "@/features/session/components/setup/camera-step";
 import { IdentityStep } from "@/features/session/components/setup/identity-step";
 import { ReadyStep } from "@/features/session/components/setup/ready-step";
 import { RulesStep } from "@/features/session/components/setup/rules-step";
-import {
-  SetupStepFlow,
-  type SetupStep,
-} from "@/features/session/components/setup/setup-step-flow";
+import { type SetupStep, SetupStepFlow } from "@/features/session/components/setup/setup-step-flow";
 import { PageShell } from "@/shared/components/layout/page-shell";
 import { Badge } from "@/shared/components/ui/badge";
 import { Button } from "@/shared/components/ui/button";
@@ -101,8 +87,7 @@ export function ExamSetupPage() {
     refreshSetupSessionRef.current = refreshSetupSession;
   }, [refreshSetupSession]);
 
-  const webcamLive =
-    monitoring.status === "live" || monitoring.status === "fallback-rest";
+  const webcamLive = monitoring.status === "live" || monitoring.status === "fallback-rest";
 
   const monitoringEnabled = exam?.monitoring_enabled !== false;
 
@@ -123,12 +108,13 @@ export function ExamSetupPage() {
           ]);
           return inProgress[0] ?? paused[0] ?? null;
         };
-        const resume = (live: ExamSession) =>
-          navigate(`/examinee/exam/${id}`, { replace: true, state: { session: live } });
+        // `listSessions` returns lightweight summaries with no nested exam.questions, and the
+        // exam page uses a session passed in navigation state as-is. So resuming from the list
+        // passes no state: the exam page then fetches the full session itself (as on a reload).
+        const resume = () => navigate(`/examinee/exam/${id}`, { replace: true });
 
         if (examData.monitoring_enabled === false) {
-          const live = await findLiveSession();
-          if (live) resume(live);
+          if (await findLiveSession()) resume();
           return;
         }
 
@@ -140,11 +126,12 @@ export function ExamSetupPage() {
           // same exam that is a resume, not an error to show.
           const live = await findLiveSession().catch(() => null);
           if (!live) throw startError;
-          resume(live);
+          resume();
           return;
         }
         if (sess.status === "in_progress") {
-          resume(sess);
+          // The start response is the full session (with questions), so it can ride along.
+          navigate(`/examinee/exam/${id}`, { replace: true, state: { session: sess } });
           return;
         }
         setSession(sess);
@@ -173,8 +160,7 @@ export function ExamSetupPage() {
 
   const metrics = monitoring.analysis?.metrics;
   const faceDetected =
-    (monitoring.analysis?.face?.count ?? 0) >= 1 ||
-    (metrics?.face_presence_pct ?? 0) >= 40;
+    (monitoring.analysis?.face?.count ?? 0) >= 1 || (metrics?.face_presence_pct ?? 0) >= 40;
   const canCaptureIdentity = webcamLive && !enrolling && !refreshingSession;
 
   const { enrollReference } = monitoring;
@@ -219,7 +205,7 @@ export function ExamSetupPage() {
       { label: "Identity enrolled", ok: identityOk, hint: "Reference photo captured securely" },
       { label: "Upper body visible", ok: postureOk, hint: "Shoulders and torso in frame" },
     ],
-    [systemCheck, faceDetected, identityOk, postureOk]
+    [systemCheck, faceDetected, identityOk, postureOk],
   );
 
   const checklistScore = checklist.filter((c) => c.ok).length;
@@ -261,9 +247,12 @@ export function ExamSetupPage() {
 
   const statusBadge = (() => {
     if (refreshingSession) return { label: "Refreshing session", variant: "secondary" as const };
-    if (monitoring.status === "live") return { label: "Live · WebSocket", variant: "default" as const };
-    if (monitoring.status === "fallback-rest") return { label: "Live · REST", variant: "secondary" as const };
-    if (monitoring.status === "connecting") return { label: "Connecting…", variant: "outline" as const };
+    if (monitoring.status === "live")
+      return { label: "Live · WebSocket", variant: "default" as const };
+    if (monitoring.status === "fallback-rest")
+      return { label: "Live · REST", variant: "secondary" as const };
+    if (monitoring.status === "connecting")
+      return { label: "Connecting…", variant: "outline" as const };
     return { label: monitoring.status, variant: "outline" as const };
   })();
 
@@ -362,11 +351,7 @@ export function ExamSetupPage() {
         )}
 
         {monitoringEnabled && step === "rules" && exam && (
-          <RulesStep
-            exam={exam}
-            monitoringEnabled
-            onContinue={() => setStep("camera")}
-          />
+          <RulesStep exam={exam} monitoringEnabled onContinue={() => setStep("camera")} />
         )}
 
         {monitoringEnabled && (step === "camera" || step === "identity" || step === "ready") && (
@@ -396,9 +381,7 @@ export function ExamSetupPage() {
                     <li
                       key={item.label}
                       className={`rounded-xl px-3 py-2.5 ring-1 transition-colors ${
-                        item.ok
-                          ? "bg-primary/5 ring-primary/30"
-                          : "bg-muted/30 ring-border/50"
+                        item.ok ? "bg-primary/5 ring-primary/30" : "bg-muted/30 ring-border/50"
                       }`}
                     >
                       <div className="flex items-center gap-2 text-sm font-medium">
