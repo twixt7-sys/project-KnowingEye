@@ -1,10 +1,15 @@
+import { Suspense, lazy } from "react";
 import { Outlet, useLocation, useNavigation } from "react-router";
 import { ErrorBoundary } from "../../shared/components/common/error-boundary";
 import { PublicLayout } from "../../shared/components/layout/public-layout";
 import { SchoolBackground } from "../../shared/components/layout/school-background";
 import { WorkspaceLayout } from "../../shared/components/layout/workspace-layout";
+import { DEMO_MODE } from "../config/env";
 import { getLayoutMode } from "../config/layout-mode";
 import { useAuth } from "../providers/auth-provider";
+
+// Demo builds only: the "sample data" pill. Lazy so normal builds never load it.
+const DemoBadge = DEMO_MODE ? lazy(() => import("../demo/demo-badge")) : null;
 
 /** Thin top bar while a lazily-loaded route chunk (or loader) is in flight. */
 function NavigationProgress() {
@@ -33,6 +38,11 @@ export function Root() {
     <>
       <NavigationProgress />
       <Outlet />
+      {DemoBadge && mode !== "preview" && (
+        <Suspense fallback={null}>
+          <DemoBadge />
+        </Suspense>
+      )}
     </>
   );
 
