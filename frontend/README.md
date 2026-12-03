@@ -77,6 +77,7 @@ WebSocket monitoring URLs are built with `buildMonitoringWsUrl(sessionId)`.
 |----------|---------|---------|
 | `VITE_API_BASE_URL` | `/api` | REST base URL. Use `/api` (same-origin; Vite proxies to Django) so LAN devices work on any network. Use an absolute URL only when the API is on another host. |
 | `VITE_APP_NAME` | `Knowing Eye` | Display name |
+| `VITE_DEMO_MODE` | unset | Set to `true` at build time for a demo build: built-in sample data and a simulated live feed, no backend (see [Demo mode](#demo-mode)). Any other value leaves the app unchanged. |
 
 ## Staging
 
@@ -100,6 +101,34 @@ Repository settings used by the workflow:
 The preview can only talk to an API that allows its origin: add the preview URL to the backend's
 `CORS_ALLOWED_ORIGINS`. The Django backend (Railway) is configured separately; see
 [docs/deployment.md](../docs/deployment.md).
+
+## Demo mode
+
+`VITE_DEMO_MODE=true npm run build` produces a build that needs no backend, for previews and demos
+(for example a hosted staging preview whose API does not allow its origin).
+
+```powershell
+$env:VITE_DEMO_MODE = "true"; npm run build
+```
+
+- **Accounts:** sign in as `admin` (examiner workspace) or `student` (examinee workspace) with any
+  password, or use the two buttons on the login page. A registered account also works.
+- **Data:** every endpoint the UI calls is answered in the browser (`src/core/demo/`): 8 exams in
+  draft / published / archived states, about 550 sessions with believable report trends, alerts and
+  evidence snapshots, and a handful of live sessions. Writes (creating and publishing exams,
+  answering, submitting, pausing or terminating a session) change an in-memory store, so the flows
+  feel real. Everything resets on a page reload except who is signed in.
+- **Live feed:** `/ws/` sockets are simulated in-process: proctor tiles update about once a second,
+  the alert feed and bell move, and a proctor's pause or terminate reaches the examinee.
+- **Camera:** `getUserMedia` tries the real camera first and falls back to a synthetic moving
+  silhouette, so exam setup works on devices without one.
+- **No real network:** every request whose path starts with `/api/` or `/media/` is handled by the
+  demo, whatever its origin, and an unknown route returns a JSON 404; nothing falls through to a
+  real server. `VITE_API_BASE_URL` is ignored in demo mode, so a build configured for the
+  production API never calls it.
+- **Normal builds are unchanged:** without the flag the demo code is not bundled (it loads through a
+  dynamic import from `src/main.tsx` that is removed at build time).
+- A small "Demo - sample data, nothing is saved" pill is shown on every screen.
 
 ## Appearance
 
