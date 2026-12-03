@@ -114,27 +114,37 @@ export function ExamSetupPage() {
         const examData = await apiClient.getExam(id);
         setExam(examData);
 
-        if (examData.monitoring_enabled === false) {
-          // A paused attempt is still the examinee's current one: re-enter it
-          // (the exam page shows the paused screen) rather than starting over.
+        // A running or paused attempt is still the examinee's current one: re-enter it
+        // (the exam page shows the paused screen) rather than starting over.
+        const findLiveSession = async () => {
           const [inProgress, paused] = await Promise.all([
             apiClient.listSessions({ exam: id, status: "in_progress" }),
             apiClient.listSessions({ exam: id, status: "paused" }),
           ]);
-          const live = inProgress[0] ?? paused[0];
-          if (live) {
-            navigate(`/examinee/exam/${id}`, {
-              replace: true,
-              state: { session: live },
-            });
-            return;
-          }
+          return inProgress[0] ?? paused[0] ?? null;
+        };
+        const resume = (live: ExamSession) =>
+          navigate(`/examinee/exam/${id}`, { replace: true, state: { session: live } });
+
+        if (examData.monitoring_enabled === false) {
+          const live = await findLiveSession();
+          if (live) resume(live);
           return;
         }
 
-        const sess = await apiClient.startExamSession(id);
+        let sess: ExamSession;
+        try {
+          sess = await apiClient.startExamSession(id);
+        } catch (startError) {
+          // The server refuses a second session while one is running or paused. For the
+          // same exam that is a resume, not an error to show.
+          const live = await findLiveSession().catch(() => null);
+          if (!live) throw startError;
+          resume(live);
+          return;
+        }
         if (sess.status === "in_progress") {
-          navigate(`/examinee/exam/${id}`, { replace: true, state: { session: sess } });
+          resume(sess);
           return;
         }
         setSession(sess);
