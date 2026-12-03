@@ -44,7 +44,10 @@ export function sessionById(store: DemoStore, id: string): DemoSession | undefin
   return store.sessions.find((s) => s.id === id);
 }
 
-function deptSummary(store: DemoStore, id: number): Pick<Department, "id" | "name" | "abbreviation"> | null {
+function deptSummary(
+  store: DemoStore,
+  id: number,
+): Pick<Department, "id" | "name" | "abbreviation"> | null {
   const d = store.departments.find((x) => x.id === id);
   return d ? { id: d.id, name: d.name, abbreviation: d.abbreviation } : null;
 }
@@ -150,7 +153,14 @@ export function examDetail(store: DemoStore, exam: DemoExam, now: number) {
     reviewed_by_name: reviewer ? fullName(reviewer) : "",
     approval_events: exam.approval_events.map((e) => ({
       ...e,
-      actor_name: e.actor_name || (e.actor ? fullName(userById(store, e.actor) ?? ({ first_name: "", last_name: "", username: "" } as DemoUser)) : ""),
+      actor_name:
+        e.actor_name ||
+        (e.actor
+          ? fullName(
+              userById(store, e.actor) ??
+                ({ first_name: "", last_name: "", username: "" } as DemoUser),
+            )
+          : ""),
     })),
     questions: examQuestions(store, exam.id).map(questionAdmin),
     sections: [...(store.sections[exam.id] ?? [])].sort((a, b) => a.order - b.order),
@@ -194,7 +204,8 @@ export function examMine(store: DemoStore, exam: DemoExam, now: number, userId: 
 // --- sessions ----------------------------------------------------------------
 
 export function resultsVisible(exam: DemoExam, session: DemoSession, now: number): boolean {
-  if (!["completed", "pending_review", "terminated", "expired"].includes(session.status)) return false;
+  if (!["completed", "pending_review", "terminated", "expired"].includes(session.status))
+    return false;
   if (exam.show_correct_answers === "never") return false;
   if (exam.show_correct_answers === "immediately") return true;
   return !exam.results_release_at || now >= Date.parse(exam.results_release_at);
@@ -260,7 +271,10 @@ export function sessionPayload(
   const remaining = remainingSeconds(exam, session, now);
   const hideScore = session.status === "pending_review" && !isGraderRole(viewer);
   const take = isGraderRole(viewer)
-    ? { ...examTake(store, exam, now, presentedQuestions(store, session)), questions: presentedQuestions(store, session).map(questionAdmin) }
+    ? {
+        ...examTake(store, exam, now, presentedQuestions(store, session)),
+        questions: presentedQuestions(store, session).map(questionAdmin),
+      }
     : examTake(store, exam, now, presentedQuestions(store, session));
   return {
     id: session.id,
@@ -289,7 +303,12 @@ export function sessionPayload(
   };
 }
 
-export function sessionListRow(store: DemoStore, session: DemoSession, viewer: DemoUser, now: number) {
+export function sessionListRow(
+  store: DemoStore,
+  session: DemoSession,
+  viewer: DemoUser,
+  now: number,
+) {
   const exam = examById(store, session.exam_id) as DemoExam;
   const owner = userById(store, session.user_id);
   const remaining = remainingSeconds(exam, session, now);
@@ -347,7 +366,11 @@ export function sessionReportRows(store: DemoStore, now: number): SessionReportR
   return rows;
 }
 
-export function sessionReportRow(store: DemoStore, session: DemoSession, now: number): SessionReportRow | undefined {
+export function sessionReportRow(
+  store: DemoStore,
+  session: DemoSession,
+  now: number,
+): SessionReportRow | undefined {
   return sessionReportRows(store, now).find((r) => r.id === session.id);
 }
 
@@ -391,13 +414,20 @@ export function ebiBlock(session: DemoSession): SessionExamBehaviorIndex {
       average: null,
       sample_count: 0,
       indicator_count: 4,
-      components: { face_presence: null, face_identity: null, upper_body_presence: null, looking_away_compliance: null },
+      components: {
+        face_presence: null,
+        face_identity: null,
+        upper_body_presence: null,
+        looking_away_compliance: null,
+      },
       identity_sample_count: 0,
-      formula: "Mean of face presence, identity match, upper-body presence and looking-away compliance.",
+      formula:
+        "Mean of face presence, identity match, upper-body presence and looking-away compliance.",
     };
   }
   const rng = new Rng(`ebi-${session.id}`);
-  const spread = (offset: number) => round1(Math.min(100, Math.max(30, avg + offset + rng.float(-2, 2))));
+  const spread = (offset: number) =>
+    round1(Math.min(100, Math.max(30, avg + offset + rng.float(-2, 2))));
   return {
     average: avg,
     sample_count: session.ebi_sample_count,
@@ -409,25 +439,34 @@ export function ebiBlock(session: DemoSession): SessionExamBehaviorIndex {
       looking_away_compliance: spread(-5),
     },
     identity_sample_count: session.ebi_sample_count,
-    formula: "Mean of face presence, identity match, upper-body presence and looking-away compliance.",
+    formula:
+      "Mean of face presence, identity match, upper-body presence and looking-away compliance.",
   };
 }
 
-export function departmentAnalytics(store: DemoStore, session: DemoSession): SessionDepartmentAnalytics | null {
+export function departmentAnalytics(
+  store: DemoStore,
+  session: DemoSession,
+): SessionDepartmentAnalytics | null {
   const exam = examById(store, session.exam_id);
   const deptId = exam?.department_ids[0];
   const dept = deptId === undefined ? undefined : store.departments.find((d) => d.id === deptId);
   if (!exam || !dept) return null;
   const scored = (s: DemoSession) => s.status === "completed" && s.percentage_score !== null;
   const examDone = store.sessions.filter((s) => s.exam_id === exam.id && scored(s));
-  const deptExamIds = new Set(store.exams.filter((e) => e.department_ids[0] === dept.id).map((e) => e.id));
+  const deptExamIds = new Set(
+    store.exams.filter((e) => e.department_ids[0] === dept.id).map((e) => e.id),
+  );
   const deptDone = store.sessions.filter((s) => deptExamIds.has(s.exam_id) && scored(s));
   const avg = (rows: DemoSession[]) =>
-    rows.length ? round1(rows.reduce((sum, s) => sum + (s.percentage_score ?? 0), 0) / rows.length) : null;
+    rows.length
+      ? round1(rows.reduce((sum, s) => sum + (s.percentage_score ?? 0), 0) / rows.length)
+      : null;
   const rate = (rows: DemoSession[]) =>
     rows.length ? round1((rows.filter((s) => s.passed).length / rows.length) * 100) : null;
   const yours = session.percentage_score;
-  const below = yours === null ? 0 : deptDone.filter((s) => (s.percentage_score ?? 0) < yours).length;
+  const below =
+    yours === null ? 0 : deptDone.filter((s) => (s.percentage_score ?? 0) < yours).length;
   const deptAvg = avg(deptDone);
   return {
     department_id: dept.id,
@@ -440,7 +479,7 @@ export function departmentAnalytics(store: DemoStore, session: DemoSession): Ses
     department_pass_rate: rate(deptDone),
     department_completed_sessions: deptDone.length,
     score_vs_department_avg: yours !== null && deptAvg !== null ? round1(yours - deptAvg) : null,
-    percentile_in_department: yours !== null && deptDone.length ? Math.round((below / deptDone.length) * 100) : null,
+    percentile_in_department:
+      yours !== null && deptDone.length ? Math.round((below / deptDone.length) * 100) : null,
   };
 }
-

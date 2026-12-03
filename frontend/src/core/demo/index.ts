@@ -5,7 +5,7 @@
  * entry bundle.
  */
 import { installCamera } from "./camera";
-import { installFetchInterceptor, type InterceptorOptions } from "./interceptor";
+import { type InterceptorOptions, installFetchInterceptor } from "./interceptor";
 import { buildSeed } from "./seed";
 import { getStore, resetStore, setStoreFactory } from "./store";
 import { installWebSocket } from "./ws";

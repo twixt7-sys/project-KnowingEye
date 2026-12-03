@@ -19,7 +19,16 @@ import {
   toInt,
   toStr,
 } from "../http";
-import { isLive, isoAt, needsManualGrading, remainingSeconds, scoreSession, totalSeconds } from "../logic";
+import { currentEbi } from "../live";
+import {
+  isLive,
+  isoAt,
+  needsManualGrading,
+  remainingSeconds,
+  scoreSession,
+  totalSeconds,
+} from "../logic";
+import { examQuestions, isOpenForTaking } from "../logic";
 import { Rng, hashString, round1 } from "../prng";
 import { type Route, route } from "../route";
 import { snapshotRow } from "../seed";
@@ -33,8 +42,6 @@ import {
   sessionPayload,
   sessionResponses,
 } from "../views";
-import { currentEbi } from "../live";
-import { examQuestions, isOpenForTaking } from "../logic";
 
 const REFUSAL_CODES: Record<string, string> = {
   paused: "session_paused",
@@ -137,7 +144,10 @@ const startSession = (ctx: Ctx): DemoReply => {
   const live = mine.find((s) => isLive(s));
   if (live) {
     const body = {
-      error: live.exam_id === examId ? "You already have this exam in progress." : "You already have another exam in progress.",
+      error:
+        live.exam_id === examId
+          ? "You already have this exam in progress."
+          : "You already have another exam in progress.",
       code: "session_not_in_progress",
     };
     throw new HttpError(400, { ...body, detail: body.error });
@@ -154,7 +164,9 @@ const startSession = (ctx: Ctx): DemoReply => {
   const assignment = (ctx.store.assignments[examId] ?? []).find((a) => a.user === ctx.user.id);
   const extra = assignment?.extra_time_minutes ?? 0;
   const questions = examQuestions(ctx.store, examId);
-  const id = new Rng(`session-${ctx.user.id}-${examId}-${ctx.store.sessions.length}-${ctx.now}`).uuid();
+  const id = new Rng(
+    `session-${ctx.user.id}-${examId}-${ctx.store.sessions.length}-${ctx.now}`,
+  ).uuid();
   const orders = buildOrders(target, questions, id);
   const session: DemoSession = {
     id,
@@ -237,14 +249,20 @@ const saveResponses = (ctx: Ctx): DemoReply => {
   let saved = 0;
   for (const item of items) {
     const questionId = toInt(item.question_id);
-    if (!valid.has(questionId)) invalid({ responses: `Question ${questionId} is not part of this attempt.` });
+    if (!valid.has(questionId))
+      invalid({ responses: `Question ${questionId} is not part of this attempt.` });
     upsertResponse(ctx, session, questionId, item);
     saved += 1;
   }
   return ok({ saved });
 };
 
-function upsertResponse(ctx: Ctx, session: DemoSession, questionId: number, item: Record<string, unknown>): DemoResponse {
+function upsertResponse(
+  ctx: Ctx,
+  session: DemoSession,
+  questionId: number,
+  item: Record<string, unknown>,
+): DemoResponse {
   let response = session.responses.find((r) => r.question === questionId);
   if (!response) {
     response = {
@@ -265,7 +283,12 @@ function upsertResponse(ctx: Ctx, session: DemoSession, questionId: number, item
   return response;
 }
 
-function finish(ctx: Ctx, session: DemoSession, exam: DemoExam, timeRemaining: number | null): void {
+function finish(
+  ctx: Ctx,
+  session: DemoSession,
+  exam: DemoExam,
+  timeRemaining: number | null,
+): void {
   scoreSession(ctx.store, session, exam, () => nextId(ctx.store, "response"));
   session.status = needsManualGrading(session) ? "pending_review" : "completed";
   session.submitted_at = isoAt(ctx.now);
@@ -290,7 +313,12 @@ const submitSession = (ctx: Ctx): DemoReply => {
     const questionId = toInt(item.question_id);
     if (valid.has(questionId)) upsertResponse(ctx, session, questionId, item);
   }
-  finish(ctx, session, exam, typeof body.time_remaining === "number" ? Math.max(0, body.time_remaining) : null);
+  finish(
+    ctx,
+    session,
+    exam,
+    typeof body.time_remaining === "number" ? Math.max(0, body.time_remaining) : null,
+  );
   return ok({
     message: "Exam submitted successfully",
     session: sessionPayload(ctx.store, session, ctx.user, ctx.now),
@@ -351,7 +379,8 @@ const resumeSession = (ctx: Ctx): DemoReply => {
   session.deadline_at = isoAt(ctx.now + session.time_remaining * 1000);
   if (session.live) {
     session.live.loadedAt = ctx.now;
-    if (session.live.loop) session.live.elapsedAtLoad = totalSeconds(exam, session) - session.time_remaining;
+    if (session.live.loop)
+      session.live.elapsedAtLoad = totalSeconds(exam, session) - session.time_remaining;
   }
   publishState(session, exam, ctx.now);
   return ok({
@@ -376,8 +405,22 @@ const terminateSession = (ctx: Ctx): DemoReply => {
   session.passed = null;
   const alert = ctx.store.alerts.filter((a) => a.session === session.id).at(-1) ?? null;
   ctx.store.snapshots.push(
-    snapshotRow(ctx.store, session, "termination", ctx.now - 6_000, alert, "Last frames before termination"),
-    snapshotRow(ctx.store, session, "termination", ctx.now - 1_000, alert, "Last frames before termination"),
+    snapshotRow(
+      ctx.store,
+      session,
+      "termination",
+      ctx.now - 6_000,
+      alert,
+      "Last frames before termination",
+    ),
+    snapshotRow(
+      ctx.store,
+      session,
+      "termination",
+      ctx.now - 1_000,
+      alert,
+      "Last frames before termination",
+    ),
   );
   publishState(session, exam, ctx.now);
   return ok({ message: "Session terminated." });
@@ -398,7 +441,8 @@ const gradeResponse = (ctx: Ctx): DemoReply => {
   if ("points_awarded" in body && body.points_awarded !== null) {
     const points = Number(body.points_awarded);
     if (points < 0) invalid({ points_awarded: "Cannot be negative." });
-    if (question && points > question.points) invalid({ points_awarded: `Cannot exceed ${question.points} points.` });
+    if (question && points > question.points)
+      invalid({ points_awarded: `Cannot exceed ${question.points} points.` });
     response.points_awarded = points;
   }
   if ("is_correct" in body) response.is_correct = toBool(body.is_correct);
@@ -406,9 +450,12 @@ const gradeResponse = (ctx: Ctx): DemoReply => {
   if ("flagged_for_review" in body) response.flagged_for_review = toBool(body.flagged_for_review);
   if (session.status === "pending_review" || session.status === "completed") {
     scoreSession(ctx.store, session, exam, () => nextId(ctx.store, "response"));
-    if (session.status === "pending_review" && !needsManualGrading(session)) session.status = "completed";
+    if (session.status === "pending_review" && !needsManualGrading(session))
+      session.status = "completed";
   }
-  const row = sessionResponses(ctx.store, session, exam, ctx.user, ctx.now).find((r) => r.id === responseId);
+  const row = sessionResponses(ctx.store, session, exam, ctx.user, ctx.now).find(
+    (r) => r.id === responseId,
+  );
   return ok(row);
 };
 

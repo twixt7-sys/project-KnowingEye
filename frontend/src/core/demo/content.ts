@@ -4,7 +4,15 @@
  */
 
 export type QuestionDef =
-  | { t: "mc"; q: string; o: string[]; a: number; p?: number; sec?: number; att?: "pattern" | "chart" }
+  | {
+      t: "mc";
+      q: string;
+      o: string[];
+      a: number;
+      p?: number;
+      sec?: number;
+      att?: "pattern" | "chart";
+    }
   | { t: "tf"; q: string; a: boolean; p?: number; sec?: number }
   | { t: "sa"; q: string; a: string; alt?: string[]; p?: number; sec?: number }
   | { t: "es"; q: string; a: string; p?: number; sec?: number };

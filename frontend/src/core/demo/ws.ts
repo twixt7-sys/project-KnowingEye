@@ -1,3 +1,4 @@
+import { effectiveAccess } from "./access";
 /**
  * In-process stand-ins for the three monitoring sockets, so the live feed
  * works with no server. Protocol: backend/features/monitoring/consumers.py.
@@ -11,15 +12,14 @@
  */
 import { headPose, initialsOf, silhouetteSvgDataUrl } from "./art";
 import { emitBus, onBus } from "./bus";
-import { isSyntheticCameraActive, SYNTHETIC_CAMERA_SEED } from "./camera-state";
+import { SYNTHETIC_CAMERA_SEED, isSyntheticCameraActive } from "./camera-state";
 import { isStaff } from "./http";
 import { raiseLiveAlert, recentAnalysis, rememberAnalysis, sampleAt } from "./live";
-import { effectiveAccess } from "./access";
+import { remainingSeconds } from "./logic";
 import { Rng, hashString } from "./prng";
-import { getStore, type DemoSession, type DemoStore, type DemoUser } from "./store";
+import { type DemoSession, type DemoStore, type DemoUser, getStore } from "./store";
 import { userForToken } from "./tokens";
 import { examById, fullName, sessionById, userById } from "./views";
-import { remainingSeconds } from "./logic";
 
 const CLOSE_SESSION_EXPIRED = 4408;
 const CLOSE_SESSION_TERMINATED = 4410;
@@ -153,7 +153,11 @@ const pickPose = (session: DemoSession, now: number) => {
   return isSyntheticCameraActive() ? headPose(now, SYNTHETIC_CAMERA_SEED) : headPose(now, seed);
 };
 
-function stateMessage(session: DemoSession, store: DemoStore, now: number): Record<string, unknown> {
+function stateMessage(
+  session: DemoSession,
+  store: DemoStore,
+  now: number,
+): Record<string, unknown> {
   const exam = examById(store, session.exam_id);
   return {
     type: "session_state",
@@ -224,7 +228,12 @@ const examineeSocket: BehaviourFactory = (server, store) => {
         }
         if (message.type === "ping") server.send({ type: "pong" });
         else if (message.type === "enroll") {
-          server.send({ type: "enroll_result", ok: true, enrolled: true, message: "Reference face captured." });
+          server.send({
+            type: "enroll_result",
+            ok: true,
+            enrolled: true,
+            message: "Reference face captured.",
+          });
         } else if (message.type === "frame") analyse();
         else server.send({ type: "error", message: `unknown message type '${message.type}'` });
         return;
@@ -323,7 +332,8 @@ let alertFeedTimer: ReturnType<typeof setTimeout> | null = null;
 let alertRng: Rng | null = null;
 
 function scheduleAlert(store: DemoStore, first: boolean): void {
-  const rng = (alertRng ??= new Rng("live-alert-feed"));
+  const rng = alertRng ?? new Rng("live-alert-feed");
+  alertRng = rng;
   const delay = first ? 3500 : rng.int(6000, 13000);
   alertFeedTimer = setTimeout(() => {
     const raised = raiseLiveAlert(store, rng);
@@ -364,7 +374,9 @@ const alertsSocket: BehaviourFactory = (server, store) => {
   if (!user || !isStaff(user)) return null;
   if (!effectiveAccess(store, user).modules.monitoring) return null;
   const release = retainAlertFeed(store);
-  const offAlert = onBus("alert", (event) => server.send({ type: "alert", payload: event.payload }));
+  const offAlert = onBus("alert", (event) =>
+    server.send({ type: "alert", payload: event.payload }),
+  );
   const offState = onBus("session_state", (event) => {
     const current = sessionById(store, event.session_id);
     if (current) server.send(stateMessage(current, store, Date.now()));
@@ -413,7 +425,11 @@ export function createDemoSocket(rawUrl: string, store: DemoStore = getStore()):
 /** Replace `window.WebSocket`; returns a function that restores the original. */
 export function installWebSocket(target: { WebSocket: typeof WebSocket } = window): () => void {
   const Real = target.WebSocket;
-  const DemoWebSocket = function DemoWebSocket(this: unknown, url: string | URL, protocols?: string | string[]) {
+  const DemoWebSocket = function DemoWebSocket(
+    this: unknown,
+    url: string | URL,
+    protocols?: string | string[],
+  ) {
     const base = typeof location !== "undefined" ? location.href : "http://localhost/";
     let parsed: URL | null = null;
     try {

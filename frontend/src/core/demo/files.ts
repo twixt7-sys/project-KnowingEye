@@ -42,7 +42,11 @@ function fallbackJpeg(): Uint8Array<ArrayBuffer> {
 }
 
 /** An evidence-style JPEG of the silhouette with the examinee's initials. */
-export async function silhouetteJpeg(seed: number, initials: string, tMs: number): Promise<BlobPart> {
+export async function silhouetteJpeg(
+  seed: number,
+  initials: string,
+  tMs: number,
+): Promise<BlobPart> {
   try {
     if (typeof document !== "undefined") {
       const canvas = document.createElement("canvas");
@@ -51,7 +55,9 @@ export async function silhouetteJpeg(seed: number, initials: string, tMs: number
       const ctx = canvas.getContext("2d");
       if (ctx) {
         drawSilhouette(ctx, 480, 360, tMs, seed, initials);
-        const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.8));
+        const blob = await new Promise<Blob | null>((resolve) =>
+          canvas.toBlob(resolve, "image/jpeg", 0.8),
+        );
         if (blob) return blob;
       }
     }

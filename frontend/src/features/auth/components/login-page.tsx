@@ -176,14 +176,15 @@ export function LoginPage() {
             <FloatingSeals size="sm" />
           </div>
 
-          <div className="mb-6 text-center">
+          {/* The campus photo sits behind this column: keep the heading on a translucent chip so it stays readable. */}
+          <div className="mx-auto mb-6 w-fit max-w-full rounded-2xl border border-border/50 bg-card/85 px-6 py-4 text-center shadow-sm backdrop-blur-md">
             <p className="font-mono text-[0.6875rem] font-medium uppercase tracking-[0.18em] text-primary">
               {brand.departmentName}
             </p>
             <h1 className="mt-2 font-serif text-3xl font-semibold tracking-tight">
               {isLogin ? "Welcome back" : "Create your account"}
             </h1>
-            <p className="mt-2 text-sm text-muted-foreground">
+            <p className="mt-2 text-sm text-foreground">
               {isLogin
                 ? `Sign in to continue to ${brand.appName}.`
                 : `Register to start using ${brand.appName}.`}
@@ -445,7 +446,7 @@ export function LoginPage() {
           <div className="mt-6 text-center">
             <Link
               to="/"
-              className="font-mono text-xs uppercase tracking-[0.1em] text-muted-foreground transition-colors hover:text-foreground"
+              className="inline-block rounded-full border border-border/50 bg-card/85 px-4 py-1.5 font-mono text-xs uppercase tracking-[0.1em] text-foreground shadow-sm backdrop-blur-md transition-colors hover:text-primary"
             >
               ← Back to home
             </Link>

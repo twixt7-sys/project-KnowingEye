@@ -10,7 +10,10 @@ export const MODULES: Record<string, { label: string; roles: string[] }> = {
     label: "Dashboard",
     roles: ["admin", "guidance_staff", "program_head", "faculty", "proctor"],
   },
-  exams: { label: "Exam Management", roles: ["admin", "guidance_staff", "program_head", "faculty"] },
+  exams: {
+    label: "Exam Management",
+    roles: ["admin", "guidance_staff", "program_head", "faculty"],
+  },
   "exam-approvals": { label: "Exam Approvals", roles: ["admin", "program_head"] },
   monitoring: {
     label: "Live Monitoring",
@@ -140,8 +143,10 @@ export function effectiveAccess(store: DemoStore, user: DemoUser): RoleAccess {
   const overrides = store.userOverrides[user.id];
   const modules = { ...base.modules };
   const actions = { ...base.actions };
-  for (const [name, mode] of Object.entries(overrides?.modules ?? {})) modules[name] = mode === "grant";
-  for (const [name, mode] of Object.entries(overrides?.actions ?? {})) actions[name] = mode === "grant";
+  for (const [name, mode] of Object.entries(overrides?.modules ?? {}))
+    modules[name] = mode === "grant";
+  for (const [name, mode] of Object.entries(overrides?.actions ?? {}))
+    actions[name] = mode === "grant";
   return { modules, actions };
 }
 

@@ -31,13 +31,13 @@ import {
 } from "./content";
 import { isoAt, needsManualGrading, scoreSession } from "./logic";
 import { Rng, clamp, round1 } from "./prng";
-import {
-  type BehaviorEventType,
-  type DemoExam,
-  type DemoResponse,
-  type DemoSession,
-  type DemoStore,
-  type DemoUser,
+import type {
+  BehaviorEventType,
+  DemoExam,
+  DemoResponse,
+  DemoSession,
+  DemoStore,
+  DemoUser,
 } from "./store";
 
 const MIN = 60_000;
@@ -51,22 +51,127 @@ export const DEMO_ADMIN_ID = 1;
 export const DEMO_STUDENT_ID = 2;
 
 const FIRST_NAMES = [
-  "Alyssa", "Brian", "Cheska", "Daniel", "Erika", "Francis", "Gwen", "Harold", "Isabel", "Jerome",
-  "Katrina", "Lorenzo", "Mika", "Nathan", "Olivia", "Paolo", "Queenie", "Rafael", "Sofia", "Tristan",
-  "Unica", "Vincent", "Wendy", "Xavier", "Yvonne", "Zack", "Andrea", "Bryan", "Clarisse", "Dennis",
-  "Elaine", "Felix", "Gina", "Henry", "Ivy", "Joshua", "Kimberly", "Luis", "Maricel", "Nico",
-  "Patricia", "Ramon", "Sheila", "Timothy", "Vanessa", "Warren", "Yna", "Zoe", "Angelo", "Bea",
-  "Carlo", "Denise", "Edison", "Faith", "Gerald", "Hazel", "Ian", "Jasmine", "Kevin", "Lea",
+  "Alyssa",
+  "Brian",
+  "Cheska",
+  "Daniel",
+  "Erika",
+  "Francis",
+  "Gwen",
+  "Harold",
+  "Isabel",
+  "Jerome",
+  "Katrina",
+  "Lorenzo",
+  "Mika",
+  "Nathan",
+  "Olivia",
+  "Paolo",
+  "Queenie",
+  "Rafael",
+  "Sofia",
+  "Tristan",
+  "Unica",
+  "Vincent",
+  "Wendy",
+  "Xavier",
+  "Yvonne",
+  "Zack",
+  "Andrea",
+  "Bryan",
+  "Clarisse",
+  "Dennis",
+  "Elaine",
+  "Felix",
+  "Gina",
+  "Henry",
+  "Ivy",
+  "Joshua",
+  "Kimberly",
+  "Luis",
+  "Maricel",
+  "Nico",
+  "Patricia",
+  "Ramon",
+  "Sheila",
+  "Timothy",
+  "Vanessa",
+  "Warren",
+  "Yna",
+  "Zoe",
+  "Angelo",
+  "Bea",
+  "Carlo",
+  "Denise",
+  "Edison",
+  "Faith",
+  "Gerald",
+  "Hazel",
+  "Ian",
+  "Jasmine",
+  "Kevin",
+  "Lea",
 ];
 
 const LAST_NAMES = [
-  "Aquino", "Bautista", "Castillo", "Delos Santos", "Enriquez", "Flores", "Garcia", "Hernandez",
-  "Ignacio", "Jimenez", "Lacson", "Mendoza", "Natividad", "Ocampo", "Pascual", "Quizon", "Ramirez",
-  "Salazar", "Torres", "Uy", "Valdez", "Yap", "Zamora", "Abad", "Bernardo", "Cabrera", "Domingo",
-  "Estrada", "Fernandez", "Gonzales", "Herrera", "Jacinto", "Katigbak", "Lopez", "Manalo", "Navarro",
-  "Olivares", "Perez", "Rosales", "Soriano", "Tolentino", "Ubaldo", "Villareal", "Wong", "Ylagan",
-  "Zafra", "Agustin", "Borja", "Cruz", "Dizon", "Evangelista", "Francisco", "Guevarra", "Hizon",
-  "Isidro", "Javier", "Layug", "Magno",
+  "Aquino",
+  "Bautista",
+  "Castillo",
+  "Delos Santos",
+  "Enriquez",
+  "Flores",
+  "Garcia",
+  "Hernandez",
+  "Ignacio",
+  "Jimenez",
+  "Lacson",
+  "Mendoza",
+  "Natividad",
+  "Ocampo",
+  "Pascual",
+  "Quizon",
+  "Ramirez",
+  "Salazar",
+  "Torres",
+  "Uy",
+  "Valdez",
+  "Yap",
+  "Zamora",
+  "Abad",
+  "Bernardo",
+  "Cabrera",
+  "Domingo",
+  "Estrada",
+  "Fernandez",
+  "Gonzales",
+  "Herrera",
+  "Jacinto",
+  "Katigbak",
+  "Lopez",
+  "Manalo",
+  "Navarro",
+  "Olivares",
+  "Perez",
+  "Rosales",
+  "Soriano",
+  "Tolentino",
+  "Ubaldo",
+  "Villareal",
+  "Wong",
+  "Ylagan",
+  "Zafra",
+  "Agustin",
+  "Borja",
+  "Cruz",
+  "Dizon",
+  "Evangelista",
+  "Francisco",
+  "Guevarra",
+  "Hizon",
+  "Isidro",
+  "Javier",
+  "Layug",
+  "Magno",
 ];
 
 interface ExamDef {
@@ -199,7 +304,8 @@ function examDefs(): ExamDef[] {
       title: "Guidance Personality Inventory",
       description:
         "Situational judgement items used in guidance interviews to understand how students approach teamwork and stress.",
-      instructions: "There are no trick questions. Choose the response closest to what you would really do.",
+      instructions:
+        "There are no trick questions. Choose the response closest to what you would really do.",
       code: "KE-GO-PERS1",
       dept: [1, 2],
       category: 2,
@@ -421,12 +527,7 @@ function buildUsers(now: number, rng: Rng): DemoUser[] {
 
 function buildDepartments(now: number): Department[] {
   const base = isoAt(now - 300 * DAY);
-  const row = (
-    id: number,
-    name: string,
-    abbreviation: string,
-    is_active = true,
-  ): Department => ({
+  const row = (id: number, name: string, abbreviation: string, is_active = true): Department => ({
     id,
     name,
     abbreviation,
@@ -541,12 +642,7 @@ function attachmentFor(kind: "pattern" | "chart", id: number, now: number) {
   };
 }
 
-function buildQuestions(
-  store: DemoStore,
-  examId: number,
-  content: ExamContent,
-  now: number,
-): void {
+function buildQuestions(store: DemoStore, examId: number, content: ExamContent, now: number): void {
   const sections: ExamSection[] = (content.sections ?? []).map((s, i) => ({
     id: ++store.seq.section,
     exam: examId,
@@ -655,9 +751,13 @@ function buildHistorySession(
 ): DemoSession {
   const { exam } = draft;
   const questions = store.questions[exam.id] ?? [];
-  const total = (exam.duration_minutes) * 60;
+  const total = exam.duration_minutes * 60;
   const usedFraction =
-    draft.kind === "completed" ? rng.float(0.5, 0.95) : draft.kind === "terminated" ? rng.float(0.2, 0.6) : 1;
+    draft.kind === "completed"
+      ? rng.float(0.5, 0.95)
+      : draft.kind === "terminated"
+        ? rng.float(0.2, 0.6)
+        : 1;
   const durationMs = Math.round(total * usedFraction * 1000);
   let started = draft.startedMs;
   while (started + durationMs > now - 40 * MIN) started -= DAY;
@@ -692,8 +792,14 @@ function buildHistorySession(
   const answerCount =
     draft.kind === "completed"
       ? questions.length
-      : Math.max(1, Math.round(questions.length * (draft.kind === "terminated" ? rng.float(0.25, 0.6) : rng.float(0.6, 0.9))));
-  questions.slice(0, answerCount).forEach((q) => {
+      : Math.max(
+          1,
+          Math.round(
+            questions.length *
+              (draft.kind === "terminated" ? rng.float(0.25, 0.6) : rng.float(0.6, 0.9)),
+          ),
+        );
+  for (const q of questions.slice(0, answerCount)) {
     session.responses.push({
       id: ++store.seq.response,
       question: q.id,
@@ -704,7 +810,7 @@ function buildHistorySession(
       points_awarded: null,
       grader_comment: "",
     });
-  });
+  }
 
   if (draft.kind === "completed") {
     const nextId = nextResponseIdFactory(store);
@@ -733,7 +839,8 @@ function buildHistorySession(
     draft.kind === "expired"
       ? null
       : round1(clamp(rng.gauss(flagged ? 72 : 88, flagged ? 7 : 5), 38, 99));
-  session.ebi_sample_count = session.ebi_average === null ? 0 : Math.round(total * usedFraction * 0.9);
+  session.ebi_sample_count =
+    session.ebi_average === null ? 0 : Math.round(total * usedFraction * 0.9);
 
   const eventTotal = flagged ? rng.int(8, 32) : rng.int(0, 6);
   for (let i = 0; i < eventTotal; i += 1) {
@@ -890,7 +997,15 @@ export function buildSeed(now = Date.now()): DemoStore {
   }
   const plans: Plan[] = [
     { examId: 1, count: 128, minAgo: 0.4 * DAY, maxAgo: 29.5 * DAY, skew: 1.35, theta: 0.74 },
-    { examId: 2, count: 118, minAgo: 0.4 * DAY, maxAgo: 19.5 * DAY, skew: 1.3, theta: 0.8, secondAttempts: 22 },
+    {
+      examId: 2,
+      count: 118,
+      minAgo: 0.4 * DAY,
+      maxAgo: 19.5 * DAY,
+      skew: 1.3,
+      theta: 0.8,
+      secondAttempts: 22,
+    },
     { examId: 3, count: 112, minAgo: 0.4 * DAY, maxAgo: 24.5 * DAY, skew: 1.3, theta: 0.68 },
     { examId: 7, count: 92, minAgo: 492 * DAY, maxAgo: 518 * DAY, skew: 1, theta: 0.63 },
     { examId: 8, count: 74, minAgo: 222 * DAY, maxAgo: 248 * DAY, skew: 1, theta: 0.7 },
@@ -904,7 +1019,8 @@ export function buildSeed(now = Date.now()): DemoStore {
       .slice(0, plan.count);
     eligible.forEach((user, index) => {
       const roll = rng.next();
-      const kind: SessionDraft["kind"] = roll < 0.03 ? "terminated" : roll < 0.045 ? "expired" : "completed";
+      const kind: SessionDraft["kind"] =
+        roll < 0.03 ? "terminated" : roll < 0.045 ? "expired" : "completed";
       const flagged = kind === "terminated" || rng.chance(0.2);
       const theta = clamp(rng.gauss(plan.theta, 0.13), 0.25, 0.98);
       const session = buildHistorySession(
@@ -925,7 +1041,8 @@ export function buildSeed(now = Date.now()): DemoStore {
       if (flagged) {
         const count = kind === "terminated" ? rng.int(3, 6) : rng.int(1, 5);
         addAlerts(store, session, count, rng, now, {
-          types: kind === "terminated" ? ["looking_away", "suspicious_pattern", "no_face"] : undefined,
+          types:
+            kind === "terminated" ? ["looking_away", "suspicious_pattern", "no_face"] : undefined,
           forceUnresolved: Date.now() - Date.parse(session.started_at) < 3 * DAY && index % 3 === 0,
         });
       }
@@ -933,8 +1050,22 @@ export function buildSeed(now = Date.now()): DemoStore {
         const submittedMs = Date.parse(session.submitted_at ?? session.started_at);
         const alerts = store.alerts.filter((a) => a.session === session.id);
         store.snapshots.push(
-          snapshotRow(store, session, "termination", submittedMs - 6_000, alerts.at(-1) ?? null, "Last frames before termination"),
-          snapshotRow(store, session, "termination", submittedMs - 1_000, alerts.at(-1) ?? null, "Last frames before termination"),
+          snapshotRow(
+            store,
+            session,
+            "termination",
+            submittedMs - 6_000,
+            alerts.at(-1) ?? null,
+            "Last frames before termination",
+          ),
+          snapshotRow(
+            store,
+            session,
+            "termination",
+            submittedMs - 1_000,
+            alerts.at(-1) ?? null,
+            "Last frames before termination",
+          ),
         );
       }
     });
@@ -997,7 +1128,14 @@ export function buildSeed(now = Date.now()): DemoStore {
   }
   const liveSpecs: LiveSpec[] = [
     { user: 9, examId: 1, startedMinAgo: 11, baseEbi: 92, seat: "A4", events: { looking_away: 1 } },
-    { user: 10, examId: 1, startedMinAgo: 19, baseEbi: 87, seat: "A5", events: { looking_away: 3, bad_posture: 1 } },
+    {
+      user: 10,
+      examId: 1,
+      startedMinAgo: 19,
+      baseEbi: 87,
+      seat: "A5",
+      events: { looking_away: 3, bad_posture: 1 },
+    },
     {
       user: 11,
       examId: 1,
@@ -1069,8 +1207,11 @@ export function buildSeed(now = Date.now()): DemoStore {
         extraEvents: 0,
       },
     };
-    const answered = Math.min(questions.length, Math.round((elapsed / total) * questions.length * 1.6));
-    questions.slice(0, answered).forEach((q) => {
+    const answered = Math.min(
+      questions.length,
+      Math.round((elapsed / total) * questions.length * 1.6),
+    );
+    for (const q of questions.slice(0, answered)) {
       const response: DemoResponse = {
         id: ++store.seq.response,
         question: q.id,
@@ -1082,7 +1223,7 @@ export function buildSeed(now = Date.now()): DemoStore {
         grader_comment: "",
       };
       session.responses.push(response);
-    });
+    }
     store.sessions.push(session);
     if (spec.alertTypes) {
       addAlerts(store, session, spec.alertTypes.length, srng, now, {
@@ -1095,8 +1236,22 @@ export function buildSeed(now = Date.now()): DemoStore {
       });
       const first = alerts[0] ?? null;
       store.snapshots.push(
-        snapshotRow(store, session, "warning", now - 5 * MIN, first, first ? alertMessageFor(first.alert_type) : "Warning frame"),
-        snapshotRow(store, session, "warning", now - 2 * MIN, alerts.at(-1) ?? null, alertMessageFor(alerts.at(-1)?.alert_type ?? "")),
+        snapshotRow(
+          store,
+          session,
+          "warning",
+          now - 5 * MIN,
+          first,
+          first ? alertMessageFor(first.alert_type) : "Warning frame",
+        ),
+        snapshotRow(
+          store,
+          session,
+          "warning",
+          now - 2 * MIN,
+          alerts.at(-1) ?? null,
+          alertMessageFor(alerts.at(-1)?.alert_type ?? ""),
+        ),
       );
     }
   });

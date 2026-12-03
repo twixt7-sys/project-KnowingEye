@@ -4,7 +4,7 @@
  * a moving silhouette, so exam setup and the proctoring dock still work.
  */
 import { drawSilhouette } from "./art";
-import { markSyntheticCamera, SYNTHETIC_CAMERA_SEED } from "./camera-state";
+import { SYNTHETIC_CAMERA_SEED, markSyntheticCamera } from "./camera-state";
 
 const WIDTH = 640;
 const HEIGHT = 480;
@@ -46,7 +46,9 @@ type GetUserMedia = MediaDevices["getUserMedia"];
 /** Wrap `navigator.mediaDevices.getUserMedia`; returns a function that restores it. */
 export function installCamera(nav: Navigator = navigator): () => void {
   const existing = nav.mediaDevices as MediaDevices | undefined;
-  const real: GetUserMedia | null = existing?.getUserMedia ? existing.getUserMedia.bind(existing) : null;
+  const real: GetUserMedia | null = existing?.getUserMedia
+    ? existing.getUserMedia.bind(existing)
+    : null;
 
   const getUserMedia: GetUserMedia = async (constraints) => {
     const wantsVideo = Boolean(constraints?.video);

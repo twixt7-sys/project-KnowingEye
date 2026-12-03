@@ -36,7 +36,12 @@ export interface RawRequest {
 
 /** `true` for URLs the demo owns, whatever their origin. */
 export function isDemoPath(pathname: string): boolean {
-  return pathname === "/api" || pathname.startsWith("/api/") || pathname === "/media" || pathname.startsWith("/media/");
+  return (
+    pathname === "/api" ||
+    pathname.startsWith("/api/") ||
+    pathname === "/media" ||
+    pathname.startsWith("/media/")
+  );
 }
 
 function headerValue(headers: RawRequest["headers"], name: string): string | null {

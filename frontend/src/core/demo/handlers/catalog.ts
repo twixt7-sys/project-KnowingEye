@@ -18,7 +18,8 @@ import { isoAt } from "../logic";
 import { type Route, route } from "../route";
 import { nextId } from "../store";
 
-const activeOnly = (ctx: Ctx) => ["1", "true", "True"].includes(ctx.req.query.get("active_only") ?? "");
+const activeOnly = (ctx: Ctx) =>
+  ["1", "true", "True"].includes(ctx.req.query.get("active_only") ?? "");
 
 const listDepartments = (ctx: Ctx): DemoReply => {
   let rows = [...ctx.store.departments].sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0));
@@ -33,7 +34,9 @@ const createDepartment = (ctx: Ctx): DemoReply => {
   const abbreviation = toStr(body.abbreviation).trim().toUpperCase();
   if (!name) invalid({ name: "This field is required." });
   if (!abbreviation) invalid({ abbreviation: "This field is required." });
-  if (ctx.store.departments.some((d) => d.abbreviation.toLowerCase() === abbreviation.toLowerCase())) {
+  if (
+    ctx.store.departments.some((d) => d.abbreviation.toLowerCase() === abbreviation.toLowerCase())
+  ) {
     invalid({ abbreviation: "A department with this abbreviation already exists." });
   }
   const now = isoAt(ctx.now);
@@ -57,7 +60,8 @@ const patchDepartment = (ctx: Ctx): DemoReply => {
   const target = dept as NonNullable<typeof dept>;
   const body = bodyObject(ctx.req);
   if ("name" in body) target.name = toStr(body.name).trim() || target.name;
-  if ("abbreviation" in body) target.abbreviation = toStr(body.abbreviation).trim().toUpperCase() || target.abbreviation;
+  if ("abbreviation" in body)
+    target.abbreviation = toStr(body.abbreviation).trim().toUpperCase() || target.abbreviation;
   if ("is_active" in body) target.is_active = toBool(body.is_active, true);
   if ("sort_order" in body) target.sort_order = toInt(body.sort_order, target.sort_order ?? 0);
   target.updated_at = isoAt(ctx.now);
@@ -87,7 +91,8 @@ const createCategory = (ctx: Ctx): DemoReply => {
   const name = toStr(body.name).trim();
   const slug = toStr(body.slug).trim() || name.toLowerCase().replace(/[^a-z0-9]+/g, "-");
   if (!name) invalid({ name: "This field is required." });
-  if (ctx.store.categories.some((c) => c.slug === slug)) invalid({ slug: "A category with this slug already exists." });
+  if (ctx.store.categories.some((c) => c.slug === slug))
+    invalid({ slug: "A category with this slug already exists." });
   const now = isoAt(ctx.now);
   const category = {
     id: nextId(ctx.store, "category"),

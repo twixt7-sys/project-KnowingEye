@@ -5,7 +5,8 @@
  */
 
 /** A valid 64x48 JPEG, used when a canvas is not available to render one. */
-export const FALLBACK_JPEG_BASE64 = "/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABQODxIPDRQSEBIXFRQYHjIhHhwcHj0sLiQySUBMS0dARkVQWnNiUFVtVkVGZIhlbXd7gYKBTmCNl4x9lnN+gXz/2wBDARUXFx4aHjshITt8U0ZTfHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHz/wAARCAAwAEADASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwDBooorYzCiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooA//Z";
+export const FALLBACK_JPEG_BASE64 =
+  "/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABQODxIPDRQSEBIXFRQYHjIhHhwcHj0sLiQySUBMS0dARkVQWnNiUFVtVkVGZIhlbXd7gYKBTmCNl4x9lnN+gXz/2wBDARUXFx4aHjshITt8U0ZTfHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHz/wAARCAAwAEADASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwDBooorYzCiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooA//Z";
 
 export interface HeadPose {
   /** Head centre as a fraction of the frame. */
@@ -90,20 +91,21 @@ export function silhouetteSvgDataUrl(options: SilhouetteSvgOptions): string {
   const tilt = (pose.tilt * 180) / Math.PI;
   const opacity = options.dim ? 0.45 : 1;
   const f = (n: number) => n.toFixed(1);
-  return svgUrl(
-    `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">` +
-      `<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${p.from}"/><stop offset="1" stop-color="${p.to}"/></linearGradient></defs>` +
-      `<rect width="${w}" height="${h}" fill="url(#g)"/>` +
-      `<g opacity="${opacity}">` +
-      `<ellipse cx="${f(cx)}" cy="${f(shoulderCy)}" rx="${f(shoulderRx)}" ry="${f(shoulderRx * 0.62)}" fill="${p.body}" fill-opacity="0.82"/>` +
-      `<rect x="${f(cx - rx * 0.32)}" y="${f(cy + ry * 0.7)}" width="${f(rx * 0.64)}" height="${f(ry * 1.2)}" rx="${f(rx * 0.25)}" fill="${p.body}" fill-opacity="0.9"/>` +
-      `<ellipse cx="${f(cx)}" cy="${f(cy)}" rx="${f(rx)}" ry="${f(ry)}" fill="${p.body}" transform="rotate(${tilt.toFixed(2)} ${f(cx)} ${f(cy)})"/>` +
-      `</g>` +
-      `<rect x="${w - 54}" y="10" width="44" height="26" rx="8" fill="#000" fill-opacity="0.38"/>` +
-      `<text x="${w - 32}" y="28" text-anchor="middle" font-family="system-ui,sans-serif" font-size="14" font-weight="700" fill="#fff">${options.initials}</text>` +
-      `<rect x="${w - 54}" y="10" width="4" height="26" rx="2" fill="${p.accent}"/>` +
-      `</svg>`,
-  );
+  const parts = [
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">`,
+    `<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${p.from}"/><stop offset="1" stop-color="${p.to}"/></linearGradient></defs>`,
+    `<rect width="${w}" height="${h}" fill="url(#g)"/>`,
+    `<g opacity="${opacity}">`,
+    `<ellipse cx="${f(cx)}" cy="${f(shoulderCy)}" rx="${f(shoulderRx)}" ry="${f(shoulderRx * 0.62)}" fill="${p.body}" fill-opacity="0.82"/>`,
+    `<rect x="${f(cx - rx * 0.32)}" y="${f(cy + ry * 0.7)}" width="${f(rx * 0.64)}" height="${f(ry * 1.2)}" rx="${f(rx * 0.25)}" fill="${p.body}" fill-opacity="0.9"/>`,
+    `<ellipse cx="${f(cx)}" cy="${f(cy)}" rx="${f(rx)}" ry="${f(ry)}" fill="${p.body}" transform="rotate(${tilt.toFixed(2)} ${f(cx)} ${f(cy)})"/>`,
+    "</g>",
+    `<rect x="${w - 54}" y="10" width="44" height="26" rx="8" fill="#000" fill-opacity="0.38"/>`,
+    `<text x="${w - 32}" y="28" text-anchor="middle" font-family="system-ui,sans-serif" font-size="14" font-weight="700" fill="#fff">${options.initials}</text>`,
+    `<rect x="${w - 54}" y="10" width="4" height="26" rx="2" fill="${p.accent}"/>`,
+    "</svg>",
+  ];
+  return svgUrl(parts.join(""));
 }
 
 /** Paint the moving silhouette onto a canvas (synthetic camera, JPEG evidence). */
@@ -132,7 +134,15 @@ export function drawSilhouette(
   ctx.fillStyle = p.body;
   ctx.globalAlpha = 0.82;
   ctx.beginPath();
-  ctx.ellipse(cx, cy + ry * 1.9 + shoulderRx * 0.55, shoulderRx, shoulderRx * 0.62, 0, 0, Math.PI * 2);
+  ctx.ellipse(
+    cx,
+    cy + ry * 1.9 + shoulderRx * 0.55,
+    shoulderRx,
+    shoulderRx * 0.62,
+    0,
+    0,
+    Math.PI * 2,
+  );
   ctx.fill();
   ctx.globalAlpha = 0.9;
   ctx.fillRect(cx - rx * 0.32, cy + ry * 0.7, rx * 0.64, ry * 1.2);

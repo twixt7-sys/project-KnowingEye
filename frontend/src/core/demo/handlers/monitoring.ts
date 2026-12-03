@@ -29,7 +29,8 @@ const listAlerts = (ctx: Ctx): DemoReply => {
   const session = q.get("session");
   if (session) rows = rows.filter((a) => a.session === session);
   const resolved = q.get("resolved");
-  if (resolved === "true" || resolved === "false") rows = rows.filter((a) => a.resolved === (resolved === "true"));
+  if (resolved === "true" || resolved === "false")
+    rows = rows.filter((a) => a.resolved === (resolved === "true"));
   const severity = q.get("severity");
   if (severity) rows = rows.filter((a) => a.severity === severity);
   rows.sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at));
@@ -66,7 +67,9 @@ const listLogs = (ctx: Ctx): DemoReply => {
   requireStaff(ctx);
   const q = ctx.req.query;
   const sessionId = q.get("session");
-  const sessions = sessionId ? [sessionById(ctx.store, sessionId)].filter((s) => s) : ctx.store.sessions.slice(-12);
+  const sessions = sessionId
+    ? [sessionById(ctx.store, sessionId)].filter((s) => s)
+    : ctx.store.sessions.slice(-12);
   let rows = sessions.flatMap((s) => (s ? behaviorLogsFor(ctx.store, s) : []));
   const type = q.get("event_type");
   if (type) rows = rows.filter((r) => r.event_type === type);
@@ -76,7 +79,8 @@ const listLogs = (ctx: Ctx): DemoReply => {
 
 // --- monitoring ----------------------------------------------------------------------
 
-const health = (): DemoReply => ok({ status: "ok", pipeline_mode: PIPELINE_MODE, service: "monitoring" });
+const health = (): DemoReply =>
+  ok({ status: "ok", pipeline_mode: PIPELINE_MODE, service: "monitoring" });
 
 const receiveFrame = (ctx: Ctx): DemoReply => {
   const body = bodyObject(ctx.req);
@@ -122,7 +126,11 @@ const snapshotImage = async (ctx: Ctx): Promise<DemoReply> => {
   if (!snapshot) return notFound("Snapshot not found.");
   const user = userById(ctx.store, snapshot.user);
   const seed = hashString(snapshot.session) % 1000;
-  const data = await silhouetteJpeg(seed, initialsOf(user ? fullName(user) : snapshot.student), Date.parse(snapshot.captured_at));
+  const data = await silhouetteJpeg(
+    seed,
+    initialsOf(user ? fullName(user) : snapshot.student),
+    Date.parse(snapshot.captured_at),
+  );
   return { status: 200, binary: { data, type: "image/jpeg" } };
 };
 

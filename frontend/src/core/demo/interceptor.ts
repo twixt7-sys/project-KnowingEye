@@ -84,7 +84,9 @@ function mediaResponse(): Response {
 /** Install the fetch interceptor; returns a function that restores the original fetch. */
 export function installFetchInterceptor(
   options: InterceptorOptions = {},
-  target: { fetch: FetchFn } & Record<string, unknown> = globalThis as unknown as { fetch: FetchFn } & Record<string, unknown>,
+  target: { fetch: FetchFn } & Record<string, unknown> = globalThis as unknown as {
+    fetch: FetchFn;
+  } & Record<string, unknown>,
 ): () => void {
   const original = target.fetch;
   const realFetch: FetchFn = original.bind(target);
@@ -113,7 +115,8 @@ export function installFetchInterceptor(
     if (delay > 0) await sleep(delay);
     if (signal?.aborted) throw abortError();
 
-    if (parsed.pathname === "/media" || parsed.pathname.startsWith("/media/")) return mediaResponse();
+    if (parsed.pathname === "/media" || parsed.pathname.startsWith("/media/"))
+      return mediaResponse();
 
     const headers = new Headers(request?.headers);
     if (init?.headers) new Headers(init.headers).forEach((value, key) => headers.set(key, value));

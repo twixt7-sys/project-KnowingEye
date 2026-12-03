@@ -47,7 +47,9 @@ describe("demo websockets", () => {
     const admin = await token("admin");
     const live = getStore().sessions.find((s) => s.status === "in_progress" && s.live?.loop);
     expect(live).toBeTruthy();
-    const socket = createDemoSocket(`wss://example.invalid/ws/monitoring/observe/${live?.id}/?token=${admin}&detail=1`);
+    const socket = createDemoSocket(
+      `wss://example.invalid/ws/monitoring/observe/${live?.id}/?token=${admin}&detail=1`,
+    );
     const got = collect(socket);
     await vi.advanceTimersByTimeAsync(3300);
     expect(got.opened).toBe(true);
@@ -58,7 +60,9 @@ describe("demo websockets", () => {
     expect(first.image.startsWith("data:image/svg+xml")).toBe(true);
     expect(first.summary.exam_behavior_index_pct).toBeGreaterThan(30);
     expect(ofType(got, "analysis").length).toBeGreaterThanOrEqual(2);
-    const analysis = ofType(got, "analysis")[0] as { payload: { metrics: { exam_behavior_index_pct: number } } };
+    const analysis = ofType(got, "analysis")[0] as {
+      payload: { metrics: { exam_behavior_index_pct: number } };
+    };
     expect(typeof analysis.payload.metrics.exam_behavior_index_pct).toBe("number");
     socket.close();
     await vi.advanceTimersByTimeAsync(10);
@@ -90,13 +94,22 @@ describe("demo websockets", () => {
     const store = getStore();
     const exam = store.exams.find((e) => e.title === "Data Structures Midterm");
     const started = await handleDemoRequest(
-      { method: "POST", url: "/api/sessions/start/", headers: { Authorization: `Bearer ${student}` }, body: { exam: exam?.id } },
+      {
+        method: "POST",
+        url: "/api/sessions/start/",
+        headers: { Authorization: `Bearer ${student}` },
+        body: { exam: exam?.id },
+      },
       store,
       Date.now(),
     );
     const sessionId = (started.body as { session: { id: string } }).session.id;
     await handleDemoRequest(
-      { method: "POST", url: `/api/sessions/${sessionId}/begin/`, headers: { Authorization: `Bearer ${student}` } },
+      {
+        method: "POST",
+        url: `/api/sessions/${sessionId}/begin/`,
+        headers: { Authorization: `Bearer ${student}` },
+      },
       store,
       Date.now(),
     );
@@ -109,7 +122,10 @@ describe("demo websockets", () => {
     socket.send(new Blob([new Uint8Array([0xff, 0xd8, 0xff])]));
     await vi.advanceTimersByTimeAsync(100);
     const analysis = ofType(got, "analysis")[0] as {
-      payload: { face: { count: number; bbox_norm: number[] }; metrics: { face_presence_pct: number } };
+      payload: {
+        face: { count: number; bbox_norm: number[] };
+        metrics: { face_presence_pct: number };
+      };
     };
     expect(analysis.payload.face.count).toBe(1);
     expect(analysis.payload.face.bbox_norm[3]).toBeGreaterThan(0.15);
@@ -133,10 +149,17 @@ describe("demo websockets", () => {
       Date.now(),
     );
     await vi.advanceTimersByTimeAsync(50);
-    expect(ofType(got, "session_state").at(-1)).toMatchObject({ status: "paused", pause_reason: "Hold on" });
+    expect(ofType(got, "session_state").at(-1)).toMatchObject({
+      status: "paused",
+      pause_reason: "Hold on",
+    });
 
     await handleDemoRequest(
-      { method: "POST", url: `/api/sessions/${sessionId}/terminate/`, headers: { Authorization: `Bearer ${admin}` } },
+      {
+        method: "POST",
+        url: `/api/sessions/${sessionId}/terminate/`,
+        headers: { Authorization: `Bearer ${admin}` },
+      },
       store,
       Date.now(),
     );
@@ -155,7 +178,9 @@ describe("demo websockets", () => {
     expect(ofType(got, "connected")[0]).toMatchObject({ scope: "admin.alerts" });
     const alerts = ofType(got, "alert");
     expect(alerts.length).toBeGreaterThanOrEqual(1);
-    expect((alerts[0] as { payload: { session_id: string; severity: string } }).payload.session_id).toBeTruthy();
+    expect(
+      (alerts[0] as { payload: { session_id: string; severity: string } }).payload.session_id,
+    ).toBeTruthy();
     expect(store.alerts.length).toBeGreaterThan(before);
     socket.close();
   });
@@ -165,7 +190,9 @@ describe("demo websockets", () => {
     const target = { WebSocket: real as unknown as typeof WebSocket };
     const restore = installWebSocket(target);
     const admin = await token("admin");
-    const fake = new target.WebSocket(`wss://prod.example.com/ws/monitoring/alerts/?token=${admin}`);
+    const fake = new target.WebSocket(
+      `wss://prod.example.com/ws/monitoring/alerts/?token=${admin}`,
+    );
     expect(real).not.toHaveBeenCalled();
     expect(fake.readyState).toBe(0);
     await vi.advanceTimersByTimeAsync(100);

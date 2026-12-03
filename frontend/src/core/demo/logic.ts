@@ -48,7 +48,8 @@ export function checkAnswer(question: Question, answer: string, userFlag: boolea
     case "multiple_choice":
     case "true_false":
       return {
-        is_correct: normalize(question, text) === normalize(question, question.correct_answer ?? ""),
+        is_correct:
+          normalize(question, text) === normalize(question, question.correct_answer ?? ""),
         flagged: userFlag,
       };
     case "short_answer":
@@ -160,7 +161,10 @@ export function remainingSeconds(exam: DemoExam, session: DemoSession, now: numb
 
 // --- exam state -------------------------------------------------------------
 
-export function scheduleState(exam: DemoExam, now: number): "upcoming" | "active" | "closed" | "expired" | null {
+export function scheduleState(
+  exam: DemoExam,
+  now: number,
+): "upcoming" | "active" | "closed" | "expired" | null {
   if (exam.status === "draft") return null;
   if (exam.status === "archived") return "closed";
   if (exam.available_from && now < Date.parse(exam.available_from)) return "upcoming";

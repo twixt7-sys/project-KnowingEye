@@ -97,17 +97,22 @@ function applyExamFields(ctx: Ctx, exam: DemoExam, body: Record<string, unknown>
   if (has("exam_code")) exam.exam_code = toStr(body.exam_code).trim() || null;
   if (has("duration_minutes")) {
     const minutes = toInt(body.duration_minutes, exam.duration_minutes);
-    if (minutes < 1) invalid({ duration_minutes: "Ensure this value is greater than or equal to 1." });
+    if (minutes < 1)
+      invalid({ duration_minutes: "Ensure this value is greater than or equal to 1." });
     exam.duration_minutes = minutes;
   }
   if (has("passing_score")) {
     const score = Number(body.passing_score);
-    if (!(score >= 0 && score <= 100)) invalid({ passing_score: "Enter a score between 0 and 100." });
+    if (!(score >= 0 && score <= 100))
+      invalid({ passing_score: "Enter a score between 0 and 100." });
     exam.passing_score = score;
   }
   if (has("max_attempts")) exam.max_attempts = Math.max(1, toInt(body.max_attempts, 1));
   if (has("max_tab_switches")) {
-    exam.max_tab_switches = body.max_tab_switches === null || body.max_tab_switches === "" ? null : toInt(body.max_tab_switches);
+    exam.max_tab_switches =
+      body.max_tab_switches === null || body.max_tab_switches === ""
+        ? null
+        : toInt(body.max_tab_switches);
   }
   if (has("available_from")) exam.available_from = asDate(body.available_from);
   if (has("available_until")) exam.available_until = asDate(body.available_until);
@@ -124,14 +129,22 @@ function applyExamFields(ctx: Ctx, exam: DemoExam, body: Record<string, unknown>
   ] as const) {
     if (has(key)) exam[key] = toBool(body[key], exam[key]);
   }
-  if (has("show_correct_answers") && ["never", "after_release", "immediately"].includes(toStr(body.show_correct_answers))) {
+  if (
+    has("show_correct_answers") &&
+    ["never", "after_release", "immediately"].includes(toStr(body.show_correct_answers))
+  ) {
     exam.show_correct_answers = body.show_correct_answers as DemoExam["show_correct_answers"];
   }
-  if (has("presentation_mode") && ["one_per_page", "section_per_page", "scroll_all"].includes(toStr(body.presentation_mode))) {
+  if (
+    has("presentation_mode") &&
+    ["one_per_page", "section_per_page", "scroll_all"].includes(toStr(body.presentation_mode))
+  ) {
     exam.presentation_mode = body.presentation_mode as DemoExam["presentation_mode"];
   }
   if (has("department_ids") && Array.isArray(body.department_ids)) {
-    exam.department_ids = (body.department_ids as unknown[]).map((v) => toInt(v)).filter((id) => ctx.store.departments.some((d) => d.id === id));
+    exam.department_ids = (body.department_ids as unknown[])
+      .map((v) => toInt(v))
+      .filter((id) => ctx.store.departments.some((d) => d.id === id));
   } else if (has("department_id") && body.department_id !== null) {
     const id = toInt(body.department_id);
     if (ctx.store.departments.some((d) => d.id === id)) exam.department_ids = [id];
@@ -141,7 +154,11 @@ function applyExamFields(ctx: Ctx, exam: DemoExam, body: Record<string, unknown>
     const id = raw === null || raw === "" || raw === undefined ? null : toInt(raw);
     exam.category_id = id !== null && ctx.store.categories.some((c) => c.id === id) ? id : null;
   }
-  if (exam.available_from && exam.available_until && Date.parse(exam.available_until) <= Date.parse(exam.available_from)) {
+  if (
+    exam.available_from &&
+    exam.available_until &&
+    Date.parse(exam.available_until) <= Date.parse(exam.available_from)
+  ) {
     invalid({ available_until: "The closing date must be after the opening date." });
   }
 }
@@ -157,11 +174,17 @@ function listForViewer(ctx: Ctx) {
   if (dept) rows = rows.filter((e) => e.department_ids.map(String).includes(dept));
   const search = (q.get("search") ?? "").trim().toLowerCase();
   if (search) {
-    rows = rows.filter((e) => `${e.title} ${e.description} ${e.exam_code ?? ""}`.toLowerCase().includes(search));
+    rows = rows.filter((e) =>
+      `${e.title} ${e.description} ${e.exam_code ?? ""}`.toLowerCase().includes(search),
+    );
   }
   const ordering = q.get("ordering") ?? "-created_at";
   const desc = ordering.startsWith("-");
-  const key = ordering.replace(/^-/, "") as "created_at" | "title" | "available_from" | "available_until";
+  const key = ordering.replace(/^-/, "") as
+    | "created_at"
+    | "title"
+    | "available_from"
+    | "available_until";
   rows = [...rows].sort((a, b) => {
     const av = String(a[key] ?? "");
     const bv = String(b[key] ?? "");
@@ -272,13 +295,15 @@ const deleteExam = (ctx: Ctx): DemoReply => {
 
 // --- lifecycle -------------------------------------------------------------------
 
-const lifecycle = (message: string, apply: (ctx: Ctx, exam: DemoExam) => void) => (ctx: Ctx): DemoReply => {
-  const exam = loadExam(ctx);
-  assertCanModify(ctx, exam);
-  apply(ctx, exam);
-  touchExam(ctx, exam);
-  return ok({ message, exam: examDetail(ctx.store, exam, ctx.now) });
-};
+const lifecycle =
+  (message: string, apply: (ctx: Ctx, exam: DemoExam) => void) =>
+  (ctx: Ctx): DemoReply => {
+    const exam = loadExam(ctx);
+    assertCanModify(ctx, exam);
+    apply(ctx, exam);
+    touchExam(ctx, exam);
+    return ok({ message, exam: examDetail(ctx.store, exam, ctx.now) });
+  };
 
 const publish = lifecycle("Exam published successfully.", (ctx, exam) => {
   if (exam.status === "active") invalid({ status: "This exam is already published." });
@@ -324,7 +349,8 @@ const unarchive = lifecycle("Exam restored from the archive.", (_ctx, exam) => {
 
 const submitForReview = lifecycle("Exam submitted for review.", (ctx, exam) => {
   assertEditable(ctx, exam);
-  if (exam.approval_status === "pending") invalid({ approval_status: "This exam is already pending review." });
+  if (exam.approval_status === "pending")
+    invalid({ approval_status: "This exam is already pending review." });
   const report = readiness(ctx.store, exam);
   if (!report.ready) invalid({ submit: report.issues });
   exam.approval_status = "pending";
@@ -344,7 +370,8 @@ const submitForReview = lifecycle("Exam submitted for review.", (ctx, exam) => {
 const approve = (ctx: Ctx): DemoReply => {
   const exam = loadExam(ctx);
   requirePermission(ctx, "exams.approve");
-  if (exam.approval_status !== "pending") invalid({ approval_status: "This exam is not awaiting review." });
+  if (exam.approval_status !== "pending")
+    invalid({ approval_status: "This exam is not awaiting review." });
   exam.approval_status = "approved";
   exam.reviewed_by = ctx.user.id;
   exam.reviewed_at = isoAt(ctx.now);
@@ -365,7 +392,8 @@ const reject = (ctx: Ctx): DemoReply => {
   requirePermission(ctx, "exams.approve");
   const note = toStr(bodyObject(ctx.req).note).trim();
   if (!note) invalid({ note: "Add a note explaining what needs to change." });
-  if (exam.approval_status !== "pending") invalid({ approval_status: "This exam is not awaiting review." });
+  if (exam.approval_status !== "pending")
+    invalid({ approval_status: "This exam is not awaiting review." });
   exam.approval_status = "rejected";
   exam.reviewed_by = ctx.user.id;
   exam.reviewed_at = isoAt(ctx.now);
@@ -379,7 +407,10 @@ const reject = (ctx: Ctx): DemoReply => {
     created_at: isoAt(ctx.now),
   });
   touchExam(ctx, exam);
-  return ok({ message: "Exam sent back to the author.", exam: examDetail(ctx.store, exam, ctx.now) });
+  return ok({
+    message: "Exam sent back to the author.",
+    exam: examDetail(ctx.store, exam, ctx.now),
+  });
 };
 
 const pendingReview = (ctx: Ctx): DemoReply => {
@@ -431,7 +462,10 @@ const duplicate = (ctx: Ctx): DemoReply => {
   }));
   ctx.store.pools[copy.id] = [];
   ctx.store.assignments[copy.id] = [];
-  return created({ message: "Exam duplicated successfully.", exam: examDetail(ctx.store, copy, ctx.now) });
+  return created({
+    message: "Exam duplicated successfully.",
+    exam: examDetail(ctx.store, copy, ctx.now),
+  });
 };
 
 const getReadiness = (ctx: Ctx): DemoReply => {
@@ -463,7 +497,9 @@ const analytics = (ctx: Ctx): DemoReply => {
       points: q.points,
       response_count: responses.length,
       correct_count: correct.length,
-      correct_pct: responses.length ? Math.round((correct.length / responses.length) * 1000) / 10 : 0,
+      correct_pct: responses.length
+        ? Math.round((correct.length / responses.length) * 1000) / 10
+        : 0,
       avg_time_spent: answered.length ? Math.round((spent / answered.length) * 10) / 10 : 0,
     };
   });
@@ -479,7 +515,10 @@ function normalizeOptions(raw: unknown): { text: string; image: string | null }[
   return raw.map((o) => {
     if (o && typeof o === "object") {
       const opt = o as { text?: unknown; image?: unknown };
-      return { text: toStr(opt.text), image: typeof opt.image === "string" && opt.image ? opt.image : null };
+      return {
+        text: toStr(opt.text),
+        image: typeof opt.image === "string" && opt.image ? opt.image : null,
+      };
     }
     return { text: toStr(o), image: null };
   });
@@ -487,7 +526,10 @@ function normalizeOptions(raw: unknown): { text: string; image: string | null }[
 
 function applyQuestionFields(ctx: Ctx, question: Question, body: Record<string, unknown>): void {
   if ("question_text" in body) question.question_text = toStr(body.question_text);
-  if ("question_type" in body && (QUESTION_TYPES as readonly string[]).includes(toStr(body.question_type))) {
+  if (
+    "question_type" in body &&
+    (QUESTION_TYPES as readonly string[]).includes(toStr(body.question_type))
+  ) {
     question.question_type = body.question_type as Question["question_type"];
   }
   if ("options" in body) question.options = normalizeOptions(body.options);
@@ -495,16 +537,21 @@ function applyQuestionFields(ctx: Ctx, question: Question, body: Record<string, 
   if ("points" in body) question.points = Math.max(0, toInt(body.points, 1));
   if ("section" in body) {
     const id = body.section === null || body.section === "" ? null : toInt(body.section);
-    question.section = id !== null && (ctx.store.sections[question.exam] ?? []).some((s) => s.id === id) ? id : null;
+    question.section =
+      id !== null && (ctx.store.sections[question.exam] ?? []).some((s) => s.id === id) ? id : null;
   }
-  if ("pool" in body) question.pool = body.pool === null || body.pool === "" ? null : toInt(body.pool);
+  if ("pool" in body)
+    question.pool = body.pool === null || body.pool === "" ? null : toInt(body.pool);
   if ("acceptable_answers" in body && Array.isArray(body.acceptable_answers)) {
-    question.acceptable_answers = (body.acceptable_answers as unknown[]).map((v) => toStr(v)).filter(Boolean);
+    question.acceptable_answers = (body.acceptable_answers as unknown[])
+      .map((v) => toStr(v))
+      .filter(Boolean);
   }
   if ("case_sensitive" in body) question.case_sensitive = toBool(body.case_sensitive);
   if ("trim_whitespace" in body) question.trim_whitespace = toBool(body.trim_whitespace, true);
   if ("shuffle_options_override" in body) {
-    question.shuffle_options_override = body.shuffle_options_override === null ? null : toBool(body.shuffle_options_override);
+    question.shuffle_options_override =
+      body.shuffle_options_override === null ? null : toBool(body.shuffle_options_override);
   }
   if (!question.question_text.trim()) invalid({ question_text: "This field may not be blank." });
   if (question.question_type === "multiple_choice") {
@@ -532,7 +579,8 @@ const createQuestion = (ctx: Ctx): DemoReply => {
   const exam = loadExam(ctx);
   assertCanModify(ctx, exam);
   assertEditable(ctx, exam);
-  const list = (ctx.store.questions[exam.id] ??= []);
+  const list = ctx.store.questions[exam.id] ?? [];
+  ctx.store.questions[exam.id] = list;
   const question: Question = {
     id: nextId(ctx.store, "question"),
     exam: exam.id,
@@ -585,7 +633,8 @@ const reorderQuestions = (ctx: Ctx): DemoReply => {
   const exam = loadExam(ctx);
   assertCanModify(ctx, exam);
   assertEditable(ctx, exam);
-  const ids = (bodyObject(ctx.req).question_ids as unknown[] | undefined)?.map((v) => toInt(v)) ?? [];
+  const ids =
+    (bodyObject(ctx.req).question_ids as unknown[] | undefined)?.map((v) => toInt(v)) ?? [];
   const list = ctx.store.questions[exam.id] ?? [];
   if (ids.length !== list.length || !ids.every((id) => list.some((q) => q.id === id))) {
     invalid({ question_ids: "Provide every question id of this exam exactly once." });
@@ -606,7 +655,8 @@ const importQuestions = (ctx: Ctx): DemoReply => {
   const rows = Array.isArray(body.questions) ? (body.questions as Record<string, unknown>[]) : [];
   if (!rows.length) invalid({ questions: "Provide at least one question to import." });
   const drafts: Question[] = [];
-  const list = (ctx.store.questions[exam.id] ??= []);
+  const list = ctx.store.questions[exam.id] ?? [];
+  ctx.store.questions[exam.id] = list;
   let order = list.reduce((max, q) => Math.max(max, q.order), 0);
   rows.forEach((row, index) => {
     const draft: Question = {
@@ -629,7 +679,10 @@ const importQuestions = (ctx: Ctx): DemoReply => {
     try {
       applyQuestionFields(ctx, draft, row);
     } catch (error) {
-      const first = error instanceof Error && "body" in error ? Object.values((error as { body: Record<string, unknown> }).body)[0] : "invalid";
+      const first =
+        error instanceof Error && "body" in error
+          ? Object.values((error as { body: Record<string, unknown> }).body)[0]
+          : "invalid";
       const text = Array.isArray(first) ? String(first[0]) : String(first);
       fail(400, `Row ${index + 1}: ${text}`);
     }
@@ -660,7 +713,8 @@ const uploadAttachment = async (ctx: Ctx): Promise<DemoReply> => {
       ? "pdf"
       : "image";
   const url = (await readFileAsDataUrl(blob)) ?? placeholderImageUrl("Uploaded file");
-  const list = (question.attachments ??= []);
+  const list = question.attachments ?? [];
+  question.attachments = list;
   const attachment: QuestionAttachment = {
     id: nextId(ctx.store, "attachment"),
     kind,
@@ -706,13 +760,15 @@ const createSection = (ctx: Ctx): DemoReply => {
   const body = bodyObject(ctx.req);
   const title = toStr(body.title).trim();
   if (!title) invalid({ title: "This field is required." });
-  const list = (ctx.store.sections[exam.id] ??= []);
+  const list = ctx.store.sections[exam.id] ?? [];
+  ctx.store.sections[exam.id] = list;
   const section: ExamSection = {
     id: nextId(ctx.store, "section"),
     exam: exam.id,
     title,
     instructions: toStr(body.instructions),
-    order: "order" in body ? toInt(body.order) : list.reduce((max, s) => Math.max(max, s.order), 0) + 1,
+    order:
+      "order" in body ? toInt(body.order) : list.reduce((max, s) => Math.max(max, s.order), 0) + 1,
     questions_per_page: toInt(body.questions_per_page, 1),
     created_at: isoAt(ctx.now),
   };
@@ -766,7 +822,8 @@ const createPool = (ctx: Ctx): DemoReply => {
   const body = bodyObject(ctx.req);
   const name = toStr(body.name).trim();
   if (!name) invalid({ name: "This field is required." });
-  const list = (ctx.store.pools[exam.id] ??= []);
+  const list = ctx.store.pools[exam.id] ?? [];
+  ctx.store.pools[exam.id] = list;
   const pool = {
     id: nextId(ctx.store, "pool"),
     exam: exam.id,
@@ -780,7 +837,16 @@ const createPool = (ctx: Ctx): DemoReply => {
 
 // --- roster ---------------------------------------------------------------------
 
-function assignmentRow(ctx: Ctx, a: { id: number; user: number; status: string; extra_time_minutes: number; attempts_override: number | null }) {
+function assignmentRow(
+  ctx: Ctx,
+  a: {
+    id: number;
+    user: number;
+    status: string;
+    extra_time_minutes: number;
+    attempts_override: number | null;
+  },
+) {
   const user = userById(ctx.store, a.user);
   return {
     id: a.id,
@@ -799,8 +865,14 @@ const listAssignments = (ctx: Ctx): DemoReply => {
   return ok((ctx.store.assignments[exam.id] ?? []).map((a) => assignmentRow(ctx, a)));
 };
 
-function upsertAssignment(ctx: Ctx, exam: DemoExam, user: DemoUser, extra: number): { row: ReturnType<typeof assignmentRow>; created: boolean } {
-  const list = (ctx.store.assignments[exam.id] ??= []);
+function upsertAssignment(
+  ctx: Ctx,
+  exam: DemoExam,
+  user: DemoUser,
+  extra: number,
+): { row: ReturnType<typeof assignmentRow>; created: boolean } {
+  const list = ctx.store.assignments[exam.id] ?? [];
+  ctx.store.assignments[exam.id] = list;
   const existing = list.find((a) => a.user === user.id);
   if (existing) {
     existing.extra_time_minutes = extra;
@@ -826,7 +898,9 @@ const createAssignment = (ctx: Ctx): DemoReply => {
   const user =
     "user_id" in body
       ? userById(ctx.store, toInt(body.user_id))
-      : ctx.store.users.find((u) => u.email.toLowerCase() === email || u.username.toLowerCase() === email);
+      : ctx.store.users.find(
+          (u) => u.email.toLowerCase() === email || u.username.toLowerCase() === email,
+        );
   if (!user) invalid({ email: "No examinee found with that email address." });
   const result = upsertAssignment(ctx, exam, user as DemoUser, toInt(body.extra_time_minutes, 0));
   return ok(result.row, result.created ? 201 : 200);
@@ -839,12 +913,17 @@ const importAssignments = (ctx: Ctx): DemoReply => {
   let createdCount = 0;
   let updated = 0;
   const skipped: string[] = [];
-  const lines = csv.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+  const lines = csv
+    .split(/\r?\n/)
+    .map((l) => l.trim())
+    .filter(Boolean);
   for (const [index, line] of lines.entries()) {
     const [identifier, extra] = line.split(",").map((s) => s.trim());
     if (index === 0 && /email|username/i.test(identifier ?? "")) continue;
     const key = (identifier ?? "").toLowerCase();
-    const user = ctx.store.users.find((u) => u.email.toLowerCase() === key || u.username.toLowerCase() === key);
+    const user = ctx.store.users.find(
+      (u) => u.email.toLowerCase() === key || u.username.toLowerCase() === key,
+    );
     if (!user) {
       skipped.push(identifier ?? "");
       continue;
@@ -868,7 +947,9 @@ const completedExaminees = (ctx: Ctx): DemoReply => {
   for (const [userId, sessions] of byUser) {
     const user = userById(ctx.store, userId);
     if (!user) continue;
-    const last = [...sessions].sort((a, b) => Date.parse(b.submitted_at ?? "") - Date.parse(a.submitted_at ?? ""))[0];
+    const last = [...sessions].sort(
+      (a, b) => Date.parse(b.submitted_at ?? "") - Date.parse(a.submitted_at ?? ""),
+    )[0];
     const assignment = (ctx.store.assignments[exam.id] ?? []).find((a) => a.user === userId);
     results.push({
       user_id: userId,

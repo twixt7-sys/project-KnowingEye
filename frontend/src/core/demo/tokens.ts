@@ -56,7 +56,10 @@ export function issueTokens(user: DemoUser): { access: string; refresh: string }
   };
 }
 
-export function readToken(token: string | null | undefined, kind?: TokenPayload["kind"]): TokenPayload | null {
+export function readToken(
+  token: string | null | undefined,
+  kind?: TokenPayload["kind"],
+): TokenPayload | null {
   if (!token) return null;
   const [prefix, tokenKind, segment] = token.split(".");
   if (prefix !== PREFIX || !segment || (kind && tokenKind !== kind)) return null;

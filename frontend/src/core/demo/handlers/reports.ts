@@ -22,7 +22,13 @@ import {
   requirePermission,
   toInt,
 } from "../http";
-import { isoAt, schoolYearLabel, schoolYearOf, schoolYearPeriod, SCHOOL_YEAR_START_MONTH } from "../logic";
+import {
+  SCHOOL_YEAR_START_MONTH,
+  isoAt,
+  schoolYearLabel,
+  schoolYearOf,
+  schoolYearPeriod,
+} from "../logic";
 import { round1, round2 } from "../prng";
 import { type Route, route } from "../route";
 import type { DemoSession, DemoStore } from "../store";
@@ -34,8 +40,8 @@ import {
   eventTotal,
   examById,
   fullName,
-  sessionPayload,
   sessionById,
+  sessionPayload,
   sessionReportRows,
   userById,
 } from "../views";
@@ -64,14 +70,17 @@ const summary = (ctx: Ctx): DemoReply => {
   const alerts = ctx.store.alerts.filter((a) => ids.has(a.session));
   const completed = sessions.filter((s) => s.status === "completed");
   const terminated = sessions.filter((s) => s.status === "terminated");
-  const flagged = sessions.filter((s) => s.status === "terminated" || alerts.some((a) => a.session === s.id));
+  const flagged = sessions.filter(
+    (s) => s.status === "terminated" || alerts.some((a) => a.session === s.id),
+  );
   const monitored = sessions.filter((s) => s.ebi_average !== null || s.live);
 
   const bySeverity = new Map<string, number>();
   for (const a of alerts) bySeverity.set(a.severity, (bySeverity.get(a.severity) ?? 0) + 1);
   const byEvent = new Map<string, number>();
   for (const s of sessions) {
-    for (const [type, count] of Object.entries(s.events)) byEvent.set(type, (byEvent.get(type) ?? 0) + (count ?? 0));
+    for (const [type, count] of Object.entries(s.events))
+      byEvent.set(type, (byEvent.get(type) ?? 0) + (count ?? 0));
   }
 
   const rows = sessionReportRows(ctx.store, ctx.now);
@@ -84,14 +93,20 @@ const summary = (ctx: Ctx): DemoReply => {
       const inDept = sessions.filter((s) => deptOf(ctx.store, s)?.id === d.id);
       const done = inDept.filter((s) => s.status === "completed" && s.percentage_score !== null);
       const deptIds = new Set(inDept.map((s) => s.id));
-      const ebis = rows.filter((r) => deptIds.has(r.id) && r.ebi_average !== null).map((r) => r.ebi_average as number);
+      const ebis = rows
+        .filter((r) => deptIds.has(r.id) && r.ebi_average !== null)
+        .map((r) => r.ebi_average as number);
       return {
         department_id: d.id,
         department_name: d.name,
         department_abbreviation: d.abbreviation,
         completed_sessions: done.length,
-        average_score: done.length ? round1(avg(done.map((s) => s.percentage_score as number)) as number) : null,
-        pass_rate: done.length ? round1((done.filter((s) => s.passed).length / done.length) * 100) : null,
+        average_score: done.length
+          ? round1(avg(done.map((s) => s.percentage_score as number)) as number)
+          : null,
+        pass_rate: done.length
+          ? round1((done.filter((s) => s.passed).length / done.length) * 100)
+          : null,
         alert_count: alerts.filter((a) => deptIds.has(a.session)).length,
         average_ebi: ebis.length ? round2(avg(ebis) as number) : null,
       };
@@ -101,7 +116,8 @@ const summary = (ctx: Ctx): DemoReply => {
   const scored = completed.filter((s) => s.percentage_score !== null);
   const body: ReportSummary = {
     total_sessions: sessions.length,
-    active_sessions: sessions.filter((s) => s.status === "in_progress" || s.status === "paused").length,
+    active_sessions: sessions.filter((s) => s.status === "in_progress" || s.status === "paused")
+      .length,
     completed_sessions: completed.length,
     terminated_sessions: terminated.length,
     flagged_sessions: flagged.length,
@@ -109,12 +125,20 @@ const summary = (ctx: Ctx): DemoReply => {
     unresolved_alerts: alerts.filter((a) => !a.resolved).length,
     resolved_alerts: alerts.filter((a) => a.resolved).length,
     behavior_events: sessions.reduce((sum, s) => sum + eventTotal(s), 0),
-    average_score: scored.length ? round1(avg(scored.map((s) => s.percentage_score as number)) as number) : null,
-    pass_rate: completed.length ? round1((completed.filter((s) => s.passed).length / completed.length) * 100) : null,
+    average_score: scored.length
+      ? round1(avg(scored.map((s) => s.percentage_score as number)) as number)
+      : null,
+    pass_rate: completed.length
+      ? round1((completed.filter((s) => s.passed).length / completed.length) * 100)
+      : null,
     average_ebi: ebiValues.length ? round2(avg(ebiValues) as number) : null,
     ebi_session_count: monitored.length,
-    alerts_by_severity: [...bySeverity.entries()].sort().map(([severity, count]) => ({ severity, count })),
-    events_by_type: [...byEvent.entries()].sort((a, b) => b[1] - a[1]).map(([event_type, count]) => ({ event_type, count })),
+    alerts_by_severity: [...bySeverity.entries()]
+      .sort()
+      .map(([severity, count]) => ({ severity, count })),
+    events_by_type: [...byEvent.entries()]
+      .sort((a, b) => b[1] - a[1])
+      .map(([event_type, count]) => ({ event_type, count })),
     by_department: byDepartment,
     generated_at: isoAt(ctx.now),
   };
@@ -124,7 +148,9 @@ const summary = (ctx: Ctx): DemoReply => {
 const timeseries = (ctx: Ctx): DemoReply => {
   const days = 30;
   const dayKey = (ms: number) => new Date(ms).toISOString().slice(0, 10);
-  const keys = Array.from({ length: days }, (_, i) => dayKey(ctx.now - (days - 1 - i) * 86_400_000));
+  const keys = Array.from({ length: days }, (_, i) =>
+    dayKey(ctx.now - (days - 1 - i) * 86_400_000),
+  );
   const sessionsByDay = new Map<string, number>(keys.map((k) => [k, 0]));
   const behaviorsByDay = new Map<string, number>(keys.map((k) => [k, 0]));
   const alertsByDay = new Map<string, number>(keys.map((k) => [k, 0]));
@@ -142,7 +168,8 @@ const timeseries = (ctx: Ctx): DemoReply => {
     const key = dayKey(Date.parse(a.created_at));
     if (alertsByDay.has(key)) alertsByDay.set(key, (alertsByDay.get(key) ?? 0) + 1);
   }
-  const series = (map: Map<string, number>) => keys.map((day) => ({ day, count: map.get(day) ?? 0 }));
+  const series = (map: Map<string, number>) =>
+    keys.map((day) => ({ day, count: map.get(day) ?? 0 }));
   return ok({
     sessions: series(sessionsByDay),
     alerts: series(alertsByDay),
@@ -164,7 +191,9 @@ function filteredRows(ctx: Ctx): SessionReportRow[] {
   if (department) rows = rows.filter((r) => String(r.department_id) === department);
   const search = (q.get("search") ?? "").trim().toLowerCase();
   if (search) {
-    rows = rows.filter((r) => `${r.user_full_name} ${r.user} ${r.exam_title}`.toLowerCase().includes(search));
+    rows = rows.filter((r) =>
+      `${r.user_full_name} ${r.user} ${r.exam_title}`.toLowerCase().includes(search),
+    );
   }
   const passed = q.get("passed");
   if (passed === "true" || passed === "false") {
@@ -179,17 +208,22 @@ function filteredRows(ctx: Ctx): SessionReportRow[] {
     if (av === bv) return 0;
     if (av === null || av === undefined) return 1;
     if (bv === null || bv === undefined) return -1;
-    const cmp = typeof av === "number" && typeof bv === "number" ? av - bv : String(av).localeCompare(String(bv));
+    const cmp =
+      typeof av === "number" && typeof bv === "number"
+        ? av - bv
+        : String(av).localeCompare(String(bv));
     return desc ? -cmp : cmp;
   });
   return rows;
 }
 
-const listSessionReports = (ctx: Ctx): DemoReply => ok(paginate(filteredRows(ctx), ctx.req.query, 20));
+const listSessionReports = (ctx: Ctx): DemoReply =>
+  ok(paginate(filteredRows(ctx), ctx.req.query, 20));
 
 const sessionReport = (ctx: Ctx): DemoReply => {
   const session = sessionById(ctx.store, String(ctx.params[0]));
-  if (!session || (!isStaff(ctx.user) && session.user_id !== ctx.user.id)) notFound("Session not found.");
+  if (!session || (!isStaff(ctx.user) && session.user_id !== ctx.user.id))
+    notFound("Session not found.");
   const found = session as DemoSession;
   const logs = behaviorLogsFor(ctx.store, found);
   const alerts = ctx.store.alerts
@@ -216,14 +250,22 @@ interface Scope {
 function scopeOf(ctx: Ctx): Scope {
   const q = ctx.req.query;
   const num = (key: string) => (q.get(key) ? toInt(q.get(key), 0) || null : null);
-  return { exam: num("exam"), department: num("department"), schoolYear: q.get("school_year") ? toInt(q.get("school_year")) : null };
+  return {
+    exam: num("exam"),
+    department: num("department"),
+    schoolYear: q.get("school_year") ? toInt(q.get("school_year")) : null,
+  };
 }
 
 function scopedSessions(ctx: Ctx, scope: Scope): DemoSession[] {
   return visibleSessions(ctx).filter((s) => {
     if (scope.exam && s.exam_id !== scope.exam) return false;
     if (scope.department && deptOf(ctx.store, s)?.id !== scope.department) return false;
-    if (scope.schoolYear !== null && schoolYearOf(Date.parse(s.submitted_at ?? s.started_at)) !== scope.schoolYear) return false;
+    if (
+      scope.schoolYear !== null &&
+      schoolYearOf(Date.parse(s.submitted_at ?? s.started_at)) !== scope.schoolYear
+    )
+      return false;
     return true;
   });
 }
@@ -245,7 +287,8 @@ function rollup(store: DemoStore, sessions: DemoSession[]) {
   };
 }
 
-const rate = (part: number, whole: number): number | null => (whole ? round1((part / whole) * 100) : null);
+const rate = (part: number, whole: number): number | null =>
+  whole ? round1((part / whole) * 100) : null;
 
 function isFlagged(store: DemoStore, session: DemoSession): boolean {
   return session.status === "terminated" || store.alerts.some((a) => a.session === session.id);
@@ -274,12 +317,18 @@ const integrity = (ctx: Ctx): DemoReply => {
       candidates: new Set(inExam.map((s) => s.user_id)).size,
       flagged_sessions: flaggedInExam.length,
       flagged_candidates: new Set(flaggedInExam.map((s) => s.user_id)).size,
-      candidate_flag_rate: rate(new Set(flaggedInExam.map((s) => s.user_id)).size, new Set(inExam.map((s) => s.user_id)).size),
+      candidate_flag_rate: rate(
+        new Set(flaggedInExam.map((s) => s.user_id)).size,
+        new Set(inExam.map((s) => s.user_id)).size,
+      ),
       terminated_sessions: inExam.filter((s) => s.status === "terminated").length,
       ...rollup(ctx.store, inExam),
     });
   }
-  byExam.sort((a, b) => b.flagged_candidates - a.flagged_candidates || a.exam_title.localeCompare(b.exam_title));
+  byExam.sort(
+    (a, b) =>
+      b.flagged_candidates - a.flagged_candidates || a.exam_title.localeCompare(b.exam_title),
+  );
   const body: IntegrityReport = {
     totals: {
       sessions: sessions.length,
@@ -291,7 +340,11 @@ const integrity = (ctx: Ctx): DemoReply => {
       ...rollup(ctx.store, sessions),
     },
     by_exam: byExam,
-    filters: { exam_id: scope.exam, department_id: scope.department, school_year: scope.schoolYear },
+    filters: {
+      exam_id: scope.exam,
+      department_id: scope.department,
+      school_year: scope.schoolYear,
+    },
     school_year_start_month: SCHOOL_YEAR_START_MONTH,
     generated_at: isoAt(ctx.now),
   };
@@ -336,7 +389,11 @@ const integritySessions = (ctx: Ctx): DemoReply => {
         })),
       };
     });
-  const body: IntegritySessionsResponse = { count: rows.length, truncated: rows.length > 500, results: rows.slice(0, 500) };
+  const body: IntegritySessionsResponse = {
+    count: rows.length,
+    truncated: rows.length > 500,
+    results: rows.slice(0, 500),
+  };
   return ok(body);
 };
 
@@ -344,7 +401,9 @@ function metrics(store: DemoStore, sessions: DemoSession[]): OutcomeMetrics {
   const completed = sessions.filter((s) => s.status === "completed");
   const flagged = sessions.filter((s) => isFlagged(store, s));
   const ebi = sessions.filter((s) => s.ebi_average !== null).map((s) => s.ebi_average as number);
-  const scored = completed.filter((s) => s.percentage_score !== null).map((s) => s.percentage_score as number);
+  const scored = completed
+    .filter((s) => s.percentage_score !== null)
+    .map((s) => s.percentage_score as number);
   return {
     sessions: sessions.length,
     completed_sessions: completed.length,
@@ -391,7 +450,9 @@ const schoolYears = (ctx: Ctx): DemoReply => {
 
 const schoolYearDetail = (ctx: Ctx): DemoReply => {
   const start = Number(ctx.params[0]);
-  const sessions = finishedSessions(ctx).filter((s) => schoolYearOf(Date.parse(s.submitted_at as string)) === start);
+  const sessions = finishedSessions(ctx).filter(
+    (s) => schoolYearOf(Date.parse(s.submitted_at as string)) === start,
+  );
   const byExam = [...new Set(sessions.map((s) => s.exam_id))]
     .map((examId) => {
       const exam = examById(ctx.store, examId);
@@ -400,7 +461,10 @@ const schoolYearDetail = (ctx: Ctx): DemoReply => {
         exam_id: examId,
         exam_title: exam?.title ?? "",
         department_abbreviation: dept?.abbreviation ?? null,
-        ...metrics(ctx.store, sessions.filter((s) => s.exam_id === examId)),
+        ...metrics(
+          ctx.store,
+          sessions.filter((s) => s.exam_id === examId),
+        ),
       };
     })
     .filter((r) => r.completed_sessions > 0)
@@ -410,7 +474,10 @@ const schoolYearDetail = (ctx: Ctx): DemoReply => {
       department_id: d.id as number | null,
       department_name: d.name,
       department_abbreviation: d.abbreviation,
-      ...metrics(ctx.store, sessions.filter((s) => deptOf(ctx.store, s)?.id === d.id)),
+      ...metrics(
+        ctx.store,
+        sessions.filter((s) => deptOf(ctx.store, s)?.id === d.id),
+      ),
     }))
     .filter((r) => r.completed_sessions > 0);
   const body: SchoolYearDetail = {
@@ -431,7 +498,19 @@ const csvCell = (value: unknown) => {
 
 const exportSessionsCsv = (ctx: Ctx): DemoReply => {
   requirePermission(ctx, "reports.export");
-  const header = ["Examinee", "Username", "Exam", "Department", "Status", "Started", "Submitted", "Score %", "Passed", "Alerts", "EBI"];
+  const header = [
+    "Examinee",
+    "Username",
+    "Exam",
+    "Department",
+    "Status",
+    "Started",
+    "Submitted",
+    "Score %",
+    "Passed",
+    "Alerts",
+    "EBI",
+  ];
   const rows = sessionReportRows(ctx.store, ctx.now).map((r) => [
     r.user_full_name,
     r.user,
@@ -446,7 +525,10 @@ const exportSessionsCsv = (ctx: Ctx): DemoReply => {
     r.ebi_average,
   ]);
   const text = [header, ...rows].map((line) => line.map(csvCell).join(",")).join("\n");
-  return { status: 200, binary: { data: text, type: "text/csv", filename: "knowing-eye-sessions.csv" } };
+  return {
+    status: 200,
+    binary: { data: text, type: "text/csv", filename: "knowing-eye-sessions.csv" },
+  };
 };
 
 const exportIntegrityCsv = (ctx: Ctx): DemoReply => {
@@ -454,9 +536,20 @@ const exportIntegrityCsv = (ctx: Ctx): DemoReply => {
   const reply = integritySessions(ctx);
   const body = reply.body as IntegritySessionsResponse;
   const header = ["Examinee", "Exam", "Status", "Alerts", "Unresolved", "EBI", "Seat"];
-  const rows = body.results.map((r) => [r.full_name, r.exam_title, r.status, r.alert_count, r.unresolved_alerts, r.ebi_average, r.seat_label]);
+  const rows = body.results.map((r) => [
+    r.full_name,
+    r.exam_title,
+    r.status,
+    r.alert_count,
+    r.unresolved_alerts,
+    r.ebi_average,
+    r.seat_label,
+  ]);
   const text = [header, ...rows].map((line) => line.map(csvCell).join(",")).join("\n");
-  return { status: 200, binary: { data: text, type: "text/csv", filename: "knowing-eye-integrity.csv" } };
+  return {
+    status: 200,
+    binary: { data: text, type: "text/csv", filename: "knowing-eye-integrity.csv" },
+  };
 };
 
 const pdfReply = (title: string, lines: string[], filename: string): DemoReply => ({
@@ -469,24 +562,33 @@ const exportSessionsPdf = (ctx: Ctx): DemoReply => {
   const rows = sessionReportRows(ctx.store, ctx.now);
   return pdfReply(
     "Knowing Eye - exam sessions (demo)",
-    [`${rows.length} sessions in the demo data set.`, "This PDF is generated in the browser from sample data.", `Generated ${isoAt(ctx.now)}`],
+    [
+      `${rows.length} sessions in the demo data set.`,
+      "This PDF is generated in the browser from sample data.",
+      `Generated ${isoAt(ctx.now)}`,
+    ],
     "knowing-eye-sessions.pdf",
   );
 };
 
 const exportIntegrityPdf = (ctx: Ctx): DemoReply => {
   requirePermission(ctx, "reports.export");
-  const body = (integritySessions(ctx).body as IntegritySessionsResponse);
+  const body = integritySessions(ctx).body as IntegritySessionsResponse;
   return pdfReply(
     "Knowing Eye - exam integrity (demo)",
-    [`${body.count} flagged sessions in the selected scope.`, "This PDF is generated in the browser from sample data.", `Generated ${isoAt(ctx.now)}`],
+    [
+      `${body.count} flagged sessions in the selected scope.`,
+      "This PDF is generated in the browser from sample data.",
+      `Generated ${isoAt(ctx.now)}`,
+    ],
     "knowing-eye-integrity.pdf",
   );
 };
 
 const sessionPdf = (ctx: Ctx): DemoReply => {
   const session = sessionById(ctx.store, String(ctx.params[0]));
-  if (!session || (!isStaff(ctx.user) && session.user_id !== ctx.user.id)) notFound("Session not found.");
+  if (!session || (!isStaff(ctx.user) && session.user_id !== ctx.user.id))
+    notFound("Session not found.");
   const found = session as DemoSession;
   const exam = examById(ctx.store, found.exam_id);
   const user = userById(ctx.store, found.user_id);

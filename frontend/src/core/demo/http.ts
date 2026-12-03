@@ -52,7 +52,8 @@ export function fail(status: number, detail: string, extra: Record<string, unkno
 /** DRF-style field validation error. */
 export function invalid(errors: Record<string, string | string[]>): never {
   const body: Record<string, string[]> = {};
-  for (const [key, value] of Object.entries(errors)) body[key] = Array.isArray(value) ? value : [value];
+  for (const [key, value] of Object.entries(errors))
+    body[key] = Array.isArray(value) ? value : [value];
   throw new HttpError(400, body);
 }
 

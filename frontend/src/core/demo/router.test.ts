@@ -1,7 +1,13 @@
+import type {
+  Exam,
+  ExamSession,
+  PaginatedResponse,
+  Question,
+  SessionReportRow,
+} from "@/shared/types/api";
 import { beforeEach, describe, expect, it } from "vitest";
-import type { Exam, ExamSession, PaginatedResponse, Question, SessionReportRow } from "@/shared/types/api";
-import { buildSeed } from "./seed";
 import { NOT_AVAILABLE_DETAIL, handleDemoRequest } from "./router";
+import { buildSeed } from "./seed";
 import { getStore, resetStore, setStoreFactory } from "./store";
 
 const NOW = Date.UTC(2026, 11, 3, 4, 0, 0);
@@ -62,7 +68,9 @@ describe("demo API: auth", () => {
       "/auth/access-map/",
       { token: body.access },
     );
-    expect(access.body.modules).toEqual(expect.arrayContaining(["exams", "monitoring", "reports", "user-mgmt", "settings"]));
+    expect(access.body.modules).toEqual(
+      expect.arrayContaining(["exams", "monitoring", "reports", "user-mgmt", "settings"]),
+    );
     expect(access.body.permissions).toContain("sessions.pause");
 
     const refreshed = await api<{ access: string }>("POST", "/auth/token/refresh/", {
@@ -71,7 +79,9 @@ describe("demo API: auth", () => {
     expect(refreshed.status).toBe(200);
     expect(refreshed.body.access).toMatch(/^demo\.access\./);
 
-    expect((await api("POST", "/auth/profile/verify-email/request/", { token: body.access })).status).toBe(200);
+    expect(
+      (await api("POST", "/auth/profile/verify-email/request/", { token: body.access })).status,
+    ).toBe(200);
     const confirmed = await api<{ user: { email_verified: boolean } }>(
       "POST",
       "/auth/profile/verify-email/confirm/",
@@ -82,9 +92,13 @@ describe("demo API: auth", () => {
 
   it("limits an examinee's access map and rejects requests without a token", async () => {
     const { body } = await login("student");
-    const access = await api<{ modules: string[]; permissions: string[] }>("GET", "/auth/access-map/", {
-      token: body.access,
-    });
+    const access = await api<{ modules: string[]; permissions: string[] }>(
+      "GET",
+      "/auth/access-map/",
+      {
+        token: body.access,
+      },
+    );
     expect(access.body.modules).not.toContain("user-mgmt");
     expect(access.body.permissions).toEqual([]);
     expect((await api("GET", "/auth/profile/me/")).status).toBe(401);
@@ -99,11 +113,19 @@ describe("demo API: auth", () => {
     form.append("password2", "supersecret");
     form.append("first_name", "New");
     form.append("last_name", "Student");
-    const reply = await handleDemoRequest({ method: "POST", url: "/api/auth/register/", form }, getStore(), NOW);
+    const reply = await handleDemoRequest(
+      { method: "POST", url: "/api/auth/register/", form },
+      getStore(),
+      NOW,
+    );
     expect(reply.status).toBe(201);
     const signedIn = await login("new.student");
     expect(signedIn.body.user.role).toBe("STUDENT");
-    const duplicate = await handleDemoRequest({ method: "POST", url: "/api/auth/register/", form }, getStore(), NOW);
+    const duplicate = await handleDemoRequest(
+      { method: "POST", url: "/api/auth/register/", form },
+      getStore(),
+      NOW,
+    );
     expect(duplicate.status).toBe(400);
   });
 });
@@ -164,11 +186,15 @@ describe("demo API: exams", () => {
 
   it("gives an examinee only published exams with attempt metadata", async () => {
     const { body } = await login("student");
-    const mine = await api<(Exam & { attempts_remaining: number })[]>("GET", "/exams/mine/", { token: body.access });
+    const mine = await api<(Exam & { attempts_remaining: number })[]>("GET", "/exams/mine/", {
+      token: body.access,
+    });
     expect(mine.status).toBe(200);
     expect(mine.body.every((e) => e.status === "active")).toBe(true);
     expect(mine.body.length).toBeGreaterThanOrEqual(3);
-    expect(mine.body.find((e) => e.title === "Data Structures Midterm")?.attempts_remaining).toBe(1);
+    expect(mine.body.find((e) => e.title === "Data Structures Midterm")?.attempts_remaining).toBe(
+      1,
+    );
   });
 });
 
@@ -176,7 +202,9 @@ describe("demo API: taking an exam", () => {
   it("runs start, begin, answer, submit and then shows results computed from the answers", async () => {
     const student = (await login("student")).body;
     const admin = (await login("admin")).body;
-    const exams = await api<(Exam & { id: number })[]>("GET", "/exams/mine/", { token: student.access });
+    const exams = await api<(Exam & { id: number })[]>("GET", "/exams/mine/", {
+      token: student.access,
+    });
     const exam = exams.body.find((e) => e.title === "Data Structures Midterm");
     expect(exam).toBeTruthy();
     const examId = exam?.id as number;
@@ -189,7 +217,9 @@ describe("demo API: taking an exam", () => {
     expect(started.body.session.status).toBe("setup");
     const sessionId = started.body.session.id;
 
-    const begun = await api<{ session: ExamSession }>("POST", `/sessions/${sessionId}/begin/`, { token: student.access });
+    const begun = await api<{ session: ExamSession }>("POST", `/sessions/${sessionId}/begin/`, {
+      token: student.access,
+    });
     expect(begun.body.session.status).toBe("in_progress");
     expect(begun.body.session.exam.questions?.[0]).not.toHaveProperty("correct_answer");
 
@@ -202,7 +232,9 @@ describe("demo API: taking an exam", () => {
     expect(live.body.results.some((r) => r.id === sessionId)).toBe(true);
 
     // Answer everything correctly except the first question.
-    const key = await api<Question[]>("GET", `/exams/${examId}/questions/`, { token: admin.access });
+    const key = await api<Question[]>("GET", `/exams/${examId}/questions/`, {
+      token: admin.access,
+    });
     const responses = key.body.map((q, index) => ({
       question_id: q.id,
       answer_text:
@@ -220,28 +252,42 @@ describe("demo API: taking an exam", () => {
     });
     expect(saved.body.saved).toBe(2);
 
-    const submitted = await api<{ session: ExamSession; results: { status: string; percentage_score: number } }>(
-      "POST",
-      `/sessions/${sessionId}/submit/`,
-      { token: student.access, body: { responses, time_remaining: 1200 } },
-    );
+    const submitted = await api<{
+      session: ExamSession;
+      results: { status: string; percentage_score: number };
+    }>("POST", `/sessions/${sessionId}/submit/`, {
+      token: student.access,
+      body: { responses, time_remaining: 1200 },
+    });
     expect(submitted.status).toBe(200);
     expect(submitted.body.results.status).toBe("completed");
     const totalPoints = key.body.reduce((sum, q) => sum + q.points, 0);
     const first = key.body[0] as Question;
-    expect(submitted.body.results.percentage_score).toBeCloseTo(((totalPoints - first.points) / totalPoints) * 100, 1);
+    expect(submitted.body.results.percentage_score).toBeCloseTo(
+      ((totalPoints - first.points) / totalPoints) * 100,
+      1,
+    );
 
     // The results page reads the report list, then the report.
-    const rows = await api<PaginatedResponse<SessionReportRow>>("GET", `/reports/sessions/?exam=${examId}`, {
-      token: student.access,
-    });
+    const rows = await api<PaginatedResponse<SessionReportRow>>(
+      "GET",
+      `/reports/sessions/?exam=${examId}`,
+      {
+        token: student.access,
+      },
+    );
     expect(rows.body.results[0]?.id).toBe(sessionId);
     expect(rows.body.results[0]?.status).toBe("completed");
-    const report = await api<{ session: ExamSession }>("GET", `/reports/sessions/${sessionId}/`, { token: student.access });
+    const report = await api<{ session: ExamSession }>("GET", `/reports/sessions/${sessionId}/`, {
+      token: student.access,
+    });
     expect(report.body.session.responses).toHaveLength(key.body.length);
 
     // No attempts left: starting again is refused.
-    const again = await api("POST", "/sessions/start/", { token: student.access, body: { exam: examId } });
+    const again = await api("POST", "/sessions/start/", {
+      token: student.access,
+      body: { exam: examId },
+    });
     expect(again.status).toBe(400);
   });
 
@@ -262,10 +308,17 @@ describe("demo API: taking an exam", () => {
       body: { reason: "Please look at the screen." },
     });
     expect(paused.body.status).toBe("paused");
-    const beat = await api<{ status: string; pause_reason: string }>("POST", `/sessions/${id}/heartbeat/`, {
-      token: student.access,
+    const beat = await api<{ status: string; pause_reason: string }>(
+      "POST",
+      `/sessions/${id}/heartbeat/`,
+      {
+        token: student.access,
+      },
+    );
+    expect(beat.body).toMatchObject({
+      status: "paused",
+      pause_reason: "Please look at the screen.",
     });
-    expect(beat.body).toMatchObject({ status: "paused", pause_reason: "Please look at the screen." });
     const refused = await api<{ code: string }>("PATCH", `/sessions/${id}/responses/`, {
       token: student.access,
       body: { responses: [{ question_id: 1, answer_text: "x", time_spent: 1 }] },
@@ -274,9 +327,13 @@ describe("demo API: taking an exam", () => {
     expect(refused.body.code).toBe("session_paused");
 
     await api("POST", `/sessions/${id}/resume/`, { token: admin.access });
-    expect((await api<{ status: string }>("POST", `/sessions/${id}/heartbeat/`, { token: student.access })).body.status).toBe(
-      "in_progress",
-    );
+    expect(
+      (
+        await api<{ status: string }>("POST", `/sessions/${id}/heartbeat/`, {
+          token: student.access,
+        })
+      ).body.status,
+    ).toBe("in_progress");
 
     await api("POST", `/sessions/${id}/terminate/`, { token: admin.access });
     const after = await api<ExamSession>("GET", `/sessions/${id}/`, { token: student.access });
@@ -292,11 +349,12 @@ describe("demo API: taking an exam", () => {
 describe("demo API: data and reports", () => {
   it("seeds a populated, deterministic data set", async () => {
     const admin = (await login("admin")).body;
-    const summary = await api<{ total_sessions: number; active_sessions: number; terminated_sessions: number; flagged_sessions: number }>(
-      "GET",
-      "/reports/summary/",
-      { token: admin.access },
-    );
+    const summary = await api<{
+      total_sessions: number;
+      active_sessions: number;
+      terminated_sessions: number;
+      flagged_sessions: number;
+    }>("GET", "/reports/summary/", { token: admin.access });
     expect(summary.body.total_sessions).toBeGreaterThan(450);
     expect(summary.body.active_sessions).toBeGreaterThanOrEqual(6);
     expect(summary.body.terminated_sessions).toBeGreaterThan(3);
@@ -305,27 +363,41 @@ describe("demo API: data and reports", () => {
     const first = JSON.stringify(buildSeed(NOW).sessions.slice(0, 40));
     expect(JSON.stringify(buildSeed(NOW).sessions.slice(0, 40))).toBe(first);
 
-    const series = await api<{ sessions: { count: number }[] }>("GET", "/reports/timeseries/", { token: admin.access });
+    const series = await api<{ sessions: { count: number }[] }>("GET", "/reports/timeseries/", {
+      token: admin.access,
+    });
     expect(series.body.sessions).toHaveLength(30);
     expect(series.body.sessions.reduce((s, d) => s + d.count, 0)).toBeGreaterThan(100);
 
-    const years = await api<{ years: unknown[] }>("GET", "/reports/school-years/", { token: admin.access });
+    const years = await api<{ years: unknown[] }>("GET", "/reports/school-years/", {
+      token: admin.access,
+    });
     expect(years.body.years.length).toBeGreaterThanOrEqual(2);
     expect((await api("GET", "/reports/integrity/", { token: admin.access })).status).toBe(200);
-    expect((await api("GET", "/reports/integrity/sessions/", { token: admin.access })).status).toBe(200);
+    expect((await api("GET", "/reports/integrity/sessions/", { token: admin.access })).status).toBe(
+      200,
+    );
   });
 
   it("exports a CSV and a PDF", async () => {
     const admin = (await login("admin")).body;
     const csv = await handleDemoRequest(
-      { method: "GET", url: "/api/reports/export/csv/", headers: { Authorization: `Bearer ${admin.access}` } },
+      {
+        method: "GET",
+        url: "/api/reports/export/csv/",
+        headers: { Authorization: `Bearer ${admin.access}` },
+      },
       getStore(),
       NOW,
     );
     expect(csv.binary?.type).toBe("text/csv");
     expect(String(csv.binary?.data)).toContain("Examinee,Username,Exam");
     const pdf = await handleDemoRequest(
-      { method: "GET", url: "/api/reports/export/pdf/", headers: { Authorization: `Bearer ${admin.access}` } },
+      {
+        method: "GET",
+        url: "/api/reports/export/pdf/",
+        headers: { Authorization: `Bearer ${admin.access}` },
+      },
       getStore(),
       NOW,
     );
@@ -341,9 +413,16 @@ describe("demo API: data and reports", () => {
     );
     expect(open.body.count).toBeGreaterThan(3);
     const target = open.body.results[0];
-    const resolved = await api<{ resolved: boolean }>("POST", `/behavior/alerts/${target?.id}/resolve/`, { token: admin.access });
+    const resolved = await api<{ resolved: boolean }>(
+      "POST",
+      `/behavior/alerts/${target?.id}/resolve/`,
+      { token: admin.access },
+    );
     expect(resolved.body.resolved).toBe(true);
-    const all = await api<{ updated: number }>("POST", "/behavior/alerts/resolve_all/", { token: admin.access, body: {} });
+    const all = await api<{ updated: number }>("POST", "/behavior/alerts/resolve_all/", {
+      token: admin.access,
+      body: {},
+    });
     expect(all.body.updated).toBe(open.body.count - 1);
   });
 });
@@ -351,7 +430,9 @@ describe("demo API: data and reports", () => {
 describe("demo API: fail closed", () => {
   it("answers an unknown route with a JSON 404, not a network call", async () => {
     const admin = (await login("admin")).body;
-    const reply = await api<{ detail: string }>("GET", "/definitely/not/a/route/", { token: admin.access });
+    const reply = await api<{ detail: string }>("GET", "/definitely/not/a/route/", {
+      token: admin.access,
+    });
     expect(reply.status).toBe(404);
     expect(reply.body).toEqual({ detail: NOT_AVAILABLE_DETAIL });
   });

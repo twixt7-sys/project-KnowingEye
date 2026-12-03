@@ -38,7 +38,7 @@ export function Root() {
     <>
       <NavigationProgress />
       <Outlet />
-      {DemoBadge && mode !== "preview" && (
+      {DemoBadge && mode !== "preview" && mode !== "examinee-focus" && (
         <Suspense fallback={null}>
           <DemoBadge />
         </Suspense>

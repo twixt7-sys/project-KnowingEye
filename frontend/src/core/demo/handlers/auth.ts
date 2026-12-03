@@ -1,4 +1,10 @@
-import type { AuthUser, RoleAccessConfig, RolePermissionsMatrix, UserPermissions, UserStats } from "@/shared/types/api";
+import type {
+  AuthUser,
+  RoleAccessConfig,
+  RolePermissionsMatrix,
+  UserPermissions,
+  UserStats,
+} from "@/shared/types/api";
 import {
   MODULES,
   PERMISSION_META,
@@ -24,7 +30,7 @@ import {
 } from "../http";
 import { isoAt } from "../logic";
 import { type Route, route } from "../route";
-import { type DemoUser, nextId, ROLES } from "../store";
+import { type DemoUser, ROLES, nextId } from "../store";
 import { issueTokens, userForToken } from "../tokens";
 
 export function authUser(user: DemoUser): AuthUser {
@@ -78,7 +84,8 @@ const register = async (ctx: Ctx): Promise<DemoReply> => {
     invalid({ username: "A user with that username already exists." });
   }
   const password = toStr(body.password);
-  if (password.length < 8) invalid({ password: "This password is too short. It must contain at least 8 characters." });
+  if (password.length < 8)
+    invalid({ password: "This password is too short. It must contain at least 8 characters." });
   if (password !== toStr(body.password2)) invalid({ password2: "Passwords do not match." });
   const file = getFile(ctx.req, "avatar");
   const avatar = file ? await readFileAsDataUrl(file) : null;
@@ -129,7 +136,8 @@ const updateProfile = (ctx: Ctx): DemoReply => {
 const changePassword = (ctx: Ctx): DemoReply => {
   const body = bodyObject(ctx.req);
   const next = toStr(body.new_password);
-  if (next.length < 8) invalid({ new_password: "This password is too short. It must contain at least 8 characters." });
+  if (next.length < 8)
+    invalid({ new_password: "This password is too short. It must contain at least 8 characters." });
   if (next !== toStr(body.new_password2)) invalid({ new_password2: "Passwords do not match." });
   return ok({ message: "Password changed. (Demo: nothing is stored.)" });
 };
@@ -143,7 +151,10 @@ const uploadAvatar = async (ctx: Ctx): Promise<DemoReply> => {
 };
 
 const requestVerification = (): DemoReply =>
-  ok({ message: "Verification code sent. In the demo any 6-digit code works.", debug_code: "123456" });
+  ok({
+    message: "Verification code sent. In the demo any 6-digit code works.",
+    debug_code: "123456",
+  });
 
 const confirmVerification = (ctx: Ctx): DemoReply => {
   const code = toStr(bodyObject(ctx.req).code).trim();
@@ -196,14 +207,16 @@ function targetUser(ctx: Ctx): DemoUser {
   return user as DemoUser;
 }
 
-const setActive = (active: boolean) => (ctx: Ctx): DemoReply => {
-  requireAdmin(ctx);
-  const user = targetUser(ctx);
-  if (!active && user.id === ctx.user.id) fail(400, "You cannot deactivate your own account.");
-  user.is_active = active;
-  user.updated_at = isoAt(ctx.now);
-  return ok(user);
-};
+const setActive =
+  (active: boolean) =>
+  (ctx: Ctx): DemoReply => {
+    requireAdmin(ctx);
+    const user = targetUser(ctx);
+    if (!active && user.id === ctx.user.id) fail(400, "You cannot deactivate your own account.");
+    user.is_active = active;
+    user.updated_at = isoAt(ctx.now);
+    return ok(user);
+  };
 
 const setRole = (ctx: Ctx): DemoReply => {
   requireAdmin(ctx);
@@ -245,7 +258,8 @@ const putUserPermissions = (ctx: Ctx): DemoReply => {
     modules?: Record<string, "grant" | "deny" | null>;
     actions?: Record<string, boolean | null>;
   };
-  const current = (ctx.store.userOverrides[user.id] ??= { modules: {}, actions: {} });
+  const current = ctx.store.userOverrides[user.id] ?? { modules: {}, actions: {} };
+  ctx.store.userOverrides[user.id] = current;
   for (const [name, mode] of Object.entries(body.modules ?? {})) {
     if (!(name in MODULES)) continue;
     if (mode === null) delete current.modules[name];
@@ -300,7 +314,8 @@ const putRolePermissions = (ctx: Ctx): DemoReply => {
     ctx.store.roleAccess[role] = roleDefaults(role);
     return ok(roleConfig(ctx, role));
   }
-  const current = (ctx.store.roleAccess[role] ??= roleDefaults(role));
+  const current = ctx.store.roleAccess[role] ?? roleDefaults(role);
+  ctx.store.roleAccess[role] = current;
   for (const [name, on] of Object.entries(body.modules ?? {})) {
     if (name in MODULES) current.modules[name] = Boolean(on);
   }
