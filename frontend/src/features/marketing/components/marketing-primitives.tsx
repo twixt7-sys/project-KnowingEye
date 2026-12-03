@@ -96,7 +96,7 @@ export function HeroLockup({ className }: { className?: string }) {
       className={cn("flex items-center justify-center gap-3 sm:gap-8", className)}
     >
       <InstitutionLogo className={sealClass("hero")} />
-      <AnimatedEye className="h-[9.5rem] w-[9.5rem] shrink-0 sm:h-72 sm:w-72" />
+      <AnimatedEye className="w-[10.5rem] shrink-0 sm:w-[21rem]" />
       <DepartmentLogo className={sealClass("hero")} />
     </div>
   );

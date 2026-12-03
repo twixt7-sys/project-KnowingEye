@@ -4,8 +4,8 @@ import { useEffect, useId, useRef, useState } from "react";
 import { cn } from "@/shared/components/ui/utils";
 
 /* ------------------------------------------------------------------ */
-/* Geometry (viewBox 0 0 100 100). Mirrors the product mark in         */
-/* `layout/logo.tsx`: ring badge, almond eye, green iris, round pupil. */
+/* Geometry (viewBox 0 20 100 60, the eye is centred on 50,50). Mirrors  */
+/* the product mark in `layout/logo.tsx`: almond eye, green iris, pupil. */
 /* ------------------------------------------------------------------ */
 
 const ALMOND = "M14 50C26 33 38 29 50 29C62 29 74 33 86 50C74 67 62 71 50 71C38 71 26 67 14 50Z";
@@ -76,11 +76,12 @@ export interface AnimatedEyeProps {
  * The Knowing Eye product mark as an inline SVG that looks at the pointer,
  * blinks, and wanders when idle. Animation is transform-only and driven from
  * refs, so React never re-renders per frame. Colours are design tokens and
- * flat (no gradients, no filters).
+ * flat (no gradients); the only filter is the single static glow layer.
  */
 export function AnimatedEye({ className, label = "Knowing Eye" }: AnimatedEyeProps) {
   const reduced = usePrefersReducedMotion();
   const clipId = useId();
+  const glowId = useId();
 
   const svgRef = useRef<SVGSVGElement>(null);
   const eyeRef = useRef<SVGGElement>(null);
@@ -88,7 +89,6 @@ export function AnimatedEye({ className, label = "Knowing Eye" }: AnimatedEyePro
   const pupilRef = useRef<SVGGElement>(null);
   const upperRef = useRef<SVGGElement>(null);
   const lowerRef = useRef<SVGPathElement>(null);
-  const arcsRef = useRef<SVGGElement>(null);
 
   useEffect(() => {
     if (reduced) return;
@@ -124,8 +124,6 @@ export function AnimatedEye({ className, label = "Knowing Eye" }: AnimatedEyePro
       if (eye) {
         eye.style.transform = `translate(${gx * SHIFT_X}px, ${gy * SHIFT_Y}px) rotate(${gx * TILT_DEG}deg)`;
       }
-      const arcs = arcsRef.current;
-      if (arcs) arcs.style.transform = `translate(${gx * -1.2}px, ${gy * -1}px)`;
     };
 
     const applyLids = () => {
@@ -346,11 +344,11 @@ export function AnimatedEye({ className, label = "Knowing Eye" }: AnimatedEyePro
       initial={reduced ? false : { opacity: 0, scale: 0.9 }}
       animate={{ opacity: 1, scale: 1 }}
       transition={{ duration: reduced ? 0 : 0.5, ease: "easeOut" }}
-      className={cn("aspect-square select-none", className)}
+      className={cn("aspect-[5/3] select-none", className)}
     >
       <svg
         ref={svgRef}
-        viewBox="0 0 100 100"
+        viewBox="0 20 100 60"
         role="img"
         aria-label={label}
         data-blink="open"
@@ -362,36 +360,25 @@ export function AnimatedEye({ className, label = "Knowing Eye" }: AnimatedEyePro
           <clipPath id={clipId}>
             <path d={ALMOND} />
           </clipPath>
+          <filter id={glowId} x="-25%" y="-90%" width="150%" height="280%">
+            <feGaussianBlur stdDeviation="3.4" />
+          </filter>
         </defs>
 
-        {/* Badge: ring and soft disc, like the product mark. */}
-        <circle
-          cx="50"
-          cy="50"
-          r="46"
+        {/* Soft glow: one static, blurred copy of the eye outline behind the eye. It sits
+            outside the moving group, so it is rasterised once, not per frame. */}
+        <path
           aria-hidden
-          fill="color-mix(in srgb, var(--primary) 8%, var(--card))"
+          data-part="glow"
+          d={ALMOND}
+          fill="var(--primary)"
+          fillOpacity="0.16"
           stroke="var(--primary)"
-          strokeWidth="3.5"
+          strokeOpacity="0.5"
+          strokeWidth="2.4"
+          strokeLinejoin="round"
+          filter={`url(#${glowId})`}
         />
-
-        {/* Accent arcs borrowed from the mark; they drift opposite the gaze. */}
-        <g ref={arcsRef} aria-hidden>
-          <path
-            d="M50 6.5A43.5 43.5 0 0 1 80 18.5"
-            stroke="var(--secondary)"
-            strokeWidth="3"
-            strokeLinecap="round"
-            fill="none"
-          />
-          <path
-            d="M80 81.5A43.5 43.5 0 0 1 50 93.5"
-            stroke="var(--gold)"
-            strokeWidth="3"
-            strokeLinecap="round"
-            fill="none"
-          />
-        </g>
 
         <g ref={eyeRef} aria-hidden style={{ transformOrigin: "50px 50px" }}>
           <g clipPath={`url(#${clipId})`}>
@@ -404,7 +391,7 @@ export function AnimatedEye({ className, label = "Knowing Eye" }: AnimatedEyePro
                 r="15.5"
                 fill="var(--lcc-green-vibrant)"
                 stroke="var(--lcc-green)"
-                strokeWidth="2.2"
+                strokeWidth="1.0"
               />
               <g ref={pupilRef} data-part="pupil">
                 <circle cx="50" cy="50" r="7.6" fill="var(--lcc-blue)" />
@@ -424,7 +411,7 @@ export function AnimatedEye({ className, label = "Knowing Eye" }: AnimatedEyePro
                 d={SEAM_LINE}
                 fill="none"
                 stroke="var(--primary)"
-                strokeWidth="2.6"
+                strokeWidth="1.0"
                 strokeLinecap="round"
               />
             </g>
@@ -440,7 +427,7 @@ export function AnimatedEye({ className, label = "Knowing Eye" }: AnimatedEyePro
             d={ALMOND}
             fill="none"
             stroke="var(--primary)"
-            strokeWidth="2.6"
+            strokeWidth="1.0"
             strokeLinejoin="round"
           />
         </g>

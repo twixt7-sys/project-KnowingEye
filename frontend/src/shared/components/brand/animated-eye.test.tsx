@@ -103,6 +103,9 @@ describe("AnimatedEye", () => {
   });
 
   it("smooths movement instead of jumping and stops its frame loop when settled", () => {
+    // Pin the randomness so the next blink (2.5-6 s) is scheduled after this test's
+    // 3.5 s window; a blink in flight would legitimately keep using animation frames.
+    vi.spyOn(Math, "random").mockReturnValue(0.999);
     const raf = vi.spyOn(window, "requestAnimationFrame");
     const { container } = render(<AnimatedEye />);
     move(5000, 500);
