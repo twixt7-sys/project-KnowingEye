@@ -38,16 +38,21 @@ export function navAccentKeyForPath(path: string): NavAccentKey {
   return "home";
 }
 
-/** The shared floating surface (P1 `.float-surface`) plus its utility fallback. */
-export const FLOAT_SURFACE = "float-surface bg-card/90 shadow-lg backdrop-blur-md";
+/**
+ * Solid green chrome pill/panel (`--chrome*` tokens, identical in every
+ * palette). Used by the public header, workspace top bar and bottom nav.
+ * Text colour is set per element, never on the container, so popovers that
+ * live inside a pill (alerts panel) keep their own foreground.
+ */
+export const CHROME_SURFACE = "border border-chrome-border bg-chrome shadow-lg";
 
-/** Top scrim that fades page content into a floating row. */
-export const TOP_SCRIM =
-  "pointer-events-none absolute inset-x-0 top-0 -bottom-6 bg-gradient-to-b from-slate-300/55 via-slate-200/55 to-transparent dark:from-black/35 dark:via-black/35 dark:to-transparent";
+/** Icon-only round button inside a chrome surface. */
+export const CHROME_ICON_BUTTON =
+  "inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-chrome-foreground outline-none transition-colors hover:bg-chrome-hover focus-visible:ring-2 focus-visible:ring-chrome-indicator";
 
-/** Bottom scrim that fades page content into a floating row. */
-export const BOTTOM_SCRIM =
-  "pointer-events-none absolute -top-16 inset-x-0 bottom-0 bg-gradient-to-t from-slate-300/55 via-slate-200/55 to-transparent dark:from-black/35 dark:via-black/35 dark:to-transparent";
+/** Small indicator bar that rides on the sliding active pill. */
+export const CHROME_INDICATOR_BAR =
+  "pointer-events-none absolute bottom-1 left-1/2 h-0.5 w-4 -translate-x-1/2 rounded-full bg-chrome-indicator";
 
 export const NAV_ACTIVE_SPRING = { type: "spring", stiffness: 420, damping: 34 } as const;
 export const NAV_LABEL_TRANSITION = { duration: 0.18, ease: "easeOut" } as const;

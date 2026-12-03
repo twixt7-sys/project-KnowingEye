@@ -1,4 +1,6 @@
 import base64
+import sys
+from unittest import mock
 
 import cv2
 import numpy as np
@@ -95,6 +97,58 @@ class MonitoringAPITests(APITestCase):
         self.assertIn("pipeline_mode", response.data)
         self.assertIn("ok", response.data)
         self.assertIn("enrolled", response.data)
+
+
+class MissingImageLibrariesTests(APITestCase):
+    """A server without NumPy/OpenCV must answer 503 with a reason, never a bare 500."""
+
+    def setUp(self):
+        admin = User.objects.create_user(
+            username="admin_nocv", email="admin_nocv@test.local", password="TestPass123!",
+            role=User.Role.ADMIN,
+        )
+        student = User.objects.create_user(
+            username="student_nocv", email="student_nocv@test.local", password="TestPass123!",
+            role=User.Role.STUDENT,
+        )
+        exam = Exam.objects.create(
+            title="No CV Exam", description="", duration_minutes=10, passing_score=50,
+            status=Exam.Status.ACTIVE, created_by=admin,
+        )
+        self.session = ExamSession.objects.create(exam=exam, user=student)
+        self.client.force_authenticate(user=student)
+        self.image = _tiny_jpeg_b64()  # built before cv2 is blocked
+
+    def _without_cv2(self):
+        # A None entry makes ``import cv2`` raise ImportError, like a missing package.
+        return mock.patch.dict(sys.modules, {"cv2": None})
+
+    def test_enroll_answers_503_not_500(self):
+        with self._without_cv2():
+            response = self.client.post(
+                "/api/monitoring/enroll/",
+                {"image": self.image, "session_id": str(self.session.id)},
+                format="json",
+            )
+        self.assertEqual(response.status_code, status.HTTP_503_SERVICE_UNAVAILABLE)
+        self.assertEqual(response.data["code"], "decoder_unavailable")
+        self.assertIn("opencv", response.data["error"].lower())
+
+    def test_frame_endpoint_answers_503_not_500(self):
+        with self._without_cv2():
+            response = self.client.post(
+                "/api/monitoring/frame/",
+                {"image": self.image, "session_id": str(self.session.id)},
+                format="json",
+            )
+        self.assertEqual(response.status_code, status.HTTP_503_SERVICE_UNAVAILABLE)
+        self.assertEqual(response.data["code"], "decoder_unavailable")
+
+    def test_health_reports_decoder_state(self):
+        self.client.force_authenticate(user=None)
+        self.assertTrue(self.client.get("/api/monitoring/health/").data["image_decoder"])
+        with self._without_cv2():
+            self.assertFalse(self.client.get("/api/monitoring/health/").data["image_decoder"])
 
 
 class IdentityFlowTests(APITestCase):

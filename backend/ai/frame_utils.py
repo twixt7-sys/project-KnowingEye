@@ -5,6 +5,24 @@ from __future__ import annotations
 import base64
 
 
+class FrameDecoderUnavailable(RuntimeError):
+    """NumPy / OpenCV are not installed, so webcam frames cannot be decoded.
+
+    Raised instead of a bare ``ModuleNotFoundError`` so callers can answer with a
+    clear "server is missing image libraries" message rather than a 500.
+    """
+
+
+def decoder_available() -> bool:
+    """True when frames can be decoded (NumPy and OpenCV import cleanly)."""
+    try:
+        import cv2  # noqa: F401
+        import numpy  # noqa: F401
+    except ImportError:
+        return False
+    return True
+
+
 def decode_base64_image(image_data: str):
     """Return BGR numpy array or None. Imports cv2/numpy only when called."""
     if not image_data:
@@ -25,8 +43,13 @@ def decode_image_bytes(data: bytes):
     """Return BGR numpy array or None for raw encoded image bytes (e.g. a binary websocket frame)."""
     if not data:
         return None
-    import numpy as np
-    import cv2
+    try:
+        import cv2
+        import numpy as np
+    except ImportError as exc:
+        raise FrameDecoderUnavailable(
+            "Server cannot decode video frames: install requirements-core.txt (numpy, opencv-python-headless)."
+        ) from exc
 
     np_arr = np.frombuffer(data, np.uint8)
     return cv2.imdecode(np_arr, cv2.IMREAD_COLOR)

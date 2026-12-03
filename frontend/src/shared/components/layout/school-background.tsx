@@ -1,38 +1,42 @@
-import { brand } from "../../../core/config/brand";
+import { cn } from "../ui/utils";
 import { AppBackground } from "./app-background";
+import { CampusPhoto, LogoWatermarks } from "./campus-backdrop";
+import { TileBackdrop } from "./tile-backdrop";
 
 type SchoolBackgroundProps = {
-  /** Kept for call-site compatibility; both variants use the static page layer. */
+  /** Public/auth pages vs signed-in workspaces (workspaces get a stronger veil). */
   variant?: "public" | "workspace";
-  /** Kept for call-site compatibility; the page layer is always viewport-fixed. */
+  /** Kept for call-site compatibility; every layer is viewport-fixed. */
   fixed?: boolean;
-  /** Faint campus photo above the page layer (public landing only). */
+  /** Kept for call-site compatibility; the campus photo now shows everywhere. */
   campus?: boolean;
   className?: string;
 };
 
 /**
- * Page backdrop: the static `.app-page-background` layer, optionally with the
- * campus photo (`brand.schoolCampusImage`) at very low opacity. Nothing here
- * animates.
+ * Page backdrop, bottom to top (all `fixed inset-0 z-0`, non-interactive,
+ * hidden from assistive tech and from print):
+ *   1. the theme's page layer (`.app-page-background`, the user's Settings pick)
+ *   2. the campus photo, in colour
+ *   3. a flat veil in the page background colour (the same theme layer at
+ *      reduced opacity, so a chosen pattern still reads through)
+ *   4. three big faded logo watermarks (LCC, WCC, Knowing Eye)
+ *   5. a grid of rounded tiles that light up under the pointer
+ * Only mounted by layouts that use it; the exam-taking focus and preview
+ * layouts never render it. No gradients anywhere in this stack.
  */
-export function SchoolBackground({
-  variant = "public",
-  campus = false,
-  className,
-}: SchoolBackgroundProps) {
-  const showCampus = campus && variant === "public";
-
+export function SchoolBackground({ variant = "public", className }: SchoolBackgroundProps) {
   return (
-    <>
-      <AppBackground className={className} />
-      {showCampus && (
-        <div
-          aria-hidden
-          className="pointer-events-none fixed inset-0 z-0 bg-cover bg-center bg-no-repeat opacity-[0.1] grayscale dark:opacity-[0.07]"
-          style={{ backgroundImage: `url(${brand.schoolCampusImage})` }}
-        />
-      )}
-    </>
+    <div
+      aria-hidden
+      data-backdrop={variant}
+      className={cn("ke-backdrop contents print:hidden", className)}
+    >
+      <AppBackground />
+      <CampusPhoto />
+      <AppBackground className="ke-backdrop__veil" />
+      <LogoWatermarks />
+      <TileBackdrop />
+    </div>
   );
 }
