@@ -1,5 +1,5 @@
 import { cleanup, render, screen, waitFor } from "@testing-library/react";
-import { MemoryRouter, Route, Routes } from "react-router";
+import { MemoryRouter, Route, Routes, useLocation } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { ApiError } from "@/shared/lib/api-error";
@@ -34,12 +34,18 @@ const ACTIVE_ERROR = new ApiError(400, {
   exam: ["You already have an active session for this exam (ID: 9)."],
 });
 
+/** Stands in for the exam page and reports whether it was handed a session in navigation state. */
+function ExamPageProbe() {
+  const state = useLocation().state as { session?: unknown } | null;
+  return <p>{state?.session ? "Exam page with state" : "Exam page without state"}</p>;
+}
+
 function renderSetup() {
   return render(
     <MemoryRouter initialEntries={["/examinee/exam/5/setup"]}>
       <Routes>
         <Route path="/examinee/exam/:examId/setup" element={<ExamSetupPage />} />
-        <Route path="/examinee/exam/:examId" element={<p>Exam in progress page</p>} />
+        <Route path="/examinee/exam/:examId" element={<ExamPageProbe />} />
       </Routes>
     </MemoryRouter>,
   );
@@ -59,7 +65,9 @@ describe("ExamSetupPage - starting an exam that is already running", () => {
 
     renderSetup();
 
-    expect(await screen.findByText("Exam in progress page")).toBeInTheDocument();
+    // No session state: the list returns summaries without questions, so the exam page must
+    // fetch the full session itself.
+    expect(await screen.findByText("Exam page without state")).toBeInTheDocument();
     expect(screen.queryByText(/already have an active session/i)).not.toBeInTheDocument();
   });
 
@@ -71,7 +79,19 @@ describe("ExamSetupPage - starting an exam that is already running", () => {
 
     renderSetup();
 
-    expect(await screen.findByText("Exam in progress page")).toBeInTheDocument();
+    expect(await screen.findByText("Exam page without state")).toBeInTheDocument();
+  });
+
+  it("passes the full session along when starting returns one already in progress", async () => {
+    api.startExamSession.mockResolvedValue({
+      id: 9,
+      status: "in_progress",
+      exam: { questions: [] },
+    });
+
+    renderSetup();
+
+    expect(await screen.findByText("Exam page with state")).toBeInTheDocument();
   });
 
   it("still reports the error when there is no running session to resume", async () => {
@@ -81,6 +101,6 @@ describe("ExamSetupPage - starting an exam that is already running", () => {
     renderSetup();
 
     await waitFor(() => expect(screen.getByText(/this exam is closed/i)).toBeInTheDocument());
-    expect(screen.queryByText("Exam in progress page")).not.toBeInTheDocument();
+    expect(screen.queryByText(/Exam page/)).not.toBeInTheDocument();
   });
 });
