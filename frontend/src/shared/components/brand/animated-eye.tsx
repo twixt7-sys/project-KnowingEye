@@ -91,7 +91,18 @@ export function AnimatedEye({ className, label = "Knowing Eye" }: AnimatedEyePro
   const lowerRef = useRef<SVGPathElement>(null);
 
   useEffect(() => {
-    if (reduced) return;
+    if (reduced) {
+      // Reduced motion switched on mid-animation: the previous effect's cleanup stopped the
+      // loops but left its imperative transforms behind, so settle into the static open pose.
+      const open = svgRef.current;
+      if (open) open.dataset.blink = "open";
+      for (const ref of [eyeRef, irisRef, pupilRef]) {
+        if (ref.current) ref.current.style.transform = "";
+      }
+      if (upperRef.current) upperRef.current.style.transform = `translateY(${-UPPER_TRAVEL}px)`;
+      if (lowerRef.current) lowerRef.current.style.transform = `translateY(${LOWER_TRAVEL}px)`;
+      return;
+    }
     const svg = svgRef.current;
     if (!svg) return;
 

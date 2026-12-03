@@ -175,6 +175,47 @@ describe("AnimatedEye", () => {
     expect(irisOffset(container).x).toBeLessThan(-10);
   });
 
+  it("settles into the open, centred pose when reduced motion is switched on mid-animation", () => {
+    // A query whose result can change after mount, like the OS setting does.
+    const query = {
+      matches: false,
+      media: "(prefers-reduced-motion: reduce)",
+      listeners: new Set<() => void>(),
+      addEventListener(_: string, cb: () => void) {
+        this.listeners.add(cb);
+      },
+      removeEventListener(_: string, cb: () => void) {
+        this.listeners.delete(cb);
+      },
+    };
+    vi.stubGlobal(
+      "matchMedia",
+      vi.fn(() => query),
+    );
+    // Keep the next blink (2.5-6 s) out of the way, then force one by clicking the eye.
+    vi.spyOn(Math, "random").mockReturnValue(0.999);
+    const { container } = render(<AnimatedEye />);
+    const svg = screen.getByRole("img", { name: "Knowing Eye" });
+
+    move(5000, 500);
+    frames(300);
+    expect(irisOffset(container).x).toBeGreaterThan(0);
+    act(() => {
+      svg.dispatchEvent(new MouseEvent("pointerdown", { bubbles: true }));
+    });
+    frames(100); // part-way through the blink
+    expect(upperLidY(container)).toBeGreaterThan(-30);
+
+    query.matches = true;
+    act(() => {
+      for (const cb of query.listeners) cb();
+    });
+
+    expect(svg.dataset.blink).toBe("open");
+    expect(irisOffset(container)).toEqual({ x: 0, y: 0 });
+    expect(upperLidY(container)).toBe(-30); // fully open again
+  });
+
   it("renders a static eye when reduced motion is preferred", () => {
     mockMatchMedia(true);
     const add = vi.spyOn(window, "addEventListener");
