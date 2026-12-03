@@ -3,12 +3,10 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { Link } from "react-router";
 import { cn } from "../ui/utils";
 import {
-  BOTTOM_SCRIM,
-  FLOAT_SURFACE,
+  CHROME_INDICATOR_BAR,
+  CHROME_SURFACE,
   NAV_ACTIVE_SPRING,
   NAV_LABEL_TRANSITION,
-  navAccentKeyForPath,
-  navAccentVars,
 } from "./nav-accent";
 
 export type BottomNavItem = {
@@ -23,8 +21,8 @@ type BottomNavProps = {
 };
 
 /**
- * Mobile bottom navigation: a floating glass pill. Icon-only buttons; the
- * active one grows to show its label on a sliding accent pill (shared via
+ * Mobile bottom navigation: a floating solid green pill. Icon-only buttons; the
+ * active one grows to show its label on a sliding lighter-green pill (shared via
  * `layoutId`). Hidden from `lg` up, where the sidebar takes over.
  */
 export function BottomNav({ items, isActive }: BottomNavProps) {
@@ -32,16 +30,14 @@ export function BottomNav({ items, isActive }: BottomNavProps) {
 
   return (
     <div className="fixed inset-x-0 bottom-0 z-30 lg:hidden">
-      <div aria-hidden className={BOTTOM_SCRIM} />
-
       <nav
         aria-label="Primary navigation"
         className="relative flex items-center justify-center px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]"
       >
         <div
           className={cn(
-            "flex h-14 max-w-full items-center justify-between gap-1 rounded-full border border-border px-2",
-            FLOAT_SURFACE,
+            "flex h-14 max-w-full items-center justify-between gap-1 rounded-full px-2",
+            CHROME_SURFACE,
           )}
         >
           {items.map((item) => {
@@ -54,24 +50,24 @@ export function BottomNav({ items, isActive }: BottomNavProps) {
                 aria-label={item.label}
                 title={item.label}
                 aria-current={active ? "page" : undefined}
-                style={navAccentVars(navAccentKeyForPath(item.path))}
-                className="relative flex h-11 min-w-11 shrink-0 items-center justify-center rounded-full outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="relative flex h-11 min-w-11 shrink-0 items-center justify-center rounded-full outline-none focus-visible:ring-2 focus-visible:ring-chrome-indicator"
               >
                 {active && (
                   <motion.span
                     layoutId="bottom-nav-active-pill"
                     aria-hidden
                     transition={reduceMotion ? { duration: 0 } : NAV_ACTIVE_SPRING}
-                    className="module-accent-solid absolute inset-0 rounded-full shadow-sm"
-                    style={{
-                      backgroundColor: "var(--module-accent)",
-                    }}
-                  />
+                    className="absolute inset-0 rounded-full bg-chrome-active"
+                  >
+                    <span className={CHROME_INDICATOR_BAR} />
+                  </motion.span>
                 )}
                 <motion.span
                   whileTap={reduceMotion ? undefined : { scale: 0.94 }}
-                  className="relative z-10 flex min-w-0 items-center justify-center gap-1.5 px-2.5 text-muted-foreground"
-                  style={active ? { color: "var(--module-accent-fg)" } : undefined}
+                  className={cn(
+                    "relative z-10 flex min-w-0 items-center justify-center gap-1.5 px-2.5",
+                    active ? "text-chrome-foreground" : "text-chrome-muted",
+                  )}
                 >
                   <Icon size={20} weight={active ? "bold" : "regular"} className="shrink-0" />
                   <AnimatePresence initial={false}>
