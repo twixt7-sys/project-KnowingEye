@@ -12,11 +12,13 @@ export function LoadingState({ label = "Loading…", className }: LoadingStatePr
   return (
     <output
       className={cn(
-        "flex items-center justify-center gap-2 px-6 py-12 text-sm text-muted-foreground",
+        "flex items-center justify-center gap-2.5 px-6 py-12 text-sm font-medium text-muted-foreground",
         className,
       )}
     >
-      <Loader2 className="h-4 w-4 animate-spin" aria-hidden />
+      <span className="flex h-7 w-7 items-center justify-center rounded-full bg-primary/10 text-primary">
+        <Loader2 className="h-4 w-4 animate-spin motion-reduce:animate-none" aria-hidden />
+      </span>
       {label}
     </output>
   );

@@ -1,12 +1,24 @@
 /*
- * Knowing Eye type system — three deliberate voices:
- *  - Space Grotesk (display grotesque): page titles, hero, big numerals.
- *    A technical, monitoring-console face — used with restraint.
- *  - Schibsted Grotesk (UI sans): body, controls, tables.
- *  - Spline Sans Mono (data mono): kickers, codes, timers, stat values.
+ * Knowing Eye type system (Theria Finance voices), all self-hosted via
+ * @fontsource so the app works fully offline - no Google Fonts request:
+ *  - Inter (variable)   -> --font-sans   UI, body, controls, tables.
+ *  - Poppins 500/600/700 -> --font-serif  display / wordmark / headings. The
+ *    token keeps its legacy "serif" name so existing `font-serif` classes
+ *    become Poppins without touching call sites.
+ *  - Spline Sans Mono   -> --font-mono   kickers, codes, timers, stat values.
  */
-:root {
-  --font-sans: "Schibsted Grotesk", system-ui, -apple-system, sans-serif;
-  --font-serif: "Space Grotesk", system-ui, -apple-system, sans-serif;
-  --font-mono: "Spline Sans Mono", ui-monospace, "Cascadia Mono", monospace;
+@import "@fontsource-variable/inter";
+
+@import "@fontsource/poppins/500.css";
+@import "@fontsource/poppins/600.css";
+@import "@fontsource/poppins/700.css";
+
+@import "@fontsource/spline-sans-mono/400.css";
+@import "@fontsource/spline-sans-mono/500.css";
+@import "@fontsource/spline-sans-mono/600.css";
+
+@theme {
+  --font-sans: "Inter Variable", "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-serif: "Poppins", "Inter Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "Spline Sans Mono", ui-monospace, "Cascadia Mono", "SFMono-Regular", Menlo, monospace;
 }

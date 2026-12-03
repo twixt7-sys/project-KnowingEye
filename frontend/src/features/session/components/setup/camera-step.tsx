@@ -21,7 +21,7 @@ interface CameraStepProps {
 
 export function CameraStep({ monitoring, webcamLive, showContinue = false, onContinue }: CameraStepProps) {
   return (
-    <Card className="border-border bg-card/70 backdrop-blur shadow-2xl overflow-hidden">
+    <Card className="overflow-hidden">
       <CardHeader className="pb-3">
         <CardTitle className="text-base flex items-center gap-2">
           <Camera className="w-4 h-4 text-primary" />
@@ -32,7 +32,7 @@ export function CameraStep({ monitoring, webcamLive, showContinue = false, onCon
         </CardDescription>
       </CardHeader>
       <CardContent>
-        <div className="relative aspect-video rounded-xl overflow-hidden bg-black ring-1 ring-border shadow-inner">
+        <div className="relative aspect-video overflow-hidden rounded-2xl bg-black shadow-inner ring-1 ring-border">
           <video
             ref={monitoring.videoRef}
             autoPlay

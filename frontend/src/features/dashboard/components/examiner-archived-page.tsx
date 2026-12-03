@@ -16,8 +16,9 @@ export function ExaminerArchivedPage() {
     examsQuery.error != null ? formatApiError(examsQuery.error, "Could not load exams") : null;
 
   return (
-    <PageShell fill>
+    <PageShell fill accent="exams" enter>
       <PageHeader
+        hero
         eyebrow="Examiner"
         title="Archived exams"
         description="Exams that no longer accept attempts. Unarchive one to restore it."

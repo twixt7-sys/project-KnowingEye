@@ -1,12 +1,13 @@
-import { useState } from "react";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Link, useParams } from "react-router";
 import { ArrowLeft, ClipboardList, Loader2, Mail, Save } from "@/shared/icons";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useState } from "react";
+import { Link, useParams } from "react-router";
 
 import { formatApiError } from "@/core/config/api";
-import { gradeExamResponse, type PendingGradeRow } from "@/features/exams/api/grader-api";
-import { examGraderQueries } from "@/features/exams/queries/grader-queries";
+import { type PendingGradeRow, gradeExamResponse } from "@/features/exams/api/grader-api";
 import { examGraderKeys } from "@/features/exams/queries/grader-keys";
+import { examGraderQueries } from "@/features/exams/queries/grader-queries";
+import { PageShell } from "@/shared/components/layout/page-shell";
 import { EmptyState } from "@/shared/components/patterns/empty-state";
 import { PageHeaderV2 } from "@/shared/components/patterns/page-header-v2";
 import { Button } from "@/shared/components/ui/button";
@@ -62,20 +63,26 @@ export function ExamGraderPage() {
     (queueQuery.error ? formatApiError(queueQuery.error, "Failed to load grading queue") : null);
 
   return (
-    <div className="container mx-auto max-w-4xl px-4 py-8">
+    <PageShell accent="exams" enter className="mx-auto w-full max-w-4xl">
       <Link
         to={`/examiner/exams/${examId}/edit`}
-        className="mb-6 inline-flex items-center gap-2 text-sm"
+        className="inline-flex items-center gap-2 text-sm text-muted-foreground transition-colors hover:text-foreground"
       >
         <ArrowLeft className="h-4 w-4" /> Back to exam builder
       </Link>
 
       <PageHeaderV2
+        hero
+        accent="exams"
         title="Speed Grader"
         description="Grade open-ended responses awaiting review."
       />
 
-      {displayError && <p className="mb-4 text-destructive">{displayError}</p>}
+      {displayError && (
+        <p className="rounded-xl border border-destructive/30 bg-destructive/5 px-4 py-3 text-sm text-destructive">
+          {displayError}
+        </p>
+      )}
 
       {rows.length === 0 ? (
         <EmptyState
@@ -85,30 +92,31 @@ export function ExamGraderPage() {
         />
       ) : (
         <>
-          <label className="mb-4 flex items-center gap-2 rounded-lg border border-border/70 bg-muted/20 px-3 py-2 text-sm cursor-pointer">
+          <label className="flex items-center gap-2 cursor-pointer rounded-xl bg-card px-3 py-2.5 text-sm shadow-sm ring-1 ring-border/50 transition-shadow hover:shadow-md">
             <Checkbox
               checked={emailOnComplete}
               onCheckedChange={(v) => setEmailOnComplete(v === true)}
             />
             <Mail className="h-4 w-4 text-muted-foreground" />
-            <span>
-              Email the student their results once their exam is fully graded
-            </span>
+            <span>Email the student their results once their exam is fully graded</span>
           </label>
 
-          <ul className="space-y-4">
+          <ul className="space-y-3">
             {rows.map((row) => (
-              <li key={row.id} className="rounded-xl border bg-card p-4">
+              <li
+                key={row.id}
+                className="rounded-2xl bg-card p-4 shadow-sm ring-1 ring-border/50 sm:p-5"
+              >
                 <div className="flex items-center justify-between gap-2">
                   <p className="text-xs text-muted-foreground">{row.examinee}</p>
                   {row.question_type && (
-                    <span className="rounded-full border px-2 py-0.5 text-[11px] font-medium text-muted-foreground">
+                    <span className="rounded-full bg-muted px-2.5 py-0.5 text-[11px] font-semibold text-muted-foreground">
                       {QUESTION_TYPE_LABELS[row.question_type] ?? row.question_type}
                     </span>
                   )}
                 </div>
                 <p className="mt-1 font-medium">{row.question_text}</p>
-                <p className="mt-3 whitespace-pre-wrap rounded-lg bg-muted/40 p-3 text-sm">
+                <p className="mt-3 whitespace-pre-wrap rounded-xl bg-muted/40 p-3 text-sm">
                   {row.answer_text || "(no answer)"}
                 </p>
                 <div className="mt-3 grid gap-3 md:grid-cols-2">
@@ -149,6 +157,6 @@ export function ExamGraderPage() {
           </ul>
         </>
       )}
-    </div>
+    </PageShell>
   );
 }

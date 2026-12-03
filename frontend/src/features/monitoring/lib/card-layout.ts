@@ -19,21 +19,21 @@ export const CARD_LAYOUTS: CardLayoutOption[] = [
     label: "Small cards",
     icon: GridNine,
     minTileWidth: 180,
-    estimatedRowHeight: 170,
+    estimatedRowHeight: 172,
   },
   {
     value: "medium",
     label: "Medium cards",
     icon: GridFour,
     minTileWidth: 300,
-    estimatedRowHeight: 340,
+    estimatedRowHeight: 360,
   },
   {
     value: "large",
     label: "Large cards",
     icon: Square,
     minTileWidth: 560,
-    estimatedRowHeight: 520,
+    estimatedRowHeight: 580,
   },
 ];
 

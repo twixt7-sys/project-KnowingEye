@@ -11,17 +11,22 @@ export function CardLayoutToggle({ value, onChange }: CardLayoutToggleProps) {
   return (
     <ToggleGroup
       type="single"
-      variant="outline"
       size="sm"
       aria-label="Card size"
-      className="shrink-0"
+      className="shrink-0 gap-0.5 rounded-full border border-border bg-muted/40 p-1 shadow-sm"
       value={value}
       // Radix reports "" when the active item is clicked again; keep the current size.
       onValueChange={(next) => isCardLayout(next) && onChange(next)}
     >
       {CARD_LAYOUTS.map(({ value: option, label, icon: Icon }) => (
         // ToggleGroupItem doesn't forward refs, so a Radix tooltip can't anchor to it.
-        <ToggleGroupItem key={option} value={option} aria-label={label} title={label}>
+        <ToggleGroupItem
+          key={option}
+          value={option}
+          aria-label={label}
+          title={label}
+          className="h-7 min-w-9 rounded-full border-0 px-2 text-muted-foreground first:rounded-full last:rounded-full hover:bg-background/70 data-[state=on]:bg-primary data-[state=on]:text-primary-foreground data-[state=on]:shadow-sm"
+        >
           <Icon className="h-4 w-4" />
         </ToggleGroupItem>
       ))}

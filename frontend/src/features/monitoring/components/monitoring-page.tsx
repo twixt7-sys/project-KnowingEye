@@ -147,7 +147,7 @@ export function MonitoringPage() {
   );
 
   const errorBanner = error && (
-    <div className="rounded-lg border border-destructive/30 bg-destructive/5 px-4 py-3 text-sm text-destructive">
+    <div className="rounded-2xl bg-destructive/5 px-4 py-3 text-sm text-destructive ring-1 ring-destructive/30">
       {error}
     </div>
   );
@@ -158,7 +158,7 @@ export function MonitoringPage() {
 
   if (selected) {
     return (
-      <PageShell>
+      <PageShell accent="monitoring" enter>
         {errorBanner}
         <ExamMonitorView
           group={selected}
@@ -176,7 +176,7 @@ export function MonitoringPage() {
   }
 
   return (
-    <PageShell>
+    <PageShell accent="monitoring" enter>
       <PageHeader
         eyebrow="Examiner"
         title="Live monitoring"
@@ -189,7 +189,7 @@ export function MonitoringPage() {
       {selectedGone && (
         <div
           role="status"
-          className="rounded-lg border border-status-watch/30 bg-status-watch/10 px-4 py-3 text-sm"
+          className="rounded-2xl bg-status-watch/10 px-4 py-3 text-sm ring-1 ring-status-watch/30"
         >
           That exam has no live candidates any more - it may have finished.
         </div>
@@ -202,7 +202,12 @@ export function MonitoringPage() {
           value={String(summary.exams)}
           tone="success"
         />
-        <StatCard icon={Users} label="Candidates live" value={String(summary.candidates)} />
+        <StatCard
+          icon={Users}
+          label="Candidates live"
+          value={String(summary.candidates)}
+          accent="monitoring"
+        />
         <StatCard
           icon={ShieldAlert}
           label="Candidates with alerts"

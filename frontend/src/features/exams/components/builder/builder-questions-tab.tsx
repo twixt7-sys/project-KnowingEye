@@ -74,14 +74,14 @@ const SectionManager = memo(function SectionManager({
   const [newTitle, setNewTitle] = useState("");
 
   return (
-    <div className="bg-card border border-border rounded-xl p-4 space-y-3">
+    <div className="rounded-2xl bg-card p-4 shadow-sm ring-1 ring-border/50 space-y-3">
       <div className="flex items-center justify-between">
         <h3 className="font-semibold text-sm">Sections</h3>
         <button
           type="button"
           disabled={!editable}
           onClick={() => setOpen((v) => !v)}
-          className="text-xs px-3 py-1.5 rounded-lg border border-border hover:bg-accent disabled:opacity-50"
+          className="text-xs px-3 py-1.5 rounded-xl border border-border disabled:opacity-50 bg-card shadow-sm transition-all hover:border-primary/45 active:scale-[0.98] motion-reduce:active:scale-100 hover:bg-accent/55"
         >
           {open ? "Close" : "Manage sections"}
         </button>
@@ -137,7 +137,7 @@ const SectionManager = memo(function SectionManager({
               onAddSection(newTitle);
               setNewTitle("");
             }}
-            className="px-3 py-2 rounded-lg bg-primary text-primary-foreground text-sm disabled:opacity-50"
+            className="px-3 py-2 rounded-xl bg-primary text-primary-foreground text-sm disabled:opacity-50 shadow-md shadow-primary/25 transition-all hover:bg-primary/90 active:scale-[0.98] motion-reduce:active:scale-100"
           >
             Add
           </button>
@@ -187,10 +187,7 @@ export function BuilderQuestionsTab({
   onClearImport,
   onRunImport,
 }: BuilderQuestionsTabProps) {
-  const sectionTitleById = useMemo(
-    () => new Map(sections.map((s) => [s.id, s.title])),
-    [sections]
-  );
+  const sectionTitleById = useMemo(() => new Map(sections.map((s) => [s.id, s.title])), [sections]);
 
   return (
     <div className="space-y-6">
@@ -199,14 +196,14 @@ export function BuilderQuestionsTab({
           type="button"
           onClick={onOpenNew}
           disabled={!editable}
-          className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-primary text-primary-foreground disabled:opacity-50"
+          className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-primary text-primary-foreground disabled:opacity-50 shadow-md shadow-primary/25 transition-all hover:bg-primary/90 active:scale-[0.98] motion-reduce:active:scale-100"
         >
           <Plus className="w-4 h-4" /> Add question
         </button>
         {canPreview && (
           <Link
             to={examPreviewPath(examId)}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-border hover:bg-accent"
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-border bg-card shadow-sm transition-all hover:border-primary/45 active:scale-[0.98] motion-reduce:active:scale-100 hover:bg-accent/55"
           >
             <PlayCircle className="w-4 h-4" /> Preview as student
           </Link>

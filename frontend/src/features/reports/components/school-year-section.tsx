@@ -3,13 +3,11 @@ import { BarChart } from "@tremor/react";
 import { useState } from "react";
 
 import { formatApiError } from "@/core/config/api";
-import {
-  compareSchoolYears,
-  formatDelta,
-} from "@/features/reports/lib/school-year-compare";
+import { compareSchoolYears, formatDelta } from "@/features/reports/lib/school-year-compare";
 import { reportsQueries } from "@/features/reports/queries/queries";
 import { ScrollableDataTable } from "@/shared/components/common/scrollable-data-table";
 import { SectionPanel } from "@/shared/components/layout/section-panel";
+import { ChartCard } from "@/shared/components/patterns/chart-card";
 import { TableLoadingRow } from "@/shared/components/patterns/loading-state";
 import type { OutcomeMetrics } from "@/shared/types/api";
 
@@ -17,14 +15,24 @@ const pct = (v: number | null) => (v == null ? "—" : `${v.toFixed(1)}%`);
 
 const TREND_TONE = {
   better: "text-status-safe",
-  worse: "text-destructive",
+  worse: "text-status-alert",
   same: "text-muted-foreground",
   unknown: "text-muted-foreground",
 } as const;
 
 const MONTHS = [
-  "January", "February", "March", "April", "May", "June",
-  "July", "August", "September", "October", "November", "December",
+  "January",
+  "February",
+  "March",
+  "April",
+  "May",
+  "June",
+  "July",
+  "August",
+  "September",
+  "October",
+  "November",
+  "December",
 ];
 
 function MetricCells({ m }: { m: OutcomeMetrics }) {
@@ -46,7 +54,9 @@ const METRIC_HEAD = (
     <th className="text-right">Completed</th>
     <th className="text-right">Pass rate</th>
     <th className="text-right">Avg score</th>
-    <th className="text-right" title="Exam Behavior Index">Avg EBI</th>
+    <th className="text-right" title="Exam Behavior Index">
+      Avg EBI
+    </th>
     <th className="text-right">Flagged</th>
   </>
 );
@@ -86,6 +96,7 @@ export function SchoolYearSection() {
   return (
     <div className="space-y-5">
       <SectionPanel
+        accent="reports"
         title="School years"
         description={
           startMonth
@@ -94,7 +105,7 @@ export function SchoolYearSection() {
         }
       >
         {yearsQuery.error && (
-          <p className="mb-3 text-sm text-destructive">{formatApiError(yearsQuery.error)}</p>
+          <p className="m-4 mb-0 text-sm text-destructive">{formatApiError(yearsQuery.error)}</p>
         )}
         <ScrollableDataTable>
           <table className="data-table">
@@ -107,7 +118,9 @@ export function SchoolYearSection() {
               </tr>
             </thead>
             <tbody>
-              {yearsQuery.isLoading && <TableLoadingRow colSpan={8} label="Loading school years…" />}
+              {yearsQuery.isLoading && (
+                <TableLoadingRow colSpan={8} label="Loading school years…" />
+              )}
               {[...years].reverse().map((y) => (
                 <tr key={y.start_year}>
                   <td>
@@ -134,18 +147,23 @@ export function SchoolYearSection() {
       </SectionPanel>
 
       {years.length > 0 && (
-        <SectionPanel title="Trend" description="Pass rate, average score and flagged rate by school year.">
+        <ChartCard
+          accent="reports"
+          title="Trend"
+          subtitle="Pass rate, average score and flagged rate by school year."
+          heightClass="h-[240px] sm:h-[280px]"
+        >
           <BarChart
-            className="h-64 p-4 pt-0"
+            className="h-full"
             data={chartData}
             index="year"
             categories={["Pass rate", "Avg score", "Flagged rate"]}
-            colors={["emerald", "blue", "rose"]}
+            colors={["status-safe", "status-watch", "status-alert"]}
             yAxisWidth={40}
             showAnimation
             valueFormatter={(v) => `${v.toFixed(0)}%`}
           />
-        </SectionPanel>
+        </ChartCard>
       )}
 
       {years.length > 1 && from && to && (
@@ -158,7 +176,7 @@ export function SchoolYearSection() {
                 aria-label="Compare from"
                 value={from.start_year}
                 onChange={(e) => setFromYear(Number(e.target.value))}
-                className="form-field text-sm"
+                className="form-field text-sm sm:w-auto"
               >
                 {years.map((y) => (
                   <option key={y.start_year} value={y.start_year}>
@@ -171,7 +189,7 @@ export function SchoolYearSection() {
                 aria-label="Compare to"
                 value={to.start_year}
                 onChange={(e) => setToYear(Number(e.target.value))}
-                className="form-field text-sm"
+                className="form-field text-sm sm:w-auto"
               >
                 {years.map((y) => (
                   <option key={y.start_year} value={y.start_year}>
@@ -198,7 +216,10 @@ export function SchoolYearSection() {
                     <td className="font-medium">{c.label}</td>
                     <td className="text-right">{pct(c.from)}</td>
                     <td className="text-right">{pct(c.to)}</td>
-                    <td className={`text-right font-medium ${TREND_TONE[c.trend]}`} data-trend={c.trend}>
+                    <td
+                      className={`text-right font-medium ${TREND_TONE[c.trend]}`}
+                      data-trend={c.trend}
+                    >
                       {formatDelta(c.delta)}
                     </td>
                   </tr>
@@ -218,7 +239,7 @@ export function SchoolYearSection() {
               aria-label="Breakdown school year"
               value={detailStart ?? ""}
               onChange={(e) => setDetailYear(Number(e.target.value))}
-              className="form-field text-sm"
+              className="form-field text-sm sm:w-auto"
             >
               {years.map((y) => (
                 <option key={y.start_year} value={y.start_year}>
@@ -229,7 +250,7 @@ export function SchoolYearSection() {
           }
         >
           {detailQuery.error && (
-            <p className="mb-3 text-sm text-destructive">{formatApiError(detailQuery.error)}</p>
+            <p className="m-4 mb-0 text-sm text-destructive">{formatApiError(detailQuery.error)}</p>
           )}
           <ScrollableDataTable>
             <table className="data-table">
@@ -240,7 +261,9 @@ export function SchoolYearSection() {
                 </tr>
               </thead>
               <tbody>
-                {detailQuery.isLoading && <TableLoadingRow colSpan={6} label="Loading breakdown…" />}
+                {detailQuery.isLoading && (
+                  <TableLoadingRow colSpan={6} label="Loading breakdown…" />
+                )}
                 {detailQuery.data?.by_department.map((d) => (
                   <tr key={d.department_id ?? d.department_name}>
                     <td className="font-medium">

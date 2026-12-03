@@ -3,13 +3,13 @@ import { useQuery } from "@tanstack/react-query";
 import { Save } from "@/shared/icons";
 
 import type { Exam } from "@/core/config/api";
+import { dashboardQueries } from "@/features/dashboard/queries/queries";
 import {
   BuilderField,
   CheckboxSetting,
   DepartmentChecklist,
 } from "@/features/exams/components/builder/builder-primitives";
-import { dashboardQueries } from "@/features/dashboard/queries/queries";
-import { toDatetimeLocal, type ExamForm } from "@/features/exams/schemas/builder-schemas";
+import { type ExamForm, toDatetimeLocal } from "@/features/exams/schemas/builder-schemas";
 
 interface BuilderSettingsTabProps {
   exam: Exam;
@@ -36,14 +36,15 @@ export function BuilderSettingsTab({
   saving,
   onSave,
 }: BuilderSettingsTabProps) {
-  const update = (patch: Partial<ExamForm>) => setForm((prev) => (prev ? { ...prev, ...patch } : prev));
+  const update = (patch: Partial<ExamForm>) =>
+    setForm((prev) => (prev ? { ...prev, ...patch } : prev));
   const categoriesQuery = useQuery(dashboardQueries.categories(true));
   const departmentsQuery = useQuery(dashboardQueries.departments(true));
   const categories = categoriesQuery.data ?? [];
   const departments = departmentsQuery.data ?? [];
 
   return (
-    <div className="bg-card border border-border rounded-xl p-6 space-y-4">
+    <div className="rounded-2xl bg-card p-5 shadow-sm ring-1 ring-border/50 sm:p-6 space-y-4">
       <div className="flex items-center justify-between gap-3">
         <h2 className="text-lg font-semibold">Entrance exam details</h2>
         {exam.schedule_state && (
@@ -92,7 +93,9 @@ export function BuilderSettingsTab({
         <BuilderField label="Category">
           <select
             value={form.category_id ?? ""}
-            onChange={(e) => update({ category_id: e.target.value ? Number(e.target.value) : null })}
+            onChange={(e) =>
+              update({ category_id: e.target.value ? Number(e.target.value) : null })
+            }
             className="field-input"
             disabled={!editable}
           >
@@ -279,7 +282,7 @@ export function BuilderSettingsTab({
           type="button"
           onClick={onSave}
           disabled={saving}
-          className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-primary text-primary-foreground"
+          className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-primary text-primary-foreground shadow-md shadow-primary/25 transition-all hover:bg-primary/90 active:scale-[0.98] motion-reduce:active:scale-100"
         >
           <Save className="w-4 h-4" />
           {saving ? "Saving…" : "Save settings"}

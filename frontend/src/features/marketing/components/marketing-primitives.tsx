@@ -1,11 +1,112 @@
-import type { AppIcon } from "@/shared/icons";
+import { motion } from "motion/react";
 import type { ReactNode } from "react";
 
+import { DepartmentLogo, InstitutionLogo } from "@/shared/components/layout/logo";
 import { cn } from "@/shared/components/ui/utils";
+import type { AppIcon } from "@/shared/icons";
+import { type AccentKey, accentStyle } from "@/shared/lib/accent-style";
+import { cardEnterAt, useMotionSafe } from "@/shared/lib/motion";
+
+/** Rotation of module accents used to colour cards that have no module of their own. */
+const ACCENT_CYCLE: readonly AccentKey[] = [
+  "exams",
+  "monitoring",
+  "reports",
+  "users",
+  "settings",
+  "profile",
+];
+
+export function accentAt(index: number): AccentKey {
+  return ACCENT_CYCLE[index % ACCENT_CYCLE.length];
+}
+
+/** Static soft blurred blobs (Theria hero card). Purely decorative, never animated. */
+export function HeroBlobs({ className }: { className?: string }) {
+  return (
+    <div aria-hidden className={cn("pointer-events-none absolute inset-0", className)}>
+      <div className="absolute -left-16 -top-16 h-56 w-56 rounded-full bg-primary/10 blur-3xl" />
+      <div className="absolute -bottom-20 -right-12 h-64 w-64 rounded-full bg-secondary/10 blur-3xl" />
+      <div className="absolute left-1/2 top-1/3 h-40 w-40 -translate-x-1/2 rounded-full bg-accent/40 blur-3xl" />
+    </div>
+  );
+}
 
 /**
- * Centered section heading: a mono kicker seated between two brass rules,
- * a display-serif title, and an optional centered description.
+ * Institution + department seals as two floating coins. They bob gently unless
+ * the user prefers reduced motion.
+ */
+export function FloatingSeals({
+  className,
+  size = "md",
+}: {
+  className?: string;
+  size?: "sm" | "md";
+}) {
+  const { reduced } = useMotionSafe();
+  const coin =
+    "rounded-full border border-border/70 bg-card object-contain shadow-lg ring-4 ring-background/70";
+  const bob = (delay: number) =>
+    reduced
+      ? {}
+      : {
+          animate: { y: [0, -5, 0] },
+          transition: {
+            duration: 5,
+            repeat: Number.POSITIVE_INFINITY,
+            ease: "easeInOut" as const,
+            delay,
+          },
+        };
+
+  return (
+    <div className={cn("flex items-center justify-center", className)}>
+      <motion.div {...bob(0)} className="relative z-10">
+        <InstitutionLogo
+          className={cn(
+            coin,
+            size === "sm" ? "h-12 w-12 p-1.5" : "h-20 w-20 p-2 sm:h-24 sm:w-24 sm:p-2.5",
+          )}
+        />
+      </motion.div>
+      <motion.div {...bob(1.4)} className={size === "sm" ? "-ml-3" : "-ml-4"}>
+        <DepartmentLogo
+          className={cn(
+            coin,
+            size === "sm" ? "h-10 w-10 p-1" : "h-16 w-16 p-1.5 sm:h-20 sm:w-20 sm:p-2",
+          )}
+        />
+      </motion.div>
+    </div>
+  );
+}
+
+/** Rounded accent icon chip used on every Theria module card. */
+export function AccentChip({
+  icon: Icon,
+  accent,
+  className,
+}: {
+  icon: AppIcon;
+  accent: AccentKey;
+  className?: string;
+}) {
+  return (
+    <span
+      style={accentStyle(accent)}
+      className={cn(
+        "module-accent-soft module-accent-text flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl",
+        className,
+      )}
+    >
+      <Icon className="h-5 w-5" weight="duotone" aria-hidden />
+    </span>
+  );
+}
+
+/**
+ * Centered section heading: a small mono kicker, a display title and an
+ * optional centered description.
  */
 export function SectionHeading({
   kicker,
@@ -19,15 +120,11 @@ export function SectionHeading({
   className?: string;
 }) {
   return (
-    <header className={cn("mx-auto mb-10 max-w-2xl text-center", className)}>
-      <div className="flex items-center justify-center gap-3">
-        <span className="h-px w-7 bg-gold/70" aria-hidden />
-        <p className="font-mono text-[0.6875rem] font-medium uppercase tracking-[0.18em] text-primary">
-          {kicker}
-        </p>
-        <span className="h-px w-7 bg-gold/70" aria-hidden />
-      </div>
-      <h2 className="mt-3 font-serif text-3xl font-semibold tracking-tight sm:text-[2.125rem]">
+    <header className={cn("mx-auto mb-8 max-w-2xl text-center sm:mb-10", className)}>
+      <p className="inline-flex items-center rounded-full bg-primary/10 px-3 py-1 font-mono text-[0.6875rem] font-medium uppercase tracking-[0.16em] text-primary">
+        {kicker}
+      </p>
+      <h2 className="mt-3 font-serif text-2xl font-semibold tracking-tight sm:text-[2rem]">
         {title}
       </h2>
       {description && (
@@ -39,43 +136,48 @@ export function SectionHeading({
   );
 }
 
-/**
- * Numbered "index card": mono index and ghosted icon over a hairline,
- * serif title, free-form body. The signature card of the marketing pages.
- */
+/** Theria module card: accent icon chip + title + free-form body, lifts on hover. */
 export function IndexCard({
   index,
-  icon: Icon,
+  icon,
   title,
   children,
   className,
+  accent,
+  order = 0,
 }: {
   index: string;
   icon: AppIcon;
   title: string;
   children: ReactNode;
   className?: string;
+  accent?: AccentKey;
+  /** Position in the grid, drives the staggered entrance and default accent. */
+  order?: number;
 }) {
+  const { safe, reduced } = useMotionSafe();
+  const key = accent ?? accentAt(order);
+
   return (
-    <article
+    <motion.article
+      {...safe(cardEnterAt(order))}
+      whileHover={reduced ? undefined : { y: -4 }}
       className={cn(
-        "surface-panel-interactive group relative flex flex-col overflow-hidden p-6",
-        className
+        "group relative flex flex-col overflow-hidden rounded-3xl border border-border/60 bg-card/90 p-5 shadow-sm backdrop-blur-sm transition-shadow hover:shadow-lg sm:p-6",
+        className,
       )}
     >
-      <div className="flex items-center justify-between border-b border-border/70 pb-3">
-        <span className="portal-index">{index}</span>
-        <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary/10 text-primary transition-colors group-hover:bg-primary group-hover:text-primary-foreground">
-          <Icon className="h-4.5 w-4.5" weight="regular" />
-        </span>
+      <div className="flex items-center justify-between">
+        <AccentChip icon={icon} accent={key} />
+        <span className="font-mono text-xs tracking-[0.14em] text-muted-foreground">{index}</span>
       </div>
-      <h3 className="mt-4 font-serif text-xl font-semibold tracking-tight">{title}</h3>
+      <h3 className="mt-4 font-serif text-lg font-semibold tracking-tight sm:text-xl">{title}</h3>
       <div className="mt-3 flex-1">{children}</div>
-    </article>
+    </motion.article>
   );
 }
 
-/** List with small square ink markers — replaces the generic dot bullets. */
+/** List with small rounded markers. */
 export function TickList({
   items,
   tone = "default",
@@ -96,7 +198,7 @@ export function TickList({
       {items.map((item) => (
         <li key={item} className="flex items-start gap-2.5 text-sm leading-relaxed">
           <span
-            className={cn("mt-[0.4375rem] h-1.5 w-1.5 shrink-0 rotate-45", marker)}
+            className={cn("mt-[0.5rem] h-1.5 w-1.5 shrink-0 rounded-full", marker)}
             aria-hidden
           />
           <span className="text-muted-foreground">{item}</span>
@@ -106,11 +208,31 @@ export function TickList({
   );
 }
 
-/** Mono stamp chip — for badges like "Capstone Project 2026". */
+/** Pill chip, for badges like "Capstone Project 2026". */
 export function StampChip({ children }: { children: ReactNode }) {
   return (
-    <span className="inline-flex items-center gap-2 rounded-md border border-gold/45 bg-gold/10 px-3 py-1.5 font-mono text-[0.6875rem] font-medium uppercase tracking-[0.16em] text-foreground">
+    <span className="inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/10 px-3.5 py-1.5 font-mono text-[0.6875rem] font-medium uppercase tracking-[0.14em] text-primary">
       {children}
     </span>
+  );
+}
+
+/** Soft translucent content card used for non-interactive panels on public pages. */
+export function SoftPanel({
+  children,
+  className,
+}: {
+  children: ReactNode;
+  className?: string;
+}) {
+  return (
+    <div
+      className={cn(
+        "rounded-3xl border border-border/60 bg-card/90 shadow-sm backdrop-blur-sm",
+        className,
+      )}
+    >
+      {children}
+    </div>
   );
 }

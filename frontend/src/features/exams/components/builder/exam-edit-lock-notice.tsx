@@ -31,8 +31,8 @@ export function ExamEditLockNotice({
     if (onCandidatesTab) {
       return (
         <Notice tone="watch" icon={<Clock className="w-5 h-5" />} title="Exam in progress">
-          Questions, content and settings are locked, but you can still add and update
-          candidates here.
+          Questions, content and settings are locked, but you can still add and update candidates
+          here.
         </Notice>
       );
     }
@@ -45,15 +45,14 @@ export function ExamEditLockNotice({
           <button
             type="button"
             onClick={onEditCandidates}
-            className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg border border-border bg-card hover:bg-accent text-sm"
+            className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl border border-border bg-card text-sm bg-card shadow-sm transition-all hover:border-primary/45 active:scale-[0.98] motion-reduce:active:scale-100 hover:bg-accent/55"
           >
             <Users className="w-4 h-4" /> Edit candidates
           </button>
         }
       >
-        The scheduled start time has passed or examinees are taking it, so questions, content
-        and settings are locked to protect active examinees. It can't be unpublished until it
-        ends.
+        The scheduled start time has passed or examinees are taking it, so questions, content and
+        settings are locked to protect active examinees. It can't be unpublished until it ends.
       </Notice>
     );
   }
@@ -72,7 +71,7 @@ export function ExamEditLockNotice({
               type="button"
               onClick={onUnpublish}
               disabled={unpublishPending}
-              className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-primary text-primary-foreground text-sm disabled:opacity-50"
+              className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-primary text-primary-foreground text-sm disabled:opacity-50 shadow-md shadow-primary/25 transition-all hover:bg-primary/90 active:scale-[0.98] motion-reduce:active:scale-100"
             >
               <EyeOff className="w-4 h-4" />
               {unpublishPending ? "Unpublishing…" : "Unpublish to edit"}
