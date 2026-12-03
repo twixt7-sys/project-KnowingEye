@@ -66,6 +66,58 @@ interface PaletteSpec {
 
 const WHITE = "#ffffff";
 
+/**
+ * Institutional green chrome (sidebar, top bar pills, public header, bottom
+ * nav). Identical in every palette - it is the brand colour - while the
+ * palette still drives buttons, links and accents. `--sidebar*` is mapped
+ * onto these so the shadcn sidebar turns green with no extra work.
+ * `styles/theme-contrast.test.ts` asserts every text/indicator pair.
+ */
+const CHROME = {
+  light: {
+    chrome: "#1e5a3f",
+    foreground: "#ffffff",
+    muted: "#dcece3",
+    hover: "rgba(255, 255, 255, 0.1)",
+    active: "#2b7250",
+    border: "rgba(255, 255, 255, 0.2)",
+    indicator: "#e8c25f",
+    onIndicator: "#0d2a1c",
+  },
+  dark: {
+    chrome: "#0e3b28",
+    foreground: "#ffffff",
+    muted: "#c3dccf",
+    hover: "rgba(255, 255, 255, 0.1)",
+    active: "#1d5c3e",
+    border: "rgba(255, 255, 255, 0.32)",
+    indicator: "#e0b44c",
+    onIndicator: "#0d2a1c",
+  },
+} as const;
+
+function chromeTokens(mode: ThemeMode): CssThemeTokens {
+  const c = CHROME[mode];
+  return {
+    "--chrome": c.chrome,
+    "--chrome-foreground": c.foreground,
+    "--chrome-muted": c.muted,
+    "--chrome-hover": c.hover,
+    "--chrome-active": c.active,
+    "--chrome-border": c.border,
+    "--chrome-indicator": c.indicator,
+
+    "--sidebar": c.chrome,
+    "--sidebar-foreground": c.foreground,
+    "--sidebar-primary": c.indicator,
+    "--sidebar-primary-foreground": c.onIndicator,
+    "--sidebar-accent": c.active,
+    "--sidebar-accent-foreground": c.foreground,
+    "--sidebar-border": c.border,
+    "--sidebar-ring": c.indicator,
+  };
+}
+
 /** KnowingEye semantic colours: identical across palettes, split by mode. */
 const SEMANTIC = {
   light: {
@@ -148,14 +200,7 @@ function buildLight(spec: PaletteSpec): CssThemeTokens {
     "--chart-4": charts[1],
     "--chart-5": charts[2],
 
-    "--sidebar": card,
-    "--sidebar-foreground": fg,
-    "--sidebar-primary": primary,
-    "--sidebar-primary-foreground": readableOn(primary, WHITE, fg),
-    "--sidebar-accent": accent,
-    "--sidebar-accent-foreground": accentForeground,
-    "--sidebar-border": `color-mix(in srgb, ${fg} 14%, transparent)`,
-    "--sidebar-ring": primary,
+    ...chromeTokens("light"),
 
     "--lcc-green": "#1b4d36",
     "--lcc-green-vibrant": "#1f8a5b",
@@ -223,14 +268,7 @@ function buildDark(spec: PaletteSpec): CssThemeTokens {
     "--chart-4": charts[1],
     "--chart-5": charts[2],
 
-    "--sidebar": card,
-    "--sidebar-foreground": fg,
-    "--sidebar-primary": primary,
-    "--sidebar-primary-foreground": readableOn(primary, WHITE, bg),
-    "--sidebar-accent": accent,
-    "--sidebar-accent-foreground": accentForeground,
-    "--sidebar-border": `color-mix(in srgb, ${fg} 16%, transparent)`,
-    "--sidebar-ring": primary,
+    ...chromeTokens("dark"),
 
     "--lcc-green": "#1b4d36",
     "--lcc-green-vibrant": "#1f8a5b",

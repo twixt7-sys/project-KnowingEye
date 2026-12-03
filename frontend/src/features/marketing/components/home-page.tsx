@@ -70,7 +70,7 @@ export function HomePage() {
         </div>
       </motion.div>
 
-      <p className="mb-5 font-mono text-[0.6875rem] font-medium uppercase tracking-[0.18em] text-muted-foreground">
+      <p className="mb-5 font-mono text-[0.6875rem] font-medium uppercase tracking-[0.18em] text-foreground">
         Choose your portal
       </p>
 

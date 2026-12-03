@@ -112,6 +112,13 @@ describe("palette registry", () => {
       "--chart-1",
       "--chart-5",
       "--sidebar",
+      "--chrome",
+      "--chrome-foreground",
+      "--chrome-muted",
+      "--chrome-hover",
+      "--chrome-active",
+      "--chrome-border",
+      "--chrome-indicator",
       "--border",
       "--input",
     ];
@@ -198,6 +205,61 @@ for (const theme of COLOR_THEMES) {
         expect(contrast(t["--ring"], background)).toBeGreaterThanOrEqual(AA_UI);
       });
 
+      it("green chrome: white text, muted text and the active state pass AA; indicator and focus ring pass 3:1", () => {
+        const chrome = t["--chrome"];
+        const active = t["--chrome-active"];
+        // Hover is a translucent white wash composited over the chrome fill.
+        const hover = tint(
+          "#ffffff",
+          Number(/,\s*([\d.]+)\)$/.exec(t["--chrome-hover"])?.[1]),
+          chrome,
+        );
+        for (const [label, bg] of [
+          ["chrome", chrome],
+          ["hover", hover],
+          ["active", active],
+        ] as const) {
+          expect(
+            contrast(t["--chrome-foreground"], bg),
+            `foreground on ${label}`,
+          ).toBeGreaterThanOrEqual(AA_TEXT);
+          expect(contrast(t["--chrome-muted"], bg), `muted on ${label}`).toBeGreaterThanOrEqual(
+            AA_TEXT,
+          );
+        }
+        // Small active bar / focus ring are graphical objects (3:1) on both fills.
+        for (const [label, bg] of [
+          ["chrome", chrome],
+          ["active", active],
+        ] as const) {
+          expect(
+            contrast(t["--chrome-indicator"], bg),
+            `indicator on ${label}`,
+          ).toBeGreaterThanOrEqual(AA_UI);
+        }
+        // The pill must read as a distinct object against the page: its fill or,
+        // in dark mode where a deep green sits on a deep page, its translucent
+        // white border (composited over the fill) carries >= 3:1.
+        const borderAlpha = Number(/,\s*([\d.]+)\)$/.exec(t["--chrome-border"])?.[1]);
+        const edge = tint("#ffffff", borderAlpha, chrome);
+        for (const [label, page] of [
+          ["background", background],
+          ["card", card],
+        ] as const) {
+          const best = Math.max(contrast(chrome, page), contrast(edge, page));
+          expect(best, `chrome edge vs ${label}`).toBeGreaterThanOrEqual(AA_UI);
+        }
+        // Sidebar tokens resolve onto the chrome tokens.
+        expect(t["--sidebar"]).toBe(chrome);
+        expect(t["--sidebar-foreground"]).toBe(t["--chrome-foreground"]);
+        expect(t["--sidebar-accent"]).toBe(active);
+        expect(t["--sidebar-border"]).toBe(t["--chrome-border"]);
+        expect(
+          contrast(t["--sidebar-accent-foreground"], t["--sidebar-accent"]),
+        ).toBeGreaterThanOrEqual(AA_TEXT);
+        expect(contrast(t["--sidebar-ring"], chrome)).toBeGreaterThanOrEqual(AA_UI);
+      });
+
       it("chart series are distinguishable from the card (3:1)", () => {
         for (const key of ["--chart-1", "--chart-2", "--chart-3", "--chart-4", "--chart-5"]) {
           expect(contrast(t[key], card), key).toBeGreaterThanOrEqual(AA_UI);
@@ -235,7 +297,7 @@ describe("module accents (theme.css)", () => {
     }
   });
 
-  it("accent text (-text, -sidebar-text) passes AA on sidebar, card and background, and on its 15% chip, in every palette x mode", () => {
+  it("accent text (-text) passes AA on card and background, and on its 15% chip, in every palette x mode", () => {
     for (const theme of COLOR_THEMES) {
       for (const mode of MODES) {
         const t = theme.modes[mode];
@@ -243,23 +305,73 @@ describe("module accents (theme.css)", () => {
           const solid = accent(light, key, "")!;
           const text = mode === "dark" ? accent(dark, key, "-text")! : accent(light, key, "-text")!;
           const where = `${key} ${theme.id}/${mode}`;
-          for (const surface of ["--sidebar", "--card", "--background"]) {
+          for (const surface of ["--card", "--background"]) {
             expect(contrast(text, t[surface]), `${where} on ${surface}`).toBeGreaterThanOrEqual(
               AA_TEXT,
             );
           }
-          // Inactive icon chip: 15% accent wash over the sidebar surface.
-          const chip = tint(solid, 0.15, t["--sidebar"]);
+          // Accent icon chip on a card: 15% accent wash over the card surface.
+          const chip = tint(solid, 0.15, t["--card"]);
           expect(contrast(text, chip), `${where} chip`).toBeGreaterThanOrEqual(AA_TEXT);
         }
       }
     }
   });
+});
 
-  it("exposes a -sidebar-text alias for every accent key", () => {
-    for (const key of ["home", ...keys]) {
-      expect(css).toContain(`--accent-${key}-sidebar-text: var(--accent-${key}-text);`);
+describe("green chrome is palette-independent (theme.css + presets)", () => {
+  const chromeKeys = [
+    "--chrome",
+    "--chrome-foreground",
+    "--chrome-muted",
+    "--chrome-hover",
+    "--chrome-active",
+    "--chrome-border",
+    "--chrome-indicator",
+    "--sidebar",
+    "--sidebar-primary",
+    "--sidebar-accent",
+  ];
+
+  it("every palette carries identical chrome values per mode", () => {
+    for (const mode of MODES) {
+      for (const key of chromeKeys) {
+        const values = new Set(COLOR_THEMES.map((theme) => theme.modes[mode][key]));
+        expect(values.size, `${mode} ${key} differs between palettes`).toBe(1);
+      }
     }
+  });
+
+  it("the chrome is green, and the dark chrome is deeper than the light one", () => {
+    const [lr, lg, lb] = hexToRgb(COLOR_THEME_MAP.navy.modes.light["--chrome"]);
+    const [dr, dg, db] = hexToRgb(COLOR_THEME_MAP.navy.modes.dark["--chrome"]);
+    expect(lg).toBeGreaterThan(lr);
+    expect(lg).toBeGreaterThan(lb);
+    expect(dg).toBeGreaterThan(dr);
+    expect(dg).toBeGreaterThan(db);
+    expect(relativeLuminance([dr, dg, db])).toBeLessThan(relativeLuminance([lr, lg, lb]));
+  });
+
+  it("theme.css bridges every chrome token into @theme inline", () => {
+    for (const name of [
+      "chrome",
+      "chrome-foreground",
+      "chrome-muted",
+      "chrome-hover",
+      "chrome-active",
+      "chrome-border",
+      "chrome-indicator",
+    ]) {
+      expect(css).toContain(`--color-${name}: var(--${name});`);
+    }
+  });
+});
+
+describe("backdrop stack has no gradients (theme.css)", () => {
+  it("the backdrop block uses flat colours only", () => {
+    const start = css.indexOf("/* ---- Backdrop:");
+    expect(start).toBeGreaterThan(-1);
+    expect(css.slice(start)).not.toMatch(/gradient\(/);
   });
 });
 
