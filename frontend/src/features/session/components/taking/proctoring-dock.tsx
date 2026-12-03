@@ -40,8 +40,8 @@ const DOCK_POSITIONS: {
 }[] = [
   { id: "bottom-right", label: "Bottom right", className: "bottom-4 right-4", icon: CornerDownRight },
   { id: "bottom-left", label: "Bottom left", className: "bottom-4 left-4", icon: CornerDownLeft },
-  { id: "top-right", label: "Top right", className: "top-20 right-4", icon: CornerUpRight },
-  { id: "top-left", label: "Top left", className: "top-20 left-4", icon: CornerUpLeft },
+  { id: "top-right", label: "Top right", className: "top-36 right-4", icon: CornerUpRight },
+  { id: "top-left", label: "Top left", className: "top-36 left-4", icon: CornerUpLeft },
   { id: "inline", label: "Below progress", className: "", icon: PinIcon },
 ];
 
@@ -87,7 +87,7 @@ export function ProctoringDock({
             }`
       }
     >
-      <div className="bg-card/95 backdrop-blur border border-border rounded-xl shadow-xl shadow-black/20 overflow-hidden">
+      <div className="overflow-hidden rounded-2xl bg-card shadow-lg shadow-black/10 ring-1 ring-border/60">
         <div className="flex items-center justify-between gap-2 px-3 py-2 border-b border-border/60">
           <button
             type="button"
@@ -102,7 +102,7 @@ export function ProctoringDock({
               <span
                 className={`text-xs font-medium ${
                   ebiScore != null && ebiScore < 80
-                    ? "text-destructive"
+                    ? "text-status-alert"
                     : "text-muted-foreground"
                 }`}
                 title="Exam Behavior Index"
@@ -123,7 +123,7 @@ export function ProctoringDock({
               aria-label="Re-capture identity reference"
               disabled={enrolling}
               onClick={onReEnroll}
-              className="p-1.5 rounded-md text-muted-foreground hover:bg-accent hover:text-foreground transition-colors disabled:opacity-50"
+              className="rounded-lg p-1.5 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground disabled:opacity-50"
             >
               {enrolling ? (
                 <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -138,7 +138,7 @@ export function ProctoringDock({
                 title={`Move panel: ${label}`}
                 aria-label={`Move panel: ${label}`}
                 onClick={() => onDockPositionChange(id)}
-                className={`p-1.5 rounded-md transition-colors ${
+                className={`rounded-lg p-1.5 transition-colors ${
                   dockPosition === id
                     ? "bg-primary/15 text-primary"
                     : "text-muted-foreground hover:bg-accent hover:text-foreground"
@@ -150,14 +150,14 @@ export function ProctoringDock({
           </div>
         </div>
 
-        {feedOpen && (
-          <div className="p-3">
+        {/* The <video> stays mounted for the whole exam: collapsing only hides the body. */}
+        <div className={feedOpen ? "p-3" : "hidden"}>
             {enrollMessage && (
               <p className="mb-2 text-xs text-muted-foreground">{enrollMessage}</p>
             )}
             <div className="flex flex-row gap-3 items-stretch">
               <div className="w-[44%] min-w-[140px] shrink-0">
-                <div className="aspect-[3/4] bg-black rounded-lg relative overflow-hidden h-full min-h-[160px]">
+                <div className="relative aspect-[3/4] h-full min-h-[160px] overflow-hidden rounded-xl bg-black ring-1 ring-border/50">
                   <video
                     ref={monitoring.videoRef}
                     className="h-full w-full object-cover scale-x-[-1]"
@@ -176,13 +176,13 @@ export function ProctoringDock({
                     <Camera className="absolute inset-0 m-auto w-10 h-10 text-muted-foreground" />
                   )}
                   <div
-                    className={`absolute top-2 left-2 px-2 py-0.5 text-[10px] rounded-full flex items-center gap-1 ${
+                    className={`absolute left-2 top-2 flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] ${
                       webcamActive
                         ? "bg-destructive text-destructive-foreground"
                         : "bg-muted text-muted-foreground"
                     }`}
                   >
-                    <div className="w-1.5 h-1.5 rounded-full bg-primary-foreground animate-pulse" />
+                    <div className="w-1.5 h-1.5 rounded-full bg-primary-foreground animate-pulse motion-reduce:animate-none" />
                     {monitoring.status === "live"
                       ? "Live"
                       : monitoring.status === "fallback-rest"
@@ -193,7 +193,7 @@ export function ProctoringDock({
               </div>
 
               <div className="flex-1 min-w-0 flex flex-col justify-center">
-                <p className="text-[10px] uppercase tracking-wide text-muted-foreground mb-2">
+                <p className="mb-2 font-mono text-[10px] uppercase tracking-[0.12em] text-muted-foreground">
                   Detected parameters
                 </p>
                 <div className="space-y-2">
@@ -212,7 +212,7 @@ export function ProctoringDock({
                           <span
                             className={`font-medium shrink-0 ${
                               flagged
-                                ? "text-destructive"
+                                ? "text-status-alert"
                                 : value === null
                                   ? "text-muted-foreground"
                                   : "text-foreground"
@@ -225,7 +225,7 @@ export function ProctoringDock({
                           <div
                             className={`h-full rounded-full transition-[width] duration-100 ease-out ${
                               flagged
-                                ? "bg-destructive"
+                                ? "bg-status-alert"
                                 : "bg-primary"
                             }`}
                             style={{ width: `${value ?? 0}%` }}
@@ -241,8 +241,7 @@ export function ProctoringDock({
                 </div>
               </div>
             </div>
-          </div>
-        )}
+        </div>
       </div>
     </div>
   );

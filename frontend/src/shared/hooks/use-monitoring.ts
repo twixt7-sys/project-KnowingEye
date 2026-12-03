@@ -451,6 +451,18 @@ export function useMonitoring({
     }
   }, [attachStreamToVideo, status]);
 
+  // The dock can move between tree locations (inline <-> floating), which mounts a
+  // fresh <video> that has no stream yet. Runs after every render but only acts when
+  // the element currently in the ref is missing the stream.
+  useEffect(() => {
+    if (status !== "live" && status !== "fallback-rest") return;
+    const video = videoRef.current;
+    const stream = streamRef.current;
+    if (video && stream && video.srcObject !== stream) {
+      void attachStreamToVideo();
+    }
+  });
+
   useEffect(() => {
     return () => stop();
     // eslint-disable-next-line react-hooks/exhaustive-deps

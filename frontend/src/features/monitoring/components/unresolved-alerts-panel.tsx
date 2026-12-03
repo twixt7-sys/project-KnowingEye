@@ -66,9 +66,7 @@ export function UnresolvedAlertsPanel({
             <div key={g.key} className="p-4">
               <div className="mb-1 flex items-start justify-between gap-3">
                 <span
-                  className={`rounded-full border px-2 py-0.5 text-[10px] uppercase tracking-wide ${
-                    SEVERITY_COLORS[g.severity] ?? ""
-                  }`}
+                  className={`status-pill border ${SEVERITY_COLORS[g.severity] ?? ""}`}
                 >
                   {g.severity}
                 </span>
@@ -91,7 +89,7 @@ export function UnresolvedAlertsPanel({
                   type="button"
                   disabled={resolvingGroup === g.key}
                   onClick={() => void handleResolveGroup(first.session, g.alertType, g.key)}
-                  className="rounded-md bg-status-safe/10 px-2 py-1 text-status-safe hover:bg-status-safe/20 disabled:opacity-50"
+                  className="rounded-full bg-status-safe/10 px-3 py-1 text-xs font-semibold text-status-safe transition-colors hover:bg-status-safe/20 disabled:opacity-50"
                 >
                   {g.count > 1 ? `Resolve all (${g.count})` : "Resolve"}
                 </button>

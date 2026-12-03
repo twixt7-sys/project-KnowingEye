@@ -47,8 +47,8 @@ export function DataTable<TData>({
   const rows = table.getRowModel().rows;
 
   return (
-    <div className={cn("overflow-auto", className)}>
-      <table className={cn("data-table", tableClassName)}>
+    <div className={cn("overflow-auto rounded-2xl", className)}>
+      <table className={cn("data-table [&_tbody_tr]:transition-colors", tableClassName)}>
         <thead>
           {table.getHeaderGroups().map((headerGroup) => (
             <tr key={headerGroup.id}>
@@ -77,7 +77,7 @@ export function DataTable<TData>({
                 key={row.id}
                 onClick={onRowClick ? () => onRowClick(row) : undefined}
                 className={cn(
-                  onRowClick && "cursor-pointer",
+                  onRowClick && "cursor-pointer hover:bg-muted/50 active:bg-muted/70",
                   getRowClassName?.(row)
                 )}
               >

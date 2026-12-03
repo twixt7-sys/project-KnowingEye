@@ -18,7 +18,7 @@ export function CompletedExamineesPanel({ examId, enforced }: CompletedExaminees
   const rows = query.data?.results ?? [];
 
   return (
-    <div className="bg-card border border-border rounded-xl p-6 space-y-4">
+    <div className="rounded-2xl bg-card p-5 shadow-sm ring-1 ring-border/50 sm:p-6 space-y-4">
       <div>
         <h2 className="text-lg font-semibold">
           Already completed{query.data ? ` (${query.data.count})` : ""}
@@ -42,7 +42,10 @@ export function CompletedExamineesPanel({ examId, enforced }: CompletedExaminees
       {query.error ? (
         <p className="text-sm text-destructive">{formatApiError(query.error)}</p>
       ) : (
-        <ul className="divide-y border rounded-lg" aria-label="Examinees who already completed this exam">
+        <ul
+          className="divide-y border rounded-lg"
+          aria-label="Examinees who already completed this exam"
+        >
           {query.isLoading ? (
             <li className="p-4 text-sm text-muted-foreground">Loading…</li>
           ) : rows.length === 0 ? (
@@ -51,7 +54,10 @@ export function CompletedExamineesPanel({ examId, enforced }: CompletedExaminees
             </li>
           ) : (
             rows.map((r) => (
-              <li key={r.user_id} className="p-3 text-sm flex flex-wrap items-center justify-between gap-2">
+              <li
+                key={r.user_id}
+                className="p-3 text-sm flex flex-wrap items-center justify-between gap-2"
+              >
                 <div className="min-w-0">
                   <p className="font-medium">{r.name}</p>
                   <p className="text-xs text-muted-foreground">{r.email}</p>

@@ -1,5 +1,5 @@
-import { Link, useParams } from "react-router";
 import { ArrowLeft, Loader2, PlayCircle } from "@/shared/icons";
+import { Link, useParams } from "react-router";
 
 import { BuilderCandidatesTab } from "@/features/exams/components/builder/builder-candidates-tab";
 import { BuilderPublishTab } from "@/features/exams/components/builder/builder-publish-tab";
@@ -10,6 +10,10 @@ import { useCanPreviewExam } from "@/features/exams/hooks/use-can-preview-exam";
 import { useExamBuilder } from "@/features/exams/hooks/use-exam-builder";
 import { examPreviewPath } from "@/features/exams/lib/exam-paths";
 import type { BuilderTab } from "@/features/exams/schemas/builder-schemas";
+import { CapsuleSelector } from "@/shared/components/common/capsule-selector";
+import { PageShell } from "@/shared/components/layout/page-shell";
+import { buttonVariants } from "@/shared/components/ui/button";
+import { cn } from "@/shared/components/ui/utils";
 
 const TABS: { key: BuilderTab; label: string }[] = [
   { key: "settings", label: "Exam settings" },
@@ -62,61 +66,68 @@ export function ExamBuilderPage() {
   }
 
   return (
-    <div className="mx-auto max-w-6xl space-y-6">
-      <div className="mb-6 flex flex-col sm:flex-row sm:items-center gap-4">
+    <PageShell accent="exams" enter className="mx-auto w-full max-w-6xl">
+      <header className="relative overflow-hidden rounded-3xl bg-card p-5 shadow-sm ring-1 ring-border/50 sm:p-6">
+        <div
+          aria-hidden
+          className="pointer-events-none absolute -left-12 -top-12 h-44 w-44 rounded-full bg-primary/10 blur-3xl"
+        />
+        <div
+          aria-hidden
+          className="pointer-events-none absolute -bottom-16 -right-12 h-40 w-40 rounded-full bg-secondary/10 blur-3xl"
+        />
         <Link
           to={builder.exam.status === "archived" ? "/examiner/archived" : "/examiner"}
-          className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground"
+          className="relative inline-flex items-center gap-2 text-sm text-muted-foreground transition-colors hover:text-foreground"
         >
-          <ArrowLeft className="w-4 h-4" />{" "}
+          <ArrowLeft className="h-4 w-4" />{" "}
           {builder.exam.status === "archived" ? "Back to archived exams" : "Back to dashboard"}
         </Link>
-        <div className="flex-1">
-          <h1 className="text-2xl md:text-3xl font-bold">{builder.exam.title}</h1>
-          <p className="text-sm text-muted-foreground mt-1">
-            {builder.exam.exam_code ? `Code: ${builder.exam.exam_code} · ` : ""}
-            {builder.questions.length} questions · {builder.totalPoints} pts ·{" "}
-            <span className="font-medium text-foreground">
-              {builder.exam.status === "active" ? "Published" : capitalize(builder.exam.status)}
-            </span>
-          </p>
+        <div className="relative mt-3 flex flex-col gap-4 sm:flex-row sm:items-center">
+          <div className="min-w-0 flex-1">
+            <h1 className="text-2xl font-bold tracking-tight md:text-3xl">{builder.exam.title}</h1>
+            <p className="mt-1 text-sm text-muted-foreground">
+              {builder.exam.exam_code ? `Code: ${builder.exam.exam_code} · ` : ""}
+              <span className="tabular-nums">
+                {builder.questions.length} questions · {builder.totalPoints} pts
+              </span>{" "}
+              ·{" "}
+              <span className="font-medium text-foreground">
+                {builder.exam.status === "active" ? "Published" : capitalize(builder.exam.status)}
+              </span>
+            </p>
+          </div>
+          {canPreview && (
+            <Link
+              to={examPreviewPath(builder.exam.id)}
+              className={cn(buttonVariants({ variant: "outline" }), "self-start sm:self-auto")}
+            >
+              <PlayCircle className="h-4 w-4" /> Preview as student
+            </Link>
+          )}
         </div>
-        {canPreview && (
-          <Link
-            to={examPreviewPath(builder.exam.id)}
-            className="inline-flex items-center gap-2 self-start sm:self-auto px-4 py-2 rounded-lg border border-border text-sm hover:bg-accent"
-          >
-            <PlayCircle className="w-4 h-4" /> Preview as student
-          </Link>
-        )}
-      </div>
+      </header>
 
       {builder.error && (
-        <div className="mb-4 px-4 py-3 rounded-lg border border-status-alert/30 bg-status-alert/5 text-status-alert text-sm">
+        <div className="rounded-xl border border-status-alert/30 bg-status-alert/5 px-4 py-3 text-sm text-status-alert">
           {builder.error}
         </div>
       )}
       {builder.message && (
-        <div className="mb-4 px-4 py-3 rounded-lg border border-status-safe/30 bg-status-safe/5 text-status-safe text-sm">
+        <div className="rounded-xl border border-status-safe/30 bg-status-safe/5 px-4 py-3 text-sm text-status-safe">
           {builder.message}
         </div>
       )}
 
-      <div className="flex flex-wrap gap-2 mb-6">
-        {TABS.map(({ key, label }) => (
-          <button
-            key={key}
-            type="button"
-            onClick={() => builder.setTab(key)}
-            className={`px-4 py-2 rounded-lg text-sm border ${
-              builder.tab === key
-                ? "bg-primary text-primary-foreground border-primary"
-                : "border-border hover:bg-accent"
-            }`}
-          >
-            {label}
-          </button>
-        ))}
+      <div className="overflow-x-auto pb-1">
+        <CapsuleSelector
+          id="builder-tabs"
+          aria-label="Exam builder sections"
+          className="min-w-[30rem] md:max-w-2xl"
+          value={builder.tab}
+          onChange={(key) => builder.setTab(key)}
+          options={TABS.map(({ key, label }) => ({ value: key, label }))}
+        />
       </div>
 
       <ExamEditLockNotice
@@ -216,6 +227,6 @@ export function ExamBuilderPage() {
           rejectPending={builder.rejectPending}
         />
       )}
-    </div>
+    </PageShell>
   );
 }

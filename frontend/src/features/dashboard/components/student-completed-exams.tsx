@@ -133,10 +133,13 @@ export function StudentCompletedExams() {
       ) : (
         <div
           aria-busy={fetching}
-          className={cn("divide-y divide-border/60 transition-opacity", fetching && "opacity-60")}
+          className={cn("space-y-2 p-3 transition-opacity sm:p-4", fetching && "opacity-60")}
         >
           {rows.map((exam) => (
-            <div key={exam.sessionId ?? exam.id} className="flex items-center gap-4 px-5 py-3.5">
+            <div
+              key={exam.sessionId ?? exam.id}
+              className="flex items-center gap-3 rounded-2xl bg-muted/30 px-4 py-3 ring-1 ring-border/40 transition-colors hover:bg-muted/50 sm:gap-4"
+            >
               <span
                 className={`h-9 w-[3px] shrink-0 rounded ${
                   exam.passed == null

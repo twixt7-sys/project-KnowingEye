@@ -1,16 +1,17 @@
-import { useRef, useState } from "react";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Camera, Loader2, Save, ShieldCheck } from "@/shared/icons";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useRef, useState } from "react";
 
-import { formatApiError, type ProfileUser } from "@/core/config/api";
+import { type ProfileUser, formatApiError } from "@/core/config/api";
 import { useAuth } from "@/core/providers/auth-provider";
+import { profileKeys } from "@/features/profile/queries/keys";
 import {
   changePassword,
   profileQueries,
   updateUserProfile,
   uploadAvatar,
 } from "@/features/profile/queries/queries";
-import { profileKeys } from "@/features/profile/queries/keys";
+import { PageShell } from "@/shared/components/layout/page-shell";
 import { PageHeaderV2 } from "@/shared/components/patterns/page-header-v2";
 import { Button } from "@/shared/components/ui/button";
 import { Input } from "@/shared/components/ui/input";
@@ -106,22 +107,24 @@ export function ProfilePage() {
   }
 
   return (
-    <div className="space-y-6">
+    <PageShell accent="profile" enter>
       <PageHeaderV2
+        hero
+        accent="profile"
         eyebrow="Account"
         title="Profile"
         description="Update your personal details, avatar and password."
       />
 
       {(error || profileQuery.error) && (
-        <div className="rounded-lg border border-destructive/30 bg-destructive/5 px-4 py-3 text-sm text-destructive">
+        <div className="rounded-xl border border-destructive/30 bg-destructive/5 px-4 py-3 text-sm text-destructive">
           {error ?? formatApiError(profileQuery.error, "Failed to load profile")}
         </div>
       )}
 
-      <section className="surface-panel grid grid-cols-1 items-start gap-6 overflow-hidden md:grid-cols-3">
+      <section className="grid grid-cols-1 items-start gap-6 overflow-hidden rounded-3xl bg-card shadow-sm ring-1 ring-border/50 md:grid-cols-3">
         {/* Identity card */}
-        <div className="relative flex h-full flex-col items-center justify-center border-b border-border/70 bg-muted/25 p-6 text-center md:border-b-0 md:border-r">
+        <div className="relative flex h-full flex-col items-center justify-center border-b border-border/50 bg-muted/25 p-6 text-center md:border-b-0 md:border-r">
           <div
             className="pointer-events-none absolute inset-0"
             style={{
@@ -132,7 +135,7 @@ export function ProfilePage() {
             aria-hidden
           />
           <div className="relative">
-            <div className="mx-auto flex h-28 w-28 items-center justify-center overflow-hidden rounded-full border border-gold/50 bg-card shadow-[0_0_0_5px_var(--card),0_0_0_6px_var(--border)]">
+            <div className="mx-auto flex h-28 w-28 items-center justify-center overflow-hidden rounded-full module-accent-border border bg-card shadow-[0_0_0_5px_var(--card),0_0_0_6px_var(--border)]">
               {profile.avatar_url ? (
                 <img src={profile.avatar_url} alt="avatar" className="h-full w-full object-cover" />
               ) : (
@@ -145,7 +148,7 @@ export function ProfilePage() {
               {[profile.first_name, profile.last_name].filter(Boolean).join(" ") ||
                 profile.username}
             </p>
-            <p className="mt-1.5 inline-flex items-center gap-1.5 rounded-md border border-primary/25 bg-primary/10 px-2 py-0.5 font-mono text-[0.625rem] uppercase tracking-[0.14em] text-primary">
+            <p className="mt-1.5 inline-flex items-center gap-1.5 rounded-full bg-primary/10 px-2.5 py-0.5 font-mono text-[0.625rem] uppercase tracking-[0.14em] text-primary">
               {user?.role} · {profile.username}
             </p>
             <div className="mt-4">
@@ -202,10 +205,7 @@ export function ProfilePage() {
             ) : (
               <span />
             )}
-            <Button
-              onClick={() => saveMutation.mutate()}
-              disabled={saveMutation.isPending}
-            >
+            <Button onClick={() => saveMutation.mutate()} disabled={saveMutation.isPending}>
               <Save className="h-4 w-4" />
               {saveMutation.isPending ? "Saving…" : "Save changes"}
             </Button>
@@ -213,7 +213,7 @@ export function ProfilePage() {
         </div>
       </section>
 
-      <section className="surface-panel space-y-4 p-6">
+      <section className="space-y-4 rounded-3xl bg-card p-5 shadow-sm ring-1 ring-border/50 sm:p-6">
         <header>
           <p className="kicker">
             <ShieldCheck className="h-3.5 w-3.5" aria-hidden />
@@ -245,14 +245,11 @@ export function ProfilePage() {
         </div>
         <div className="flex items-center justify-between">
           {passwordMsg && <p className="text-xs text-muted-foreground">{passwordMsg}</p>}
-          <Button
-            onClick={() => passwordMutation.mutate()}
-            disabled={passwordMutation.isPending}
-          >
+          <Button onClick={() => passwordMutation.mutate()} disabled={passwordMutation.isPending}>
             Update password
           </Button>
         </div>
       </section>
-    </div>
+    </PageShell>
   );
 }

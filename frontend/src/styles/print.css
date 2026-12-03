@@ -22,8 +22,9 @@
     visibility: hidden;
   }
 
-  .print-root,
-  .print-root * {
+  /* Must out-rank `body:has(.print-root) *` above (0,1,1), or the report stays hidden. */
+  body:has(.print-root) .print-root,
+  body:has(.print-root) .print-root * {
     visibility: visible;
   }
 

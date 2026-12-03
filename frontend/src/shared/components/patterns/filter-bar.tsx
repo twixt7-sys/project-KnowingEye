@@ -1,5 +1,8 @@
 import { Search } from "@/shared/icons";
+import { motion } from "motion/react";
+import { useId } from "react";
 
+import { springPill, useMotionSafe } from "../../lib/motion";
 import { cn } from "../ui/utils";
 
 export type FilterChip = { value: string; label: string };
@@ -39,6 +42,9 @@ export function FilterBar({
   onSortChange,
   className,
 }: FilterBarProps) {
+  const pillId = useId();
+  const { transition } = useMotionSafe();
+
   return (
     <div className={cn("flex flex-col gap-3 sm:flex-row sm:items-center", className)}>
       <div className="relative min-w-0 flex-1 sm:max-w-sm">
@@ -52,17 +58,34 @@ export function FilterBar({
       </div>
 
       {chips && chips.length > 0 && (
-        <div className="flex flex-wrap gap-1.5">
-          {chips.map((chip) => (
-            <button
-              key={chip.value}
-              type="button"
-              onClick={() => onChipChange?.(chip.value)}
-              className={`filter-chip ${activeChip === chip.value ? "filter-chip--active" : ""}`}
-            >
-              {chip.label}
-            </button>
-          ))}
+        <div className="flex flex-wrap gap-1 rounded-3xl border border-border bg-muted/40 p-1 shadow-sm">
+          {chips.map((chip) => {
+            const active = activeChip === chip.value;
+            return (
+              <button
+                key={chip.value}
+                type="button"
+                aria-pressed={active}
+                onClick={() => onChipChange?.(chip.value)}
+                className={cn(
+                  "filter-chip relative select-none rounded-full outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50",
+                  active
+                    ? "filter-chip--active bg-transparent text-primary-foreground"
+                    : "bg-transparent hover:text-foreground",
+                )}
+              >
+                {active && (
+                  <motion.span
+                    layoutId={`${pillId}-pill`}
+                    aria-hidden
+                    className="absolute inset-0 rounded-full bg-primary shadow-md"
+                    transition={transition(springPill)}
+                  />
+                )}
+                <span className="relative z-10">{chip.label}</span>
+              </button>
+            );
+          })}
         </div>
       )}
 

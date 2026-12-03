@@ -34,9 +34,9 @@ export function ExamTerminatedScreen({ examTitle, onExit }: ExamTerminatedScreen
         ref={messageRef}
         role="alert"
         tabIndex={-1}
-        className="w-full max-w-lg rounded-2xl border border-border bg-card p-8 text-center shadow-sm outline-none"
+        className="w-full max-w-lg rounded-2xl bg-card p-6 text-center shadow-sm outline-none ring-1 ring-border/50 sm:p-8"
       >
-        <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-status-alert/12 text-status-alert">
+        <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-status-alert/12 text-status-alert">
           <PowerOff className="h-8 w-8" weight="fill" aria-hidden />
         </div>
         <h1 className="mb-2 text-2xl font-semibold">Exam terminated</h1>

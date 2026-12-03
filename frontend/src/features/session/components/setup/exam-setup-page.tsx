@@ -22,6 +22,7 @@ import {
   SetupStepFlow,
   type SetupStep,
 } from "@/features/session/components/setup/setup-step-flow";
+import { PageShell } from "@/shared/components/layout/page-shell";
 import { Badge } from "@/shared/components/ui/badge";
 import { Button } from "@/shared/components/ui/button";
 import {
@@ -258,7 +259,7 @@ export function ExamSetupPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex flex-col items-center justify-center gap-3 bg-background text-foreground">
+      <div className="flex min-h-[60vh] flex-col items-center justify-center gap-3 text-foreground">
         <Loader2 className="w-8 h-8 animate-spin text-primary" />
         <p className="text-sm text-muted-foreground">
           {monitoringEnabled ? "Initializing proctoring environment…" : "Loading exam…"}
@@ -269,8 +270,8 @@ export function ExamSetupPage() {
 
   if (error && !session && monitoringEnabled) {
     return (
-      <div className="min-h-screen flex items-center justify-center p-6 bg-background">
-        <Card className="max-w-md w-full border-destructive/30 bg-card backdrop-blur">
+      <div className="flex min-h-[60vh] items-center justify-center p-2">
+        <Card className="w-full max-w-md ring-destructive/30">
           <CardContent className="pt-6 text-center">
             <AlertTriangle className="w-12 h-12 text-destructive mx-auto mb-4" />
             <p className="text-destructive mb-4">{error}</p>
@@ -296,9 +297,9 @@ export function ExamSetupPage() {
   }
 
   return (
-    <div className="min-h-screen bg-background text-foreground">
-      <div className="relative container max-w-5xl mx-auto py-10 px-4">
-        <header className="mb-8">
+    <PageShell accent="exams" enter className="text-foreground">
+      <div className="relative mx-auto w-full max-w-5xl">
+        <header className="mb-6">
           <div className="flex flex-wrap items-start justify-between gap-4 mb-4">
             <div>
               <p className="kicker mb-2">
@@ -335,7 +336,7 @@ export function ExamSetupPage() {
         </header>
 
         {error && (
-          <div className="mb-6 rounded-lg border border-border bg-accent/50 px-4 py-3 text-sm text-accent-foreground flex items-start gap-2">
+          <div className="mb-6 flex items-start gap-2 rounded-2xl bg-status-watch/10 px-4 py-3 text-sm text-status-watch ring-1 ring-status-watch/25">
             <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
             {error}
           </div>
@@ -369,7 +370,7 @@ export function ExamSetupPage() {
               />
             </div>
 
-            <Card className="lg:col-span-2 border-border bg-card/70 backdrop-blur shadow-2xl">
+            <Card className="lg:col-span-2 self-start">
               <CardHeader className="pb-3">
                 <CardTitle className="text-base flex items-center gap-2">
                   <ScanFace className="w-4 h-4 text-primary" />
@@ -384,10 +385,10 @@ export function ExamSetupPage() {
                   {checklist.map((item) => (
                     <li
                       key={item.label}
-                      className={`rounded-lg border px-3 py-2.5 transition-colors ${
+                      className={`rounded-xl px-3 py-2.5 ring-1 transition-colors ${
                         item.ok
-                          ? "border-primary/30 bg-primary/5"
-                          : "border-border bg-muted/30"
+                          ? "bg-primary/5 ring-primary/30"
+                          : "bg-muted/30 ring-border/50"
                       }`}
                     >
                       <div className="flex items-center gap-2 text-sm font-medium">
@@ -425,6 +426,6 @@ export function ExamSetupPage() {
           </div>
         )}
       </div>
-    </div>
+    </PageShell>
   );
 }

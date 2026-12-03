@@ -128,6 +128,7 @@ export function MonitoringVideoOverlay({
       if (
         now - lastRun >= Math.max(MIN_DETECT_INTERVAL_MS, avgCostMs * 2) &&
         video.readyState >= 2 &&
+        video.clientWidth > 0 && // collapsed dock: nothing to draw, skip the inference
         !video.paused &&
         video.srcObject
       ) {

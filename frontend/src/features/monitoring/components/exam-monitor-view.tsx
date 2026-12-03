@@ -51,7 +51,7 @@ export function ExamMonitorView({
     <>
       <Link
         to="/monitoring"
-        className="mb-3 inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground"
+        className="mb-3 inline-flex w-fit items-center gap-1.5 rounded-full px-1 py-0.5 text-sm text-muted-foreground transition-colors hover:text-foreground"
       >
         <ArrowLeft className="h-4 w-4" aria-hidden />
         All ongoing exams
@@ -75,7 +75,7 @@ export function ExamMonitorView({
             <Link
               key={g.examId}
               to={examMonitoringPath(g.examId)}
-              className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-3 py-1 text-xs hover:border-primary/40"
+              className="inline-flex items-center gap-1.5 rounded-full bg-card px-3 py-1 text-xs shadow-sm ring-1 ring-border/50 transition-colors hover:ring-primary/40"
             >
               {g.title}
               <span className="tabular-nums text-muted-foreground">{g.sessions.length}</span>

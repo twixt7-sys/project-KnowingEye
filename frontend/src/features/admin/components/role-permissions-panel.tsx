@@ -83,11 +83,16 @@ export function RolePermissionsPanel() {
 
   return (
     <SectionPanel
+      accent="users"
       title="Role permissions"
       description="What each role can open and do. Changes apply to every user with the role; Manage Access on a user overrides it for that user only."
       toolbar={
         matrix && (
-          <div className="flex flex-wrap gap-2" role="tablist" aria-label="Roles">
+          <div
+            className="flex flex-wrap gap-1 rounded-3xl border border-border bg-muted/40 p-1 shadow-sm"
+            role="tablist"
+            aria-label="Roles"
+          >
             {matrix.roles.map((r) => (
               <button
                 key={r.role}
@@ -96,10 +101,10 @@ export function RolePermissionsPanel() {
                 aria-selected={r.role === role}
                 disabled={saving}
                 onClick={() => setSelected(r.role)}
-                className={`rounded-lg border px-3 py-1.5 text-sm ${
+                className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all active:scale-95 motion-reduce:transition-none motion-reduce:active:scale-100 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:opacity-60 ${
                   r.role === role
-                    ? "border-primary bg-primary text-primary-foreground"
-                    : "border-border hover:bg-muted"
+                    ? "bg-primary text-primary-foreground shadow-md"
+                    : "text-muted-foreground hover:text-foreground"
                 }`}
               >
                 {r.label}
@@ -120,7 +125,7 @@ export function RolePermissionsPanel() {
           )}
         </div>
       ) : (
-        <div className="space-y-5">
+        <div className="space-y-5 p-4 sm:p-5">
           <div className="grid gap-6 lg:grid-cols-2">
             <div>
               <p className="mb-2 font-mono text-[0.6875rem] uppercase tracking-[0.14em] text-muted-foreground">
@@ -212,7 +217,7 @@ function PermissionRow({
   onChange: (checked: boolean) => void;
 }) {
   return (
-    <div className="flex items-center justify-between gap-3 rounded-md border border-border px-3 py-2">
+    <div className="flex items-center justify-between gap-3 rounded-xl bg-card px-3 py-2 shadow-sm ring-1 ring-border/50">
       <label htmlFor={id} className="min-w-0 flex-1 cursor-pointer">
         <span className="text-sm">{label}</span>
         {!isDefault && (
