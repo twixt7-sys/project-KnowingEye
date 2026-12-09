@@ -30,8 +30,8 @@ describe("HomePage hero lockup", () => {
     expect(lcc.getAttribute("class")).toBe(wcc.getAttribute("class"));
     expect(lcc.className).toContain("h-12");
     expect(lcc.className).toContain("sm:h-[5.5rem]");
-    // The eye is far larger than the seals.
-    expect(children[1].className).toContain("sm:w-[21rem]");
+    // The eye (224px) is still much larger than the 88px seals.
+    expect(children[1].className).toContain("sm:w-[14rem]");
   });
 
   it("keeps the title, tagline and portal links", () => {

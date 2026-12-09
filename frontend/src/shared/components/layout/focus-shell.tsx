@@ -25,20 +25,12 @@ export function FocusShell({
   return (
     <div className={cn("flex min-h-screen flex-col bg-background", className)}>
       {header && (
-        <header className="sticky top-0 z-50 border-b border-border bg-card/95 backdrop-blur supports-[backdrop-filter]:bg-card/80">
-          {header}
-        </header>
+        <header className="sticky top-0 z-50 border-b border-border bg-card/95">{header}</header>
       )}
 
-      <main className={cn("flex min-h-0 flex-1 flex-col", contentClassName)}>
-        {children}
-      </main>
+      <main className={cn("flex min-h-0 flex-1 flex-col", contentClassName)}>{children}</main>
 
-      {footer && (
-        <footer className="shrink-0 border-t border-border bg-card/95 backdrop-blur">
-          {footer}
-        </footer>
-      )}
+      {footer && <footer className="shrink-0 border-t border-border bg-card/95">{footer}</footer>}
     </div>
   );
 }

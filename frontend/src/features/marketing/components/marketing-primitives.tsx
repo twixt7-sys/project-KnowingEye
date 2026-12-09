@@ -22,13 +22,18 @@ export function accentAt(index: number): AccentKey {
   return ACCENT_CYCLE[index % ACCENT_CYCLE.length];
 }
 
-/** Static soft blurred blobs (Theria hero card). Purely decorative, never animated. */
+/**
+ * Static soft colour pools behind a hero card (Theria hero card). Purely decorative and
+ * never animated. Flat radial fills rather than `blur-3xl` divs: a 64px blur filter on
+ * three large boxes is real paint cost on every card that uses this.
+ */
 export function HeroBlobs({ className }: { className?: string }) {
+  // Full literal class strings: Tailwind only generates classes it can see in the source.
   return (
     <div aria-hidden className={cn("pointer-events-none absolute inset-0", className)}>
-      <div className="absolute -left-16 -top-16 h-56 w-56 rounded-full bg-primary/10 blur-3xl" />
-      <div className="absolute -bottom-20 -right-12 h-64 w-64 rounded-full bg-secondary/10 blur-3xl" />
-      <div className="absolute left-1/2 top-1/3 h-40 w-40 -translate-x-1/2 rounded-full bg-accent/40 blur-3xl" />
+      <div className="absolute -left-24 -top-24 h-72 w-72 rounded-full bg-[radial-gradient(closest-side,color-mix(in_srgb,var(--primary)_16%,transparent),transparent)]" />
+      <div className="absolute -bottom-28 -right-20 h-80 w-80 rounded-full bg-[radial-gradient(closest-side,color-mix(in_srgb,var(--secondary)_16%,transparent),transparent)]" />
+      <div className="absolute left-1/2 top-1/3 h-56 w-56 -translate-x-1/2 rounded-full bg-[radial-gradient(closest-side,color-mix(in_srgb,var(--accent)_28%,transparent),transparent)]" />
     </div>
   );
 }
@@ -96,7 +101,7 @@ export function HeroLockup({ className }: { className?: string }) {
       className={cn("flex items-center justify-center gap-3 sm:gap-8", className)}
     >
       <InstitutionLogo className={sealClass("hero")} />
-      <AnimatedEye className="w-[10.5rem] shrink-0 sm:w-[21rem]" />
+      <AnimatedEye className="w-[7.5rem] shrink-0 sm:w-[14rem]" />
       <DepartmentLogo className={sealClass("hero")} />
     </div>
   );
@@ -184,7 +189,7 @@ export function IndexCard({
       {...safe(cardEnterAt(order))}
       whileHover={reduced ? undefined : { y: -4 }}
       className={cn(
-        "group relative flex flex-col overflow-hidden rounded-3xl border border-border/60 bg-card/90 p-5 shadow-sm backdrop-blur-sm transition-shadow hover:shadow-lg sm:p-6",
+        "group relative flex flex-col overflow-hidden rounded-3xl border border-border/60 bg-card/90 p-5 shadow-sm transition-shadow hover:shadow-lg sm:p-6",
         className,
       )}
     >
@@ -247,12 +252,7 @@ export function SoftPanel({
   className?: string;
 }) {
   return (
-    <div
-      className={cn(
-        "rounded-3xl border border-border/60 bg-card/90 shadow-sm backdrop-blur-sm",
-        className,
-      )}
-    >
+    <div className={cn("rounded-3xl border border-border/60 bg-card/90 shadow-sm", className)}>
       {children}
     </div>
   );

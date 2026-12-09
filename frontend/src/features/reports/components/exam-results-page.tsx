@@ -211,13 +211,13 @@ export function ExamResultsPage() {
               <div
                 aria-hidden
                 className={cn(
-                  "pointer-events-none absolute -left-12 -top-12 h-44 w-44 rounded-full blur-3xl print:hidden",
+                  "pointer-events-none absolute -left-12 -top-12 h-44 w-44 rounded-full [mask-image:radial-gradient(closest-side,#000,transparent)] print:hidden",
                   passed ? "bg-status-safe/15" : "bg-primary/10",
                 )}
               />
               <div
                 aria-hidden
-                className="pointer-events-none absolute -bottom-16 -right-12 h-40 w-40 rounded-full bg-secondary/10 blur-3xl print:hidden"
+                className="pointer-events-none absolute -bottom-16 -right-12 h-40 w-40 rounded-full bg-[radial-gradient(closest-side,color-mix(in_srgb,var(--secondary)_14%,transparent),transparent)] print:hidden"
               />
               <div className="relative flex flex-wrap items-start justify-between gap-4">
                 <div className="min-w-0">

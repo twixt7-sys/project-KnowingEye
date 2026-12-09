@@ -59,11 +59,11 @@ export function StudentDashboardPage() {
       <section className="relative overflow-hidden rounded-3xl bg-linear-to-br from-secondary/10 via-card to-card p-5 shadow-sm ring-1 ring-border/50 sm:p-6">
         <div
           aria-hidden
-          className="pointer-events-none absolute -left-12 -top-12 h-44 w-44 rounded-full bg-primary/10 blur-3xl"
+          className="pointer-events-none absolute -left-12 -top-12 h-44 w-44 rounded-full bg-[radial-gradient(closest-side,color-mix(in_srgb,var(--primary)_14%,transparent),transparent)]"
         />
         <div
           aria-hidden
-          className="pointer-events-none absolute -bottom-16 -right-12 h-40 w-40 rounded-full bg-care/10 blur-3xl"
+          className="pointer-events-none absolute -bottom-16 -right-12 h-40 w-40 rounded-full bg-[radial-gradient(closest-side,color-mix(in_srgb,var(--care)_14%,transparent),transparent)]"
         />
         <div className="relative flex flex-wrap items-end justify-between gap-x-6 gap-y-5">
           <div className="min-w-0">
@@ -132,7 +132,7 @@ export function StudentDashboardPage() {
       <StudentCompletedExams />
 
       {showExamInstructions && selectedExam && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
           <div className="w-full max-w-lg rounded-2xl bg-card p-6 shadow-xl ring-1 ring-border/50">
             <p className="kicker">Before you begin</p>
             <h3 className="mt-1.5 font-serif text-xl font-semibold tracking-tight">
