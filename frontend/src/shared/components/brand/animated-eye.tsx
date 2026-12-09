@@ -76,7 +76,8 @@ export interface AnimatedEyeProps {
  * The Knowing Eye product mark as an inline SVG that looks at the pointer,
  * blinks, and wanders when idle. Animation is transform-only and driven from
  * refs, so React never re-renders per frame. Colours are design tokens and
- * flat (no gradients); the only filter is the single static glow layer.
+ * flat (no gradients); the only filter is the static glow layer, which lives in a
+ * separate SVG so it never repaints with the animation.
  */
 export function AnimatedEye({ className, label = "Knowing Eye" }: AnimatedEyeProps) {
   const reduced = usePrefersReducedMotion();
@@ -355,31 +356,24 @@ export function AnimatedEye({ className, label = "Knowing Eye" }: AnimatedEyePro
       initial={reduced ? false : { opacity: 0, scale: 0.9 }}
       animate={{ opacity: 1, scale: 1 }}
       transition={{ duration: reduced ? 0 : 0.5, ease: "easeOut" }}
-      className={cn("aspect-[5/3] select-none", className)}
+      className={cn("relative aspect-[5/3] select-none", className)}
     >
+      {/* Soft glow: one blurred copy of the eye outline, in its own SVG so the filter is
+          rasterised once. If it lived in the animated SVG, the browser would re-run the
+          blur on every gaze/blink frame. */}
       <svg
-        ref={svgRef}
+        aria-hidden
+        focusable="false"
         viewBox="0 20 100 60"
-        role="img"
-        aria-label={label}
-        data-blink="open"
-        data-reduced-motion={reduced ? "true" : undefined}
-        className="block h-full w-full overflow-visible"
+        className="pointer-events-none absolute inset-0 block h-full w-full overflow-visible"
         xmlns="http://www.w3.org/2000/svg"
       >
         <defs>
-          <clipPath id={clipId}>
-            <path d={ALMOND} />
-          </clipPath>
           <filter id={glowId} x="-25%" y="-90%" width="150%" height="280%">
             <feGaussianBlur stdDeviation="3.4" />
           </filter>
         </defs>
-
-        {/* Soft glow: one static, blurred copy of the eye outline behind the eye. It sits
-            outside the moving group, so it is rasterised once, not per frame. */}
         <path
-          aria-hidden
           data-part="glow"
           d={ALMOND}
           fill="var(--primary)"
@@ -390,6 +384,23 @@ export function AnimatedEye({ className, label = "Knowing Eye" }: AnimatedEyePro
           strokeLinejoin="round"
           filter={`url(#${glowId})`}
         />
+      </svg>
+
+      <svg
+        ref={svgRef}
+        viewBox="0 20 100 60"
+        role="img"
+        aria-label={label}
+        data-blink="open"
+        data-reduced-motion={reduced ? "true" : undefined}
+        className="relative block h-full w-full overflow-visible"
+        xmlns="http://www.w3.org/2000/svg"
+      >
+        <defs>
+          <clipPath id={clipId}>
+            <path d={ALMOND} />
+          </clipPath>
+        </defs>
 
         <g ref={eyeRef} aria-hidden style={{ transformOrigin: "50px 50px" }}>
           <g clipPath={`url(#${clipId})`}>

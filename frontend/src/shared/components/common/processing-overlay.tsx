@@ -35,7 +35,7 @@ export function ProcessingOverlay() {
   if (!busy || !visible) return null;
 
   return (
-    <div className="fixed inset-0 z-[90] flex cursor-wait items-center justify-center bg-background/60 backdrop-blur-[2px]">
+    <div className="fixed inset-0 z-[90] flex cursor-wait items-center justify-center bg-background/60">
       <output
         aria-live="polite"
         className="surface-panel flex items-center gap-3 px-5 py-4 text-sm font-medium shadow-lg"

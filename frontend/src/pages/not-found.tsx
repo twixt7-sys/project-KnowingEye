@@ -13,7 +13,7 @@ export function NotFound() {
     <div className="flex min-h-screen items-center justify-center px-4 py-10">
       <motion.div
         {...safe(pageEnter)}
-        className="relative w-full max-w-md overflow-hidden rounded-3xl border border-border/60 bg-card/90 px-6 py-10 text-center shadow-lg backdrop-blur-md sm:px-10 sm:py-12"
+        className="relative w-full max-w-md overflow-hidden rounded-3xl border border-border/60 bg-card/90 px-6 py-10 text-center shadow-lg sm:px-10 sm:py-12"
       >
         <HeroBlobs />
         <div className="relative">

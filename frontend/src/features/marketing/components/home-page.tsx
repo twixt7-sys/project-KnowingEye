@@ -34,7 +34,7 @@ export function HomePage() {
     <section className="landing-home mx-auto w-full max-w-4xl text-center">
       <motion.div
         {...safe(pageEnter)}
-        className="relative mx-auto mb-10 max-w-2xl overflow-hidden rounded-3xl border border-border/60 bg-card/90 px-5 pb-9 pt-9 shadow-lg backdrop-blur-md sm:mb-12 sm:px-10 sm:pb-12 sm:pt-12"
+        className="relative mx-auto mb-10 max-w-2xl overflow-hidden rounded-3xl border border-border/60 bg-card/90 px-5 pb-9 pt-9 shadow-lg sm:mb-12 sm:px-10 sm:pb-12 sm:pt-12"
       >
         <HeroBlobs />
         <div className="relative">
@@ -78,7 +78,7 @@ export function HomePage() {
             <Link
               to={portal.to}
               style={accentStyle(portal.accent)}
-              className="landing-portal-card group relative flex h-full flex-col overflow-hidden rounded-3xl border border-border/60 bg-card/90 p-6 text-left shadow-sm backdrop-blur-sm transition-shadow hover:shadow-lg focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 sm:p-7"
+              className="landing-portal-card group relative flex h-full flex-col overflow-hidden rounded-3xl border border-border/60 bg-card/90 p-6 text-left shadow-sm transition-shadow hover:shadow-lg focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 sm:p-7"
             >
               <div className="flex items-start justify-between">
                 <AccentChip icon={portal.icon} accent={portal.accent} className="h-12 w-12" />

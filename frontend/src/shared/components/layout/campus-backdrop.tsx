@@ -37,8 +37,8 @@ export function CampusPhoto() {
 }
 
 const MARKS = [
-  { key: "lcc", src: brand.institutionLogo, width: 2000, height: 2000 },
-  { key: "wcc", src: brand.departmentLogo, width: 3100, height: 3075 },
+  { key: "lcc", src: brand.institutionLogoLite, width: 640, height: 640 },
+  { key: "wcc", src: brand.departmentLogoLite, width: 640, height: 635 },
   { key: "eye", src: brand.appLogo, width: 100, height: 100 },
 ] as const;
 

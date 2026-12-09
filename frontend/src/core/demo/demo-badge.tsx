@@ -17,7 +17,7 @@ export function DemoBadge() {
     <div
       role="note"
       data-testid="demo-badge"
-      className={`pointer-events-none fixed bottom-3 left-1/2 z-[25] flex max-w-[calc(100vw-1.5rem)] -translate-x-1/2 select-none items-center gap-2 rounded-full border border-border bg-card/90 px-3 py-1 text-xs font-medium text-muted-foreground shadow-sm backdrop-blur print:hidden ${
+      className={`pointer-events-none fixed bottom-3 left-1/2 z-[25] flex max-w-[calc(100vw-1.5rem)] -translate-x-1/2 select-none items-center gap-2 rounded-full border border-border bg-card/90 px-3 py-1 text-xs font-medium text-muted-foreground shadow-sm print:hidden ${
         aboveBottomNav
           ? "max-lg:bottom-[calc(var(--bottom-nav-height)+env(safe-area-inset-bottom,0px)+0.5rem)]"
           : ""

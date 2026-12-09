@@ -20,9 +20,11 @@
  *         (or add institution-logo.png and update `institutionLogo` below).
  *
  *  3. Campus / school background (home page + signed-in workspace):
- *       - Replace `frontend/public/branding/school-campus.svg` with your photo, e.g.
- *         `school-campus.jpg` or `school-campus.webp`, then update `schoolCampusImage`.
- *       - Recommended size: 1920×1080 or larger, landscape orientation.
+ *       - Replace `frontend/public/branding/school-campus.webp` with your photo
+ *         (or another file, then update `schoolCampusImage`).
+ *       - It is drawn full-screen under a veil, so keep it small: about 1600 px
+ *         on the long edge as WebP/JPEG, well under 300 KB. Never wrap a large
+ *         photo in an SVG: the browser must decode the full-size bitmap.
  *
  *  Paths are resolved from the web root, so a file at
  *  `frontend/public/branding/app-logo.svg` is referenced as
@@ -45,17 +47,27 @@ export const brand = {
   /** Set false to use the built-in vector mark instead of the image above. */
   useImageAppLogo: false,
 
-  /** Institution / school logo placeholder. */
+  /**
+   * Institution / school logo (full-fidelity vector). Used where quality matters
+   * more than weight, e.g. the PDF export. The on-screen UI uses the `...Lite`
+   * raster below, because this file is ~2 MB.
+   */
   institutionLogo: "/branding/institution-logo.svg",
 
-  /** Department (Wellness and Care Center) logo placeholder. */
+  /** Department (Wellness and Care Center) logo (full-fidelity vector, ~0.5 MB). */
   departmentLogo: "/branding/department-logo.svg",
+
+  /** 640 px WebP of the institution logo for on-screen use (~100 KB). */
+  institutionLogoLite: "/branding/institution-logo-lite.webp",
+
+  /** 640 px WebP of the department logo for on-screen use (~45 KB). */
+  departmentLogoLite: "/branding/department-logo-lite.webp",
 
   /**
    * Full-page campus background (home + workspace).
    * Swap the file under `frontend/public/branding/` and point here.
    */
-  schoolCampusImage: "/branding/school-campus.svg",
+  schoolCampusImage: "/branding/school-campus.webp",
 } as const;
 
 export type Brand = typeof brand;

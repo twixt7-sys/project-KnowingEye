@@ -14,7 +14,7 @@ export function ThemeToggle({ className = "" }: { className?: string }) {
     <button
       type="button"
       onClick={cycleThemeMode}
-      className={`rounded-xl border border-border bg-card/90 p-2 shadow-sm backdrop-blur-md transition-colors hover:bg-accent ${className}`}
+      className={`rounded-xl border border-border bg-card/90 p-2 shadow-sm transition-colors hover:bg-accent ${className}`}
       aria-label="Toggle theme"
     >
       {isDark ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}

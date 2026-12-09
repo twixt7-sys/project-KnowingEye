@@ -222,7 +222,7 @@ export function WorkspaceLayout({ role, variant = "default", children }: Workspa
     return (
       <div className="min-h-screen bg-background">
         {role === "examiner" && <CommandPalette />}
-        <header className="sticky top-0 z-50 border-b border-border bg-background/90 backdrop-blur">
+        <header className="sticky top-0 z-50 border-b border-border bg-background/90">
           <div className="mx-auto flex h-14 max-w-7xl items-center justify-between px-4 sm:px-6">
             <button
               type="button"
