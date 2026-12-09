@@ -9,13 +9,13 @@ import { ThemeToggle } from "../common/theme-toggle";
 import { Button } from "../ui/button";
 import { cn } from "../ui/utils";
 import { Logo } from "./logo";
-import { FLOAT_SURFACE, TOP_SCRIM } from "./nav-accent";
+import { CHROME_SURFACE } from "./nav-accent";
 import { HeaderNavLink } from "./nav-pill";
 
 const SHEET_TRANSITION = { duration: 0.18, ease: "easeOut" } as const;
 
 const CIRCLE =
-  "flex h-10 w-10 shrink-0 items-center justify-center rounded-full! p-0! text-foreground! transition-colors";
+  "flex h-10 w-10 shrink-0 items-center justify-center rounded-full! p-0! text-chrome-foreground! outline-none transition-colors focus-visible:ring-2 focus-visible:ring-chrome-indicator";
 
 export function Header() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -53,16 +53,13 @@ export function Header() {
 
   return (
     <header className="public-header fixed inset-x-0 top-0 z-50 w-full border-0! bg-transparent! text-foreground! shadow-none! backdrop-blur-none">
-      {/* Fades page content into the floating row from above. */}
-      <div aria-hidden className={TOP_SCRIM} />
-
       <nav className="relative mx-auto max-w-7xl px-3 pt-[max(0.5rem,env(safe-area-inset-top))] sm:px-4 lg:px-6">
         <div className="flex items-center justify-between gap-2">
           <Link
             to="/"
             className={cn(
-              "public-header-brand flex h-10 min-w-0 items-center gap-2.5 rounded-full px-3.5 text-foreground! hover:text-foreground! hover:opacity-100!",
-              FLOAT_SURFACE,
+              "public-header-brand flex h-10 min-w-0 items-center gap-2.5 rounded-full px-3.5 text-chrome-foreground! outline-none hover:bg-chrome-active! hover:text-chrome-foreground! hover:opacity-100! focus-visible:ring-2 focus-visible:ring-chrome-indicator",
+              CHROME_SURFACE,
             )}
           >
             <Logo className="h-6 w-6 shrink-0" />
@@ -74,7 +71,7 @@ export function Header() {
           <div
             className={cn(
               "hidden h-10 items-center gap-0.5 rounded-full px-1 md:flex",
-              FLOAT_SURFACE,
+              CHROME_SURFACE,
             )}
           >
             {navItems.map((item) => (
@@ -88,7 +85,7 @@ export function Header() {
                 {item.name}
               </HeaderNavLink>
             ))}
-            <span className="public-header-divider mx-1.5 h-4 w-px bg-border!" aria-hidden />
+            <span className="public-header-divider mx-1.5 h-4 w-px bg-chrome-border!" aria-hidden />
             {portals.map((item) => (
               <HeaderNavLink
                 key={item.path}
@@ -106,7 +103,7 @@ export function Header() {
           <div className="flex shrink-0 items-center gap-1.5">
             <ThemeToggle
               className={cn(
-                "public-header-theme-toggle border-0! bg-card/90! hover:bg-card! [&_svg]:text-foreground! shadow-lg backdrop-blur-md",
+                "public-header-theme-toggle border-chrome-border! bg-chrome! hover:bg-chrome-active! [&_svg]:text-chrome-foreground! shadow-lg",
                 CIRCLE,
               )}
             />
@@ -116,8 +113,8 @@ export function Header() {
                 size="sm"
                 onClick={handleLogout}
                 className={cn(
-                  "public-header-btn-outline hidden h-10 rounded-full border-0! px-4 text-foreground! hover:text-foreground! sm:inline-flex",
-                  "bg-card/90! hover:bg-card! shadow-lg backdrop-blur-md",
+                  "public-header-btn-outline hidden h-10 rounded-full px-4 text-chrome-foreground! hover:text-chrome-foreground! sm:inline-flex",
+                  "border-chrome-border! bg-chrome! hover:bg-chrome-active! shadow-lg",
                 )}
               >
                 <LogOut className="h-4 w-4" />
@@ -127,7 +124,7 @@ export function Header() {
               <Button
                 asChild
                 size="sm"
-                className="public-header-btn-cta hidden h-10 rounded-full border-0! bg-primary! px-5 text-primary-foreground! shadow-lg hover:bg-primary/90! hover:text-primary-foreground! sm:inline-flex"
+                className="public-header-btn-cta hidden h-10 rounded-full border-0! bg-primary! px-5 text-primary-foreground! shadow-lg ring-2 ring-card hover:bg-primary/90! hover:text-primary-foreground! sm:inline-flex"
               >
                 <Link to="/login">Sign in</Link>
               </Button>
@@ -137,8 +134,8 @@ export function Header() {
               whileTap={reduceMotion ? undefined : { scale: 0.92 }}
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
               className={cn(
-                "public-header-menu-btn border-0! hover:bg-card! md:hidden",
-                FLOAT_SURFACE,
+                "public-header-menu-btn hover:bg-chrome-active! md:hidden",
+                CHROME_SURFACE,
                 CIRCLE,
               )}
               aria-label="Toggle menu"
@@ -159,8 +156,8 @@ export function Header() {
               transition={reduceMotion ? { duration: 0 } : SHEET_TRANSITION}
               style={{ transformOrigin: "top right" }}
               className={cn(
-                "public-header-mobile mt-2 space-y-1 rounded-3xl border-0! p-2 md:hidden",
-                FLOAT_SURFACE,
+                "public-header-mobile mt-2 space-y-1 rounded-3xl p-2 md:hidden",
+                CHROME_SURFACE,
               )}
             >
               {[...navItems, ...portals].map((item) => (
@@ -170,8 +167,9 @@ export function Header() {
                   onClick={() => setMobileMenuOpen(false)}
                   aria-current={isActive(item.path) ? "page" : undefined}
                   className={cn(
-                    "public-header-mobile-link block rounded-2xl px-4 py-2.5 text-sm text-foreground! hover:bg-accent! hover:text-accent-foreground!",
-                    isActive(item.path) && "bg-primary/10! font-medium",
+                    "public-header-mobile-link block rounded-2xl px-4 py-2.5 text-sm text-chrome-muted! hover:bg-chrome-hover! hover:text-chrome-foreground!",
+                    isActive(item.path) &&
+                      "bg-chrome-active! font-medium text-chrome-foreground! shadow-[inset_3px_0_0_var(--chrome-indicator)]",
                   )}
                 >
                   {item.name}
@@ -181,7 +179,7 @@ export function Header() {
                 <button
                   type="button"
                   onClick={handleLogout}
-                  className="public-header-mobile-link mt-1 w-full rounded-2xl px-4 py-2.5 text-left text-sm text-foreground! hover:bg-accent! hover:text-accent-foreground!"
+                  className="public-header-mobile-link mt-1 w-full rounded-2xl px-4 py-2.5 text-left text-sm text-chrome-muted! hover:bg-chrome-hover! hover:text-chrome-foreground!"
                 >
                   Sign out
                 </button>

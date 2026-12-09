@@ -2,7 +2,7 @@ import { Menu, PanelLeftClose, PanelLeftOpen } from "@/shared/icons";
 import { motion, useReducedMotion } from "motion/react";
 import { WorkspaceAlertsBell } from "../common/workspace-alerts-bell";
 import { cn } from "../ui/utils";
-import { FLOAT_SURFACE, TOP_SCRIM } from "./nav-accent";
+import { CHROME_ICON_BUTTON, CHROME_SURFACE } from "./nav-accent";
 
 type WorkspaceTopBarProps = {
   /** "Examiner" / "Examinee" - rendered as "<title> workspace". */
@@ -15,12 +15,9 @@ type WorkspaceTopBarProps = {
   showAlerts: boolean;
 };
 
-const ICON_BUTTON =
-  "inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-foreground transition-colors hover:bg-muted";
-
 /**
- * Floating top bar for workspace pages: two detached glass clusters (left
- * controls + live label, right alerts + user chip) over a soft scrim. Stays at
+ * Floating top bar for workspace pages: two detached solid green chrome pills
+ * (left controls + live label, right alerts + user chip). Stays at
  * z-30 so dialogs, the drawer and the proctoring dock always sit above it.
  */
 export function WorkspaceTopBar({
@@ -36,19 +33,17 @@ export function WorkspaceTopBar({
 
   return (
     <header className="sticky top-0 z-30 pt-[env(safe-area-inset-top,0px)]">
-      <div aria-hidden className={TOP_SCRIM} />
-
       <div className="relative flex items-center justify-between gap-2 px-3 py-2 sm:px-4 lg:px-6">
         <div
           className={cn(
             "flex h-10 min-w-0 items-center gap-1 rounded-full pl-1 pr-4",
-            FLOAT_SURFACE,
+            CHROME_SURFACE,
           )}
         >
           <motion.button
             type="button"
             whileTap={tap}
-            className={cn(ICON_BUTTON, "lg:hidden")}
+            className={cn(CHROME_ICON_BUTTON, "lg:hidden")}
             onClick={onOpenMobileNav}
             aria-label="Open navigation"
           >
@@ -58,7 +53,7 @@ export function WorkspaceTopBar({
           <motion.button
             type="button"
             whileTap={tap}
-            className={cn(ICON_BUTTON, "hidden lg:inline-flex")}
+            className={cn(CHROME_ICON_BUTTON, "hidden lg:inline-flex")}
             onClick={onToggleCollapse}
             aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
           >
@@ -70,8 +65,8 @@ export function WorkspaceTopBar({
           </motion.button>
 
           <div className="flex min-w-0 items-center gap-2.5 pl-1.5">
-            <span className="live-dot" aria-hidden />
-            <p className="truncate font-mono text-[0.6875rem] uppercase tracking-[0.16em] text-muted-foreground">
+            <span className="live-dot live-dot--chrome" aria-hidden />
+            <p className="truncate font-mono text-[0.6875rem] uppercase tracking-[0.16em] text-chrome-muted">
               {title} workspace
             </p>
           </div>
@@ -83,8 +78,8 @@ export function WorkspaceTopBar({
               <div
                 className={cn(
                   "flex h-10 w-10 items-center justify-center rounded-full",
-                  FLOAT_SURFACE,
-                  "[&>div]:h-full [&>div]:w-full [&_button[aria-expanded]]:h-full [&_button[aria-expanded]]:w-full [&_button[aria-expanded]]:rounded-full [&_button[aria-expanded]]:border-transparent [&_button[aria-expanded]]:bg-transparent",
+                  CHROME_SURFACE,
+                  "[&>div]:h-full [&>div]:w-full [&_button[aria-expanded]]:h-full [&_button[aria-expanded]]:w-full [&_button[aria-expanded]]:rounded-full [&_button[aria-expanded]]:border-transparent [&_button[aria-expanded]]:bg-transparent [&_button[aria-expanded]]:text-chrome-foreground [&_button[aria-expanded]:hover]:bg-chrome-hover",
                 )}
               >
                 <WorkspaceAlertsBell />
@@ -93,16 +88,18 @@ export function WorkspaceTopBar({
             <div
               className={cn(
                 "flex h-10 items-center gap-2 rounded-full pl-1 pr-1 sm:pr-4",
-                FLOAT_SURFACE,
+                CHROME_SURFACE,
               )}
             >
               <span
-                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary text-xs font-bold text-primary-foreground"
+                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-chrome-indicator text-xs font-bold text-sidebar-primary-foreground"
                 aria-hidden
               >
                 {(user.username?.[0] ?? "?").toUpperCase()}
               </span>
-              <span className="hidden text-sm font-medium sm:inline">{user.username}</span>
+              <span className="hidden text-sm font-medium text-chrome-foreground sm:inline">
+                {user.username}
+              </span>
             </div>
           </div>
         )}

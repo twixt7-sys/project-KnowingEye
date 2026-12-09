@@ -33,6 +33,10 @@
   --surface-tint: color-mix(in srgb, var(--primary) 4%, var(--card));
   --surface-tint-strong: color-mix(in srgb, var(--primary) 9%, var(--card));
   --grid-bg: var(--background);
+
+  /* Backdrop effect colours (flat, from tokens; see school-background.tsx). */
+  --backdrop-tile-rest: var(--foreground);
+  --backdrop-tile-lit: var(--primary);
   --grid-line-color: color-mix(in srgb, var(--primary) 9%, transparent);
   --grid-radial-gradient: radial-gradient(
     circle at 85% 8%,
@@ -72,17 +76,6 @@
   --accent-profile: #be185d;
   --accent-profile-fg: #ffffff;
   --accent-profile-text: #be185d;
-
-  /* Accent text on the sidebar surface (--sidebar follows --card in every
-     palette and mode, so the -text values are AA there; verified in
-     theme-contrast.test.ts). Use these in sidebar chrome. */
-  --accent-home-sidebar-text: var(--accent-home-text);
-  --accent-exams-sidebar-text: var(--accent-exams-text);
-  --accent-monitoring-sidebar-text: var(--accent-monitoring-text);
-  --accent-reports-sidebar-text: var(--accent-reports-text);
-  --accent-users-sidebar-text: var(--accent-users-text);
-  --accent-settings-sidebar-text: var(--accent-settings-text);
-  --accent-profile-sidebar-text: var(--accent-profile-text);
 
   /* Accent text for a fixed DARK surface (e.g. a navy panel that stays dark
      in light mode). Same values as the dark-mode -text tints. */
@@ -134,14 +127,21 @@
   --chart-3: #1f8a5b;
   --chart-4: #b5770f;
   --chart-5: #5b57c9;
-  --sidebar: #ffffff;
-  --sidebar-foreground: #132743;
-  --sidebar-primary: #2456a6;
-  --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #e5ebf4;
-  --sidebar-accent-foreground: #2456a6;
-  --sidebar-border: color-mix(in srgb, #132743 14%, transparent);
-  --sidebar-ring: #2456a6;
+  --chrome: #1e5a3f;
+  --chrome-foreground: #ffffff;
+  --chrome-muted: #dcece3;
+  --chrome-hover: rgba(255, 255, 255, 0.1);
+  --chrome-active: #2b7250;
+  --chrome-border: rgba(255, 255, 255, 0.2);
+  --chrome-indicator: #e8c25f;
+  --sidebar: #1e5a3f;
+  --sidebar-foreground: #ffffff;
+  --sidebar-primary: #e8c25f;
+  --sidebar-primary-foreground: #0d2a1c;
+  --sidebar-accent: #2b7250;
+  --sidebar-accent-foreground: #ffffff;
+  --sidebar-border: rgba(255, 255, 255, 0.2);
+  --sidebar-ring: #e8c25f;
   --lcc-green: #1b4d36;
   --lcc-green-vibrant: #1f8a5b;
   --lcc-green-light: #3f8763;
@@ -201,14 +201,21 @@
   --chart-3: #57c493;
   --chart-4: #e0b247;
   --chart-5: #8f8ae6;
-  --sidebar: #0f1b30;
-  --sidebar-foreground: #d7e2f2;
-  --sidebar-primary: #5b9af0;
-  --sidebar-primary-foreground: #0a1322;
-  --sidebar-accent: #1e3456;
-  --sidebar-accent-foreground: #71a7f0;
-  --sidebar-border: color-mix(in srgb, #d7e2f2 16%, transparent);
-  --sidebar-ring: #5b9af0;
+  --chrome: #0e3b28;
+  --chrome-foreground: #ffffff;
+  --chrome-muted: #c3dccf;
+  --chrome-hover: rgba(255, 255, 255, 0.1);
+  --chrome-active: #1d5c3e;
+  --chrome-border: rgba(255, 255, 255, 0.32);
+  --chrome-indicator: #e0b44c;
+  --sidebar: #0e3b28;
+  --sidebar-foreground: #ffffff;
+  --sidebar-primary: #e0b44c;
+  --sidebar-primary-foreground: #0d2a1c;
+  --sidebar-accent: #1d5c3e;
+  --sidebar-accent-foreground: #ffffff;
+  --sidebar-border: rgba(255, 255, 255, 0.32);
+  --sidebar-ring: #e0b44c;
   --lcc-green: #1b4d36;
   --lcc-green-vibrant: #1f8a5b;
   --lcc-green-light: #3f8763;
@@ -263,6 +270,13 @@
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
+  --color-chrome: var(--chrome);
+  --color-chrome-foreground: var(--chrome-foreground);
+  --color-chrome-muted: var(--chrome-muted);
+  --color-chrome-hover: var(--chrome-hover);
+  --color-chrome-active: var(--chrome-active);
+  --color-chrome-border: var(--chrome-border);
+  --color-chrome-indicator: var(--chrome-indicator);
   --color-status-safe: var(--status-safe);
   --color-status-watch: var(--status-watch);
   --color-status-alert: var(--status-alert);
@@ -1462,5 +1476,104 @@
   .position-relative {
     position: relative;
     z-index: 1;
+  }
+}
+
+/* ---- Backdrop: campus photo, logo watermarks, tiles -------------- *
+ * Stack order lives in shared/components/layout/school-background.tsx. Every
+ * layer is fixed, z-0, pointer-events none. Flat colours only - no gradients.
+ * Motion is transform/opacity only and is switched off for reduced motion. */
+@layer components {
+  .live-dot--chrome {
+    background: var(--chrome-indicator);
+  }
+
+  .live-dot--chrome::after {
+    border-color: var(--chrome-indicator);
+  }
+
+  .ke-backdrop {
+    /* Veil: opacity of the page-background layer painted over the photo. */
+    --ke-veil: 0.64;
+    --ke-mark-alpha: 0.1;
+  }
+
+  .ke-backdrop[data-backdrop="workspace"] {
+    --ke-veil: 0.7;
+  }
+
+  .dark .ke-backdrop {
+    --ke-veil: 0.72;
+    --ke-mark-alpha: 0.075;
+  }
+
+  .dark .ke-backdrop[data-backdrop="workspace"] {
+    --ke-veil: 0.78;
+  }
+
+  .ke-backdrop__veil {
+    opacity: var(--ke-veil);
+  }
+
+  .ke-mark {
+    position: absolute;
+    display: block;
+    width: var(--s);
+    height: auto;
+    max-width: none;
+    opacity: var(--ke-mark-alpha);
+    user-select: none;
+  }
+
+  /* Three marks, three different edges: WCC top-left, Knowing Eye right edge,
+     LCC bottom-right. Sizes are 40-60 vmin on desktop, floored for phones. */
+  .ke-mark--wcc {
+    --s: clamp(17rem, 46vmin, 38rem);
+    left: calc(var(--s) * -0.18);
+    top: calc(var(--s) * -0.12);
+  }
+
+  .ke-mark--eye {
+    --s: clamp(15rem, 42vmin, 34rem);
+    right: calc(var(--s) * -0.22);
+    top: 24vh;
+  }
+
+  .ke-mark--lcc {
+    --s: clamp(19rem, 58vmin, 46rem);
+    right: calc(var(--s) * -0.14);
+    bottom: calc(var(--s) * -0.16);
+  }
+
+  /* Workspaces: the floating sidebar covers the left 17rem, so keep the WCC
+     mark just right of it. */
+  @media (min-width: 1024px) {
+    .ke-backdrop[data-backdrop="workspace"] .ke-mark--wcc {
+      left: calc(17rem - var(--s) * 0.2);
+    }
+  }
+
+  @keyframes ke-drift {
+    from {
+      transform: translate3d(0, 0, 0);
+    }
+    to {
+      transform: translate3d(1.4vmin, -1.1vmin, 0);
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .ke-mark {
+      animation: ke-drift 96s ease-in-out infinite alternate;
+    }
+
+    .ke-mark--eye {
+      animation-duration: 120s;
+      animation-direction: alternate-reverse;
+    }
+
+    .ke-mark--lcc {
+      animation-duration: 108s;
+    }
   }
 }

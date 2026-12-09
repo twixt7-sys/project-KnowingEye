@@ -14,7 +14,7 @@ import { Drawer, DrawerContent, DrawerTitle } from "../ui/drawer";
 import { cn } from "../ui/utils";
 import { BottomNav } from "./bottom-nav";
 import { Logo } from "./logo";
-import { NAV_ACTIVE_SPRING, navAccentKeyForPath, navAccentVars } from "./nav-accent";
+import { NAV_ACTIVE_SPRING } from "./nav-accent";
 import { SchoolBackground } from "./school-background";
 import { WorkspaceTopBar } from "./top-bar";
 
@@ -93,7 +93,7 @@ export function WorkspaceLayout({ role, variant = "default", children }: Workspa
         className={cn(
           "flex h-full flex-col overflow-hidden bg-sidebar text-sidebar-foreground",
           floating
-            ? "rounded-2xl border border-sidebar-border shadow-lg"
+            ? "rounded-2xl border border-sidebar-border shadow-xl"
             : "border-r border-sidebar-border",
         )}
       >
@@ -103,13 +103,13 @@ export function WorkspaceLayout({ role, variant = "default", children }: Workspa
             isCollapsed && "justify-center px-2",
           )}
         >
-          <Logo className="h-8 w-8 shrink-0 text-sidebar-primary" />
+          <Logo className="h-8 w-8 shrink-0" />
           {!isCollapsed && (
             <div className="min-w-0">
               <p className="truncate font-serif text-[0.9375rem] font-semibold leading-tight tracking-tight">
                 {brand.appName}
               </p>
-              <p className="truncate font-mono text-[0.625rem] uppercase tracking-[0.14em] text-sidebar-foreground/75">
+              <p className="truncate font-mono text-[0.625rem] uppercase tracking-[0.14em] text-chrome-muted">
                 {meta.subtitle}
               </p>
             </div>
@@ -118,7 +118,7 @@ export function WorkspaceLayout({ role, variant = "default", children }: Workspa
 
         <nav className="min-h-0 flex-1 space-y-1 overflow-y-auto p-2">
           {!isCollapsed && (
-            <p className="mb-2 px-3 pt-1 font-mono text-[0.625rem] font-medium uppercase tracking-[0.18em] text-sidebar-foreground/75">
+            <p className="mb-2 px-3 pt-1 font-mono text-[0.625rem] font-medium uppercase tracking-[0.18em] text-chrome-muted">
               {meta.title}
             </p>
           )}
@@ -131,13 +131,12 @@ export function WorkspaceLayout({ role, variant = "default", children }: Workspa
                 onClick={() => setMobileOpen(false)}
                 title={isCollapsed ? item.label : undefined}
                 aria-current={active ? "page" : undefined}
-                style={navAccentVars(navAccentKeyForPath(item.path))}
                 className={cn(
-                  "group relative flex items-center gap-3 rounded-xl px-2 py-2 text-sm outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring",
+                  "group relative flex items-center gap-3 rounded-xl px-2 py-2 text-sm outline-none transition-colors focus-visible:ring-2 focus-visible:ring-sidebar-ring",
                   isCollapsed && "justify-center",
                   active
                     ? "text-sidebar-accent-foreground"
-                    : "text-sidebar-foreground/70 hover:bg-sidebar-accent/60 hover:text-sidebar-foreground",
+                    : "text-chrome-muted hover:bg-chrome-hover hover:text-chrome-foreground",
                 )}
               >
                 {active && (
@@ -146,12 +145,23 @@ export function WorkspaceLayout({ role, variant = "default", children }: Workspa
                     aria-hidden
                     transition={reduceMotion ? { duration: 0 } : NAV_ACTIVE_SPRING}
                     className="absolute inset-0 rounded-xl bg-sidebar-accent"
-                  />
+                  >
+                    <span
+                      className={cn(
+                        "absolute rounded-full bg-chrome-indicator",
+                        isCollapsed
+                          ? "bottom-1 left-1/2 h-0.5 w-4 -translate-x-1/2"
+                          : "left-0 top-1/2 h-5 w-[3px] -translate-y-1/2",
+                      )}
+                    />
+                  </motion.span>
                 )}
                 <span
                   className={cn(
                     "relative z-10 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg transition-colors",
-                    active ? "module-accent-solid" : "module-accent-soft module-accent-text",
+                    active
+                      ? "bg-white/20 text-chrome-foreground"
+                      : "bg-white/10 text-chrome-foreground",
                   )}
                 >
                   <item.icon weight={active ? "bold" : "regular"} className="h-4 w-4" />
@@ -173,7 +183,7 @@ export function WorkspaceLayout({ role, variant = "default", children }: Workspa
 
         <div className="mt-auto shrink-0 p-3">
           {!isCollapsed && user && (
-            <div className="mb-3 flex items-center gap-2.5 rounded-2xl border border-sidebar-border/70 bg-sidebar-accent/40 px-2.5 py-2">
+            <div className="mb-3 flex items-center gap-2.5 rounded-2xl border border-sidebar-border bg-chrome-hover px-2.5 py-2">
               <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-sidebar-primary font-serif text-sm font-semibold text-sidebar-primary-foreground">
                 {(user.username?.[0] ?? "?").toUpperCase()}
               </span>
@@ -181,21 +191,21 @@ export function WorkspaceLayout({ role, variant = "default", children }: Workspa
                 <span className="block truncate text-sm font-medium leading-tight">
                   {user.username}
                 </span>
-                <span className="block truncate font-mono text-[0.625rem] uppercase tracking-[0.12em] text-sidebar-foreground/75">
+                <span className="block truncate font-mono text-[0.625rem] uppercase tracking-[0.12em] text-chrome-muted">
                   {user.role}
                 </span>
               </span>
             </div>
           )}
           <div className={cn("flex gap-2", isCollapsed ? "flex-col items-center" : "")}>
-            <ThemeToggle className="!rounded-full" />
+            <ThemeToggle className="!rounded-full !border-sidebar-border !bg-chrome-hover !text-chrome-foreground hover:!bg-chrome-active" />
             <motion.button
               type="button"
               whileTap={reduceMotion ? undefined : { scale: 0.96 }}
               onClick={handleLogout}
               title="Sign out"
               className={cn(
-                "inline-flex items-center justify-center gap-2 rounded-full border border-sidebar-border px-3 py-2 text-sm text-sidebar-foreground/80 transition-colors hover:bg-sidebar-accent hover:text-sidebar-foreground",
+                "inline-flex items-center justify-center gap-2 rounded-full border border-sidebar-border px-3 py-2 text-sm text-chrome-foreground transition-colors hover:bg-chrome-hover hover:text-chrome-foreground",
                 isCollapsed ? "w-full" : "flex-1",
               )}
             >
