@@ -57,7 +57,7 @@ export function AboutPage() {
       {/* Hero */}
       <motion.header
         {...safe(pageEnter)}
-        className="relative mx-auto mb-12 max-w-3xl overflow-hidden rounded-3xl border border-border/60 bg-card/90 px-5 py-10 text-center shadow-lg backdrop-blur-md sm:mb-16 sm:px-10 sm:py-12"
+        className="relative mx-auto mb-12 max-w-3xl overflow-hidden rounded-3xl border border-border/60 bg-card/90 px-5 py-10 text-center shadow-lg sm:mb-16 sm:px-10 sm:py-12"
       >
         <HeroBlobs />
         <div className="relative">
@@ -164,7 +164,7 @@ export function AboutPage() {
               key={member.name}
               {...safe(cardEnterAt(i))}
               whileHover={reduced ? undefined : { y: -4 }}
-              className="relative rounded-3xl border border-border/60 bg-card/90 p-6 pt-7 text-center shadow-sm backdrop-blur-sm transition-shadow hover:shadow-lg"
+              className="relative rounded-3xl border border-border/60 bg-card/90 p-6 pt-7 text-center shadow-sm transition-shadow hover:shadow-lg"
             >
               <span
                 className="absolute left-4 top-3 font-mono text-xs tracking-[0.14em] text-muted-foreground"

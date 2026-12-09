@@ -52,7 +52,7 @@ export function Header() {
   };
 
   return (
-    <header className="public-header fixed inset-x-0 top-0 z-50 w-full border-0! bg-transparent! text-foreground! shadow-none! backdrop-blur-none">
+    <header className="public-header fixed inset-x-0 top-0 z-50 w-full border-0! bg-transparent! text-foreground! shadow-none!">
       <nav className="relative mx-auto max-w-7xl px-3 pt-[max(0.5rem,env(safe-area-inset-top))] sm:px-4 lg:px-6">
         <div className="flex items-center justify-between gap-2">
           <Link

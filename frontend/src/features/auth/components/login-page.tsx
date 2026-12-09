@@ -126,7 +126,7 @@ export function LoginPage() {
       <aside className="relative hidden w-[44%] max-w-xl shrink-0 p-4 lg:flex xl:p-6">
         <motion.div
           {...safe(pageEnter)}
-          className="relative flex w-full flex-col justify-between overflow-hidden rounded-3xl border border-border/60 bg-gradient-to-br from-primary/15 via-card/80 to-secondary/15 p-9 shadow-lg backdrop-blur-md xl:p-12"
+          className="relative flex w-full flex-col justify-between overflow-hidden rounded-3xl border border-border/60 bg-gradient-to-br from-primary/15 via-card/80 to-secondary/15 p-9 shadow-lg xl:p-12"
         >
           <HeroBlobs />
           <Logo
@@ -177,7 +177,7 @@ export function LoginPage() {
           </div>
 
           {/* The campus photo sits behind this column: keep the heading on a translucent chip so it stays readable. */}
-          <div className="mx-auto mb-6 w-fit max-w-full rounded-2xl border border-border/50 bg-card/85 px-6 py-4 text-center shadow-sm backdrop-blur-md">
+          <div className="mx-auto mb-6 w-fit max-w-full rounded-2xl border border-border/50 bg-card/85 px-6 py-4 text-center shadow-sm">
             <p className="font-mono text-[0.6875rem] font-medium uppercase tracking-[0.18em] text-primary">
               {brand.departmentName}
             </p>
@@ -446,7 +446,7 @@ export function LoginPage() {
           <div className="mt-6 text-center">
             <Link
               to="/"
-              className="inline-block rounded-full border border-border/50 bg-card/85 px-4 py-1.5 font-mono text-xs uppercase tracking-[0.1em] text-foreground shadow-sm backdrop-blur-md transition-colors hover:text-primary"
+              className="inline-block rounded-full border border-border/50 bg-card/85 px-4 py-1.5 font-mono text-xs uppercase tracking-[0.1em] text-foreground shadow-sm transition-colors hover:text-primary"
             >
               ← Back to home
             </Link>

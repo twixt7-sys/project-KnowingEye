@@ -1,7 +1,6 @@
 import { cn } from "../ui/utils";
 import { AppBackground } from "./app-background";
 import { CampusPhoto, LogoWatermarks } from "./campus-backdrop";
-import { TileBackdrop } from "./tile-backdrop";
 
 type SchoolBackgroundProps = {
   /** Public/auth pages vs signed-in workspaces (workspaces get a stronger veil). */
@@ -21,7 +20,7 @@ type SchoolBackgroundProps = {
  *   3. a flat veil in the page background colour (the same theme layer at
  *      reduced opacity, so a chosen pattern still reads through)
  *   4. three big faded logo watermarks (LCC, WCC, Knowing Eye)
- *   5. a grid of rounded tiles that light up under the pointer
+ * Everything here is static: no canvas, no rAF loop, no pointer listeners.
  * Only mounted by layouts that use it; the exam-taking focus and preview
  * layouts never render it. No gradients anywhere in this stack.
  */
@@ -36,7 +35,6 @@ export function SchoolBackground({ variant = "public", className }: SchoolBackgr
       <CampusPhoto />
       <AppBackground className="ke-backdrop__veil" />
       <LogoWatermarks />
-      <TileBackdrop />
     </div>
   );
 }

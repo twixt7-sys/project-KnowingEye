@@ -34,9 +34,6 @@
   --surface-tint-strong: color-mix(in srgb, var(--primary) 9%, var(--card));
   --grid-bg: var(--background);
 
-  /* Backdrop effect colours (flat, from tokens; see school-background.tsx). */
-  --backdrop-tile-rest: var(--foreground);
-  --backdrop-tile-lit: var(--primary);
   --grid-line-color: color-mix(in srgb, var(--primary) 9%, transparent);
   --grid-radial-gradient: radial-gradient(
     circle at 85% 8%,
@@ -468,7 +465,7 @@
 
 /* Translucent floating surface: nav clusters, FABs, popover chrome. */
 @utility float-surface {
-  @apply bg-card/90 shadow-lg backdrop-blur-md;
+  @apply bg-card/90 shadow-lg;
 }
 
 /* Module-accent utilities: point --module-accent(-fg/-text) at one palette
@@ -874,8 +871,6 @@
     background: color-mix(in srgb, var(--card) 86%, transparent);
     color: var(--foreground);
     box-shadow: 0 6px 24px -14px color-mix(in srgb, var(--foreground) 28%, transparent);
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
   }
 
   .public-header-brand {
@@ -1335,7 +1330,6 @@
     top: 0;
     z-index: 10;
     background: color-mix(in srgb, var(--muted) 55%, var(--card));
-    backdrop-filter: blur(8px);
   }
 
   .data-table th {
@@ -1479,10 +1473,10 @@
   }
 }
 
-/* ---- Backdrop: campus photo, logo watermarks, tiles -------------- *
+/* ---- Backdrop: campus photo and logo watermarks ------------------ *
  * Stack order lives in shared/components/layout/school-background.tsx. Every
  * layer is fixed, z-0, pointer-events none. Flat colours only - no gradients.
- * Motion is transform/opacity only and is switched off for reduced motion. */
+ * Everything is static (no animation, no filters) so scrolling stays cheap. */
 @layer components {
   .live-dot--chrome {
     background: var(--chrome-indicator);
@@ -1550,30 +1544,6 @@
   @media (min-width: 1024px) {
     .ke-backdrop[data-backdrop="workspace"] .ke-mark--wcc {
       left: calc(17rem - var(--s) * 0.2);
-    }
-  }
-
-  @keyframes ke-drift {
-    from {
-      transform: translate3d(0, 0, 0);
-    }
-    to {
-      transform: translate3d(1.4vmin, -1.1vmin, 0);
-    }
-  }
-
-  @media (prefers-reduced-motion: no-preference) {
-    .ke-mark {
-      animation: ke-drift 96s ease-in-out infinite alternate;
-    }
-
-    .ke-mark--eye {
-      animation-duration: 120s;
-      animation-direction: alternate-reverse;
-    }
-
-    .ke-mark--lcc {
-      animation-duration: 108s;
     }
   }
 }

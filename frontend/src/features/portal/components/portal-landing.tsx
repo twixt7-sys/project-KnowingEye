@@ -48,7 +48,7 @@ export function PortalLanding({
     >
       <motion.div
         {...safe(pageEnter)}
-        className="relative overflow-hidden rounded-3xl border border-border/60 bg-card/90 shadow-lg backdrop-blur-md"
+        className="relative overflow-hidden rounded-3xl border border-border/60 bg-card/90 shadow-lg"
       >
         <HeroBlobs />
         <div className="relative grid lg:grid-cols-[1.15fr_1fr]">

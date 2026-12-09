@@ -177,7 +177,7 @@ export function FeaturesPage() {
       {/* Hero */}
       <motion.header
         {...safe(pageEnter)}
-        className="relative mx-auto mb-12 max-w-3xl overflow-hidden rounded-3xl border border-border/60 bg-card/90 px-5 py-10 text-center shadow-lg backdrop-blur-md sm:mb-16 sm:px-10 sm:py-12"
+        className="relative mx-auto mb-12 max-w-3xl overflow-hidden rounded-3xl border border-border/60 bg-card/90 px-5 py-10 text-center shadow-lg sm:mb-16 sm:px-10 sm:py-12"
       >
         <HeroBlobs />
         <div className="relative">
@@ -226,7 +226,7 @@ export function FeaturesPage() {
             <motion.div
               key={tech.name}
               {...safe(cardEnterAt(i))}
-              className="relative rounded-3xl border border-border/60 bg-card/90 p-5 shadow-sm backdrop-blur-sm sm:p-6"
+              className="relative rounded-3xl border border-border/60 bg-card/90 p-5 shadow-sm sm:p-6"
             >
               <span
                 className="absolute right-5 top-5 font-mono text-xs tracking-[0.14em] text-muted-foreground"
@@ -319,7 +319,7 @@ export function FeaturesPage() {
             <motion.div
               key={metric.label}
               {...safe(cardEnterAt(i))}
-              className="rounded-3xl border border-border/60 bg-card/90 p-7 text-center shadow-sm backdrop-blur-sm"
+              className="rounded-3xl border border-border/60 bg-card/90 p-7 text-center shadow-sm"
             >
               <p className="font-mono text-4xl font-medium tabular-nums tracking-tight text-primary">
                 {metric.value}

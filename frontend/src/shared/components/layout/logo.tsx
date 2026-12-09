@@ -61,8 +61,9 @@ export function Logo({ className = "w-10 h-10" }: { className?: string }) {
 export function InstitutionLogo({ className = "w-10 h-10" }: { className?: string }) {
   return (
     <img
-      src={brand.institutionLogo}
+      src={brand.institutionLogoLite}
       alt={`${brand.institutionName} logo`}
+      decoding="async"
       className={`object-contain ${className}`}
     />
   );
@@ -75,8 +76,9 @@ export function InstitutionLogo({ className = "w-10 h-10" }: { className?: strin
 export function DepartmentLogo({ className = "w-10 h-10" }: { className?: string }) {
   return (
     <img
-      src={brand.departmentLogo}
+      src={brand.departmentLogoLite}
       alt={`${brand.departmentName} logo`}
+      decoding="async"
       className={`object-contain ${className}`}
     />
   );

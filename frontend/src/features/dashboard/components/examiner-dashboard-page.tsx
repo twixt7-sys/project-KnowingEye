@@ -231,11 +231,11 @@ export function ExaminerDashboardPage() {
       >
         <div
           aria-hidden
-          className="pointer-events-none absolute -left-12 -top-12 h-44 w-44 rounded-full bg-primary/10 blur-3xl"
+          className="pointer-events-none absolute -left-12 -top-12 h-44 w-44 rounded-full bg-[radial-gradient(closest-side,color-mix(in_srgb,var(--primary)_14%,transparent),transparent)]"
         />
         <div
           aria-hidden
-          className="pointer-events-none absolute -bottom-16 -right-12 h-40 w-40 rounded-full bg-secondary/10 blur-3xl"
+          className="pointer-events-none absolute -bottom-16 -right-12 h-40 w-40 rounded-full bg-[radial-gradient(closest-side,color-mix(in_srgb,var(--secondary)_14%,transparent),transparent)]"
         />
         <div className="relative flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
           <div className="min-w-0">
