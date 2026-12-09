@@ -132,3 +132,25 @@ describe("useMonitoring - when the session is taken away", () => {
     expect(trackStop).not.toHaveBeenCalled();
   });
 });
+
+describe("useMonitoring - video element lifecycle", () => {
+  it("re-attaches the camera stream when the dock mounts a fresh <video>", async () => {
+    const { result, rerender } = await goLive({ sessionId: "s1" });
+
+    const first = document.createElement("video");
+    first.play = vi.fn().mockResolvedValue(undefined);
+    result.current.videoRef.current = first;
+    rerender();
+    const stream = first.srcObject;
+    expect(stream).toBeTruthy();
+
+    // The dock moves (inline <-> floating): React mounts a new element with no stream.
+    const second = document.createElement("video");
+    second.play = vi.fn().mockResolvedValue(undefined);
+    result.current.videoRef.current = second;
+    expect(second.srcObject).toBeFalsy();
+    rerender();
+
+    expect(second.srcObject).toBe(stream);
+  });
+});

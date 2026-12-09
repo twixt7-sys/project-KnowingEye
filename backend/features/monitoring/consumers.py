@@ -201,9 +201,15 @@ class MonitoringConsumer(AsyncJsonWebsocketConsumer):
         # shares ONE thread, so inference used to queue behind every other
         # session's DB work (and block it in turn). Decode + inference touch no
         # DB, so they run on the general worker pool instead.
-        frame, analysis = await sync_to_async(_decode_and_analyze, thread_sensitive=False)(
-            content.get("image") or "", str(self.session_id)
-        )
+        from ai.frame_utils import FrameDecoderUnavailable
+
+        try:
+            frame, analysis = await sync_to_async(_decode_and_analyze, thread_sensitive=False)(
+                content.get("image") or "", str(self.session_id)
+            )
+        except FrameDecoderUnavailable as exc:
+            await self.send_json({"type": "error", "message": str(exc)})
+            return
         if frame is None:
             await self.send_json({"type": "error", "message": "invalid image"})
             return
@@ -311,7 +317,7 @@ class MonitoringConsumer(AsyncJsonWebsocketConsumer):
         import logging
 
         from ai.adapter import enroll_reference
-        from ai.frame_utils import decode_base64_image
+        from ai.frame_utils import FrameDecoderUnavailable, decode_base64_image
 
         log = logging.getLogger("knowing_eye.monitoring.consumers")
         images = content.get("images") if isinstance(content.get("images"), list) else []
@@ -321,7 +327,11 @@ class MonitoringConsumer(AsyncJsonWebsocketConsumer):
         def _decode_all() -> list:
             return [f for f in (decode_base64_image(img or "") for img in images[:5]) if f is not None]
 
-        frames = await database_sync_to_async(_decode_all)()
+        try:
+            frames = await database_sync_to_async(_decode_all)()
+        except FrameDecoderUnavailable as exc:
+            await self.send_json({"type": "enroll_result", "ok": False, "enrolled": False, "message": str(exc)})
+            return
         if not frames:
             await self.send_json({"type": "enroll_result", "ok": False, "message": "invalid image"})
             return

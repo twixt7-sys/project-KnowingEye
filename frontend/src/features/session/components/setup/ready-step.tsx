@@ -17,8 +17,8 @@ export function ReadyStep({
 }: ReadyStepProps) {
   return (
     <div className="pt-2 border-t border-border space-y-3">
-      <p className="text-sm text-primary flex items-center gap-2">
-        <Sparkles className="w-4 h-4" />
+      <p className="flex items-center gap-2 rounded-xl bg-status-safe/10 px-3 py-2 text-sm text-status-safe ring-1 ring-status-safe/25">
+        <Sparkles className="w-4 h-4 shrink-0" />
         Identity verified — you are cleared to start.
       </p>
       <Button

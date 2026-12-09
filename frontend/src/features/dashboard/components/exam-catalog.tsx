@@ -15,6 +15,7 @@ import {
   Trash2,
 } from "@/shared/icons";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { motion } from "motion/react";
 import { useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router";
 
@@ -37,7 +38,9 @@ import { EmptyState } from "@/shared/components/patterns/empty-state";
 import { FilterBar } from "@/shared/components/patterns/filter-bar";
 import { LoadingState } from "@/shared/components/patterns/loading-state";
 import { Button } from "@/shared/components/ui/button";
+import { cn } from "@/shared/components/ui/utils";
 import { useDebounce } from "@/shared/hooks/use-debounce";
+import { cardEnterAt, useMotionSafe } from "@/shared/lib/motion";
 import { withProcessing } from "@/shared/lib/processing";
 
 /** Which slice of the catalog a page shows: everything still in use, or the archive. */
@@ -108,15 +111,9 @@ type ExamCatalogProps = {
  * Shared by the active-exams dashboard and the archive page so both behave the
  * same and only differ in which exams they list.
  */
-export function ExamCatalog({
-  view,
-  exams,
-  loading,
-  error,
-  onRetry,
-  onCreate,
-}: ExamCatalogProps) {
+export function ExamCatalog({ view, exams, loading, error, onRetry, onCreate }: ExamCatalogProps) {
   const navigate = useNavigate();
+  const { safe } = useMotionSafe();
   const confirm = useConfirm();
   const queryClient = useQueryClient();
   const canPreviewExam = useCanPreviewExam();
@@ -240,6 +237,7 @@ export function ExamCatalog({
   return (
     <SectionPanel
       fill
+      accent="exams"
       title={copy.title}
       description={copy.description}
       actionHref={view === "active" ? "/examiner/archived" : "/examiner"}
@@ -266,30 +264,36 @@ export function ExamCatalog({
           />
           {categories.length > 0 && (
             <div className="flex flex-wrap gap-1.5">
-              <button
-                type="button"
-                onClick={() => setCategoryFilter("all")}
-                className={`filter-chip ${categoryFilter === "all" ? "filter-chip--active" : ""}`}
-              >
-                all categories
-              </button>
-              {categories.map((c) => (
-                <button
-                  key={c.id}
-                  type="button"
-                  onClick={() => setCategoryFilter(String(c.id))}
-                  className={`filter-chip ${categoryFilter === String(c.id) ? "filter-chip--active" : ""}`}
-                >
-                  {c.name}
-                </button>
-              ))}
+              {[
+                { id: "all", name: "all categories" },
+                ...categories.map((c) => ({ id: String(c.id), name: c.name })),
+              ].map((c) => {
+                const active = categoryFilter === c.id;
+                return (
+                  <button
+                    key={c.id}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => setCategoryFilter(c.id)}
+                    className={cn(
+                      "rounded-full px-3 py-1 text-xs font-semibold transition-all active:scale-95 motion-reduce:transition-none motion-reduce:active:scale-100 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50",
+                      "border",
+                      active
+                        ? "border-transparent bg-primary text-primary-foreground shadow-md shadow-primary/25"
+                        : "border-border/50 bg-muted/60 text-muted-foreground hover:bg-muted hover:text-foreground",
+                    )}
+                  >
+                    {c.name}
+                  </button>
+                );
+              })}
             </div>
           )}
         </div>
       }
     >
       {banner && (
-        <div className="m-4 mb-0 rounded-lg border border-destructive/30 bg-destructive/5 px-4 py-2.5 text-sm text-destructive">
+        <div className="m-4 mb-0 rounded-xl border border-destructive/30 bg-destructive/5 px-4 py-2.5 text-sm text-destructive">
           {banner}
         </div>
       )}
@@ -341,20 +345,24 @@ export function ExamCatalog({
       ) : (
         <div className="min-h-0 flex-1 overflow-y-auto p-4">
           <div className="grid content-start gap-3 sm:grid-cols-2">
-            {filteredExams.map((exam) => (
-              <article key={exam.id} className="surface-panel-interactive flex flex-col p-4">
-                <div className="flex items-center justify-between gap-2">
-                  <p className="truncate font-mono text-[0.6875rem] tracking-[0.06em] text-primary">
+            {filteredExams.map((exam, index) => (
+              <motion.article
+                key={exam.id}
+                {...safe(cardEnterAt(Math.min(index, 8)))}
+                className="flex min-w-0 flex-col rounded-xl bg-card p-4 shadow-sm ring-1 ring-border/50 transition-shadow duration-200 hover:shadow-md motion-reduce:transition-none"
+              >
+                <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1.5">
+                  <p className="shrink-0 font-mono text-[0.6875rem] tracking-[0.06em] text-primary">
                     {exam.exam_code ?? "UNCODED"}
                   </p>
-                  <div className="flex items-center gap-1.5">
+                  <div className="flex flex-wrap items-center gap-1.5">
                     {exam.status === "draft" && <ApprovalPill status={exam.approval_status} />}
                     <ScheduleStatePill state={exam.schedule_state} />
                     <StatusPill status={exam.status} />
                   </div>
                 </div>
 
-                <h3 className="mt-2 line-clamp-2 font-serif text-[1.0625rem] font-semibold leading-snug tracking-tight">
+                <h3 className="mt-2 line-clamp-2 font-serif text-[1.0625rem] font-bold leading-snug tracking-tight">
                   {exam.title}
                 </h3>
 
@@ -366,8 +374,8 @@ export function ExamCatalog({
                   {exam.total_questions} questions · {exam.duration_minutes} min
                 </p>
 
-                <div className="mt-4 flex items-center justify-between gap-2 border-t border-border/60 pt-3">
-                  <div className="flex items-center gap-0.5">
+                <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-border/50 pt-3">
+                  <div className="flex flex-wrap items-center gap-0.5">
                     {exam.status === "draft" && (
                       <IconAction
                         label="Publish"
@@ -425,7 +433,7 @@ export function ExamCatalog({
                     </Link>
                   </Button>
                 </div>
-              </article>
+              </motion.article>
             ))}
           </div>
         </div>
@@ -437,7 +445,7 @@ export function ExamCatalog({
 function StatusPill({ status }: { status: string }) {
   const styles: Record<string, string> = {
     active: "bg-status-safe/12 text-status-safe",
-    draft: "bg-chart-5/12 text-chart-5",
+    draft: "bg-foreground/8 text-foreground ring-1 ring-inset ring-border",
     archived: "bg-muted text-muted-foreground",
   };
   const labels: Record<string, string> = { active: "published" };

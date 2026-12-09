@@ -22,9 +22,9 @@ export function ExamPausedOverlay({ reason, secondsRemaining }: ExamPausedOverla
         <div
           aria-live="polite"
           aria-atomic="true"
-          className="w-full max-w-lg rounded-2xl border border-border bg-card p-8 text-center shadow-sm"
+          className="w-full max-w-lg rounded-2xl bg-card p-6 text-center shadow-sm ring-1 ring-border/50 sm:p-8"
         >
-          <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-status-watch/12 text-status-watch">
+          <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-status-watch/12 text-status-watch">
             <Pause className="h-8 w-8" weight="fill" />
           </div>
           <h2 className="mb-2 text-2xl font-semibold">Exam paused</h2>
@@ -34,7 +34,7 @@ export function ExamPausedOverlay({ reason, secondsRemaining }: ExamPausedOverla
           </p>
 
           {reason && (
-            <div className="mt-5 rounded-lg bg-accent/50 p-4 text-left text-sm">
+            <div className="mt-5 rounded-xl bg-muted/50 p-4 text-left text-sm ring-1 ring-border/40">
               <p className="text-muted-foreground">Note from your proctor</p>
               <p className="mt-1 whitespace-pre-wrap break-words font-medium">{reason}</p>
             </div>

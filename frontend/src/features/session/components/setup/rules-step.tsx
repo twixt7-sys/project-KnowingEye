@@ -49,7 +49,7 @@ export function RulesStep({
       : [...UNMONITORED_RULES, `Duration: ${exam.duration_minutes} minutes.`];
 
   return (
-    <Card className="border-border bg-card/70 backdrop-blur shadow-2xl">
+    <Card>
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
           <ShieldCheck className="w-5 h-5 text-primary" />
@@ -70,7 +70,7 @@ export function RulesStep({
             {rules.map((text) => (
               <li
                 key={text}
-                className="flex items-start gap-2 rounded-md border border-border bg-muted/40 px-3 py-2.5 text-foreground"
+                className="flex items-start gap-2 rounded-xl bg-muted/40 px-3 py-2.5 text-foreground ring-1 ring-border/40"
               >
                 <CheckCircle2 className="w-4 h-4 text-primary shrink-0 mt-0.5" />
                 {text}

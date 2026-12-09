@@ -8,6 +8,7 @@ import {
   PlayCircle,
   SearchX,
 } from "@/shared/icons";
+import { motion } from "motion/react";
 import { useMemo, useState } from "react";
 
 import type { Exam } from "@/core/config/api";
@@ -29,6 +30,7 @@ import { LoadingState } from "@/shared/components/patterns/loading-state";
 import { Button } from "@/shared/components/ui/button";
 import { useDebounce } from "@/shared/hooks/use-debounce";
 import { usePagination } from "@/shared/hooks/use-pagination";
+import { cardEnterAt, useMotionSafe } from "@/shared/lib/motion";
 
 // Cards sit 2-3 across, so page in multiples of 6 to avoid a ragged last row.
 const PAGE_SIZES = [6, 12, 24] as const;
@@ -55,6 +57,7 @@ export function StudentAvailableExams({
   error,
   onStart,
 }: StudentAvailableExamsProps) {
+  const { safe } = useMotionSafe();
   const [search, setSearch] = useState("");
   const [proctoring, setProctoring] = useState<ProctoringFilter>("all");
   const [sort, setSort] = useState(DEFAULT_AVAILABLE_SORT);
@@ -146,21 +149,18 @@ export function StudentAvailableExams({
         )
       ) : (
         <div className="grid gap-4 p-4 md:grid-cols-2 xl:grid-cols-3">
-          {cards.map((exam) => (
-            <article
+          {cards.map((exam, i) => (
+            <motion.article
               key={exam.id}
-              className="surface-panel-interactive relative flex flex-col overflow-hidden p-5"
+              {...safe(cardEnterAt(i))}
+              className="relative flex flex-col overflow-hidden rounded-2xl bg-card p-5 shadow-sm ring-1 ring-border/50 transition-shadow duration-200 hover:shadow-md motion-reduce:transition-none"
             >
-              <span
-                className="absolute inset-x-0 top-0 h-[2.5px] bg-gradient-to-r from-secondary via-secondary/60 to-transparent"
-                aria-hidden
-              />
               <div className="flex items-center justify-between gap-2">
-                <p className="truncate font-mono text-[0.6875rem] tracking-[0.06em] text-secondary">
+                <p className="module-accent-soft module-accent-text min-w-0 truncate rounded-md px-1.5 py-0.5 font-mono text-[0.6875rem] tracking-[0.06em]">
                   {exam.course}
                 </p>
                 <span
-                  className={`inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 font-mono text-[0.625rem] uppercase tracking-[0.1em] ${
+                  className={`inline-flex shrink-0 items-center gap-1 rounded-md px-1.5 py-0.5 font-mono text-[0.625rem] uppercase tracking-[0.1em] ${
                     exam.monitoringEnabled
                       ? "bg-primary/10 text-primary"
                       : "bg-muted text-muted-foreground"
@@ -178,7 +178,7 @@ export function StudentAvailableExams({
                 </span>
               </div>
 
-              <h3 className="mt-2.5 line-clamp-2 font-serif text-lg font-semibold leading-snug tracking-tight">
+              <h3 className="mt-3 line-clamp-2 text-lg font-semibold leading-snug tracking-tight">
                 {exam.title}
               </h3>
               {exam.author && (
@@ -199,7 +199,7 @@ export function StudentAvailableExams({
               </div>
 
               {(exam.attemptsLabel || exam.extraTime) && (
-                <div className="mt-2 space-y-0.5">
+                <div className="mb-4 mt-2 space-y-0.5">
                   {exam.attemptsLabel && (
                     <p className="text-xs font-medium text-secondary">{exam.attemptsLabel}</p>
                   )}
@@ -207,11 +207,11 @@ export function StudentAvailableExams({
                 </div>
               )}
 
-              <Button className="mt-5 w-full" onClick={() => onStart(exam)}>
+              <Button className="mt-auto w-full" onClick={() => onStart(exam)}>
                 <PlayCircle className="h-4 w-4" />
                 Start exam
               </Button>
-            </article>
+            </motion.article>
           ))}
         </div>
       )}

@@ -2,6 +2,9 @@ import type { ReactNode } from "react";
 
 import { Flag } from "@/shared/icons";
 
+import { Progress } from "@/shared/components/ui/progress";
+import { cn } from "@/shared/components/ui/utils";
+
 import type { ExamSection, Question } from "@/core/config/api";
 import type { SavedAnswer } from "@/features/session/hooks/use-exam-attempt";
 
@@ -69,9 +72,9 @@ export function QuestionNavigator({
 }: QuestionNavigatorProps) {
   const groups = groupBySections(questions, sections);
   return (
-    <div className={`sticky ${stickyTopClassName} space-y-6`}>
-      <div className="bg-card rounded-xl border border-border p-6">
-        <h3 className="font-semibold mb-4">Progress</h3>
+    <div className={`sticky ${stickyTopClassName} space-y-4`}>
+      <div className="rounded-2xl bg-card p-5 shadow-sm ring-1 ring-border/50">
+        <h3 className="mb-4 font-semibold">Progress</h3>
         <div className="mb-3">
           <div className="flex justify-between text-sm mb-2">
             <span className="text-muted-foreground">Answered</span>
@@ -79,12 +82,7 @@ export function QuestionNavigator({
               {answeredCount}/{questions.length}
             </span>
           </div>
-          <div className="h-2 bg-muted rounded-full overflow-hidden">
-            <div
-              className="h-full bg-primary transition-all duration-300"
-              style={{ width: `${progress}%` }}
-            />
-          </div>
+          <Progress value={progress} className="h-2 bg-muted" />
         </div>
         <div className="text-sm text-muted-foreground">
           {flaggedCount} question(s) flagged for review
@@ -100,7 +98,7 @@ export function QuestionNavigator({
 
       {belowProgress}
 
-      <div className="bg-card rounded-xl border border-border p-6 space-y-5">
+      <div className="space-y-5 rounded-2xl bg-card p-5 shadow-sm ring-1 ring-border/50">
         <h3 className="font-semibold">All Questions</h3>
         {groups.map((group) => {
           const groupAnswered = group.entries.filter(
@@ -110,7 +108,7 @@ export function QuestionNavigator({
             <div key={group.key}>
               {group.title && (
                 <div className="mb-2 flex items-baseline justify-between">
-                  <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+                  <p className="font-mono text-[0.6875rem] font-medium uppercase tracking-[0.12em] text-muted-foreground">
                     {group.title}
                   </p>
                   <p className="text-xs text-muted-foreground">
@@ -127,17 +125,18 @@ export function QuestionNavigator({
                       key={q.id}
                       type="button"
                       onClick={() => onSelectQuestion(index)}
-                      className={`aspect-square rounded-lg text-sm font-medium transition-all relative ${
+                      className={cn(
+                        "relative aspect-square rounded-xl text-sm font-medium outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring",
                         isActive
-                          ? "bg-primary text-primary-foreground ring-2 ring-primary ring-offset-2 ring-offset-background"
+                          ? "bg-primary text-primary-foreground ring-2 ring-primary ring-offset-2 ring-offset-card"
                           : isAnswered
                             ? "bg-primary/10 text-primary hover:bg-primary/20"
-                            : "bg-muted text-muted-foreground hover:bg-accent"
-                      }`}
+                            : "bg-muted text-muted-foreground hover:bg-accent",
+                      )}
                     >
                       {index + 1}
                       {answers[q.id]?.flagged_for_review && (
-                        <Flag className="w-3 h-3 absolute -top-1 -right-1 fill-accent-foreground text-accent-foreground" />
+                        <Flag className="absolute -right-1 -top-1 h-3 w-3 fill-status-watch text-status-watch" />
                       )}
                     </button>
                   );

@@ -1,26 +1,20 @@
+import { useTheme } from "@/core/theme";
 import { Moon, Sun } from "@/shared/icons";
-import { useEffect, useState } from "react";
-import { useTheme } from "next-themes";
 
 /**
- * Reads/writes theme through next-themes (`core/providers/theme-provider.tsx`)
- * instead of touching `<html>`'s class list directly - a previous version
- * did that independently, which fought the provider and defaulted every
- * first-time visitor to dark. See Directive Area 02 ("Tone & theme").
+ * Light/dark switch backed by the Knowing Eye theme engine
+ * (`core/theme/theme-context.tsx`), which owns the `dark` class on `<html>`.
+ * Do not toggle the class here directly - see Directive Area 02 ("Tone &
+ * theme").
  */
 export function ThemeToggle({ className = "" }: { className?: string }) {
-  const { resolvedTheme, setTheme } = useTheme();
-  // Avoid a hydration mismatch: resolvedTheme is undefined until mounted.
-  const [mounted, setMounted] = useState(false);
-  useEffect(() => setMounted(true), []);
-
-  const isDark = mounted && resolvedTheme === "dark";
-  const toggleTheme = () => setTheme(isDark ? "light" : "dark");
+  const { isDark, cycleThemeMode } = useTheme();
 
   return (
     <button
-      onClick={toggleTheme}
-      className={`rounded-md border border-border bg-card p-2 transition-colors hover:bg-accent ${className}`}
+      type="button"
+      onClick={cycleThemeMode}
+      className={`rounded-xl border border-border bg-card/90 p-2 shadow-sm backdrop-blur-md transition-colors hover:bg-accent ${className}`}
       aria-label="Toggle theme"
     >
       {isDark ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}

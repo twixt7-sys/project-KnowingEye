@@ -1,8 +1,14 @@
+import { motion } from "motion/react";
+
 import { ChevronLeft, ChevronRight, Flag, Loader2 } from "@/shared/icons";
 
 import type { Question, QuestionAttachment, QuestionOption } from "@/core/config/api";
 import type { SavedAnswer } from "@/features/session/hooks/use-exam-attempt";
+import { Button } from "@/shared/components/ui/button";
+import { Input } from "@/shared/components/ui/input";
 import { Textarea } from "@/shared/components/ui/textarea";
+import { cn } from "@/shared/components/ui/utils";
+import { useReducedMotion } from "@/shared/lib/motion";
 
 const TRUE_FALSE_FALLBACK: QuestionOption[] = [
   { text: "True", image: null },
@@ -44,13 +50,13 @@ function QuestionAnswerFields({
         <label className="text-sm font-medium text-muted-foreground" htmlFor={`answer-${question.id}`}>
           Your answer
         </label>
-        <input
+        <Input
           id={`answer-${question.id}`}
           type="text"
           value={value}
           onChange={(e) => onChange(e.target.value)}
           placeholder="Type your answer here…"
-          className="w-full rounded-lg border border-border bg-background px-4 py-3 text-base focus:outline-none focus:ring-2 focus:ring-primary/40"
+          className="h-12 px-4 text-base md:text-base"
         />
       </div>
     );
@@ -80,7 +86,7 @@ function QuestionAnswerFields({
   const options = choiceOptions(question);
   if (options.length === 0) {
     return (
-      <div className="rounded-lg border border-dashed border-border bg-muted/30 px-4 py-6 text-center text-sm text-muted-foreground">
+      <div className="rounded-2xl border border-dashed border-border bg-muted/30 px-4 py-6 text-center text-sm text-muted-foreground">
         This question has no answer choices configured. You can skip it or contact your instructor.
       </div>
     );
@@ -93,17 +99,19 @@ function QuestionAnswerFields({
           key={`${question.id}-${index}`}
           type="button"
           onClick={() => onChange(option.text)}
-          className={`w-full text-left p-4 rounded-lg border-2 transition-all ${
+          className={cn(
+            "w-full rounded-xl p-4 text-left outline-none ring-1 transition-colors focus-visible:ring-2 focus-visible:ring-ring",
             value === option.text
-              ? "border-primary bg-primary/5"
-              : "border-border hover:border-primary/50 hover:bg-accent/50"
-          }`}
+              ? "bg-primary/5 ring-2 ring-primary"
+              : "bg-card ring-border hover:bg-accent/40 hover:ring-primary/40",
+          )}
         >
           <div className="flex items-center gap-3">
             <div
-              className={`w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 ${
-                value === option.text ? "border-primary bg-primary" : "border-muted-foreground"
-              }`}
+              className={cn(
+                "flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2",
+                value === option.text ? "border-primary bg-primary" : "border-muted-foreground/60",
+              )}
             >
               {value === option.text && (
                 <div className="w-2 h-2 rounded-full bg-primary-foreground" />
@@ -115,7 +123,7 @@ function QuestionAnswerFields({
                 alt=""
                 loading="lazy"
                 decoding="async"
-                className="h-14 w-14 shrink-0 rounded-md border border-border object-cover"
+                className="h-14 w-14 shrink-0 rounded-lg border border-border object-cover"
               />
             )}
             <span>{option.text}</span>
@@ -131,7 +139,7 @@ function QuestionAttachments({ attachments }: { attachments?: QuestionAttachment
   return (
     <div className="mb-6 space-y-3">
       {attachments.map((att) => (
-        <div key={att.id} className="rounded-lg border bg-muted/30 p-3">
+        <div key={att.id} className="rounded-xl bg-muted/30 p-3 ring-1 ring-border/40">
           {att.kind === "image" && (
             <img
               src={att.url}
@@ -190,72 +198,81 @@ export function QuestionPanel({
   onSubmitClick,
 }: QuestionPanelProps) {
   const isLast = questionIndex === totalQuestions - 1;
+  const reduced = useReducedMotion();
 
   return (
-    <div className="bg-card rounded-xl border border-border p-6 md:p-8 mb-6">
-      <div className="mb-6">
-        <div className="flex items-start justify-between mb-4">
-          <div>
-            {sectionTitle && (
-              <p className="text-xs font-medium uppercase tracking-wide text-primary mb-1">
-                {sectionTitle}
-              </p>
-            )}
-            <h2 className="text-xl font-semibold">
-              Question {questionIndex + 1} of {totalQuestions}
-            </h2>
+    <div className="mb-6 rounded-2xl bg-card p-5 shadow-sm ring-1 ring-border/50 md:p-8">
+      {/* Only a short fade between questions: no movement, no layout shift. */}
+      <motion.div
+        key={question.id}
+        initial={reduced ? false : { opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ duration: reduced ? 0 : 0.16, ease: "easeOut" }}
+      >
+        <div className="mb-6">
+          <div className="mb-4 flex items-start justify-between gap-3">
+            <div>
+              {sectionTitle && (
+                <p className="mb-1 font-mono text-[0.6875rem] font-medium uppercase tracking-[0.14em] text-primary">
+                  {sectionTitle}
+                </p>
+              )}
+              <h2 className="text-xl font-semibold">
+                Question {questionIndex + 1} of {totalQuestions}
+              </h2>
+            </div>
+            <button
+              type="button"
+              onClick={onToggleFlag}
+              aria-label="Flag for review"
+              aria-pressed={answer?.flagged_for_review ?? false}
+              className={cn(
+                "shrink-0 rounded-xl p-2.5 transition-colors",
+                answer?.flagged_for_review
+                  ? "bg-status-watch/12 text-status-watch"
+                  : "text-muted-foreground hover:bg-accent hover:text-foreground",
+              )}
+            >
+              <Flag className={`h-5 w-5 ${answer?.flagged_for_review ? "fill-current" : ""}`} />
+            </button>
           </div>
-          <button
-            type="button"
-            onClick={onToggleFlag}
-            className={`p-2 rounded-lg transition-colors ${
-              answer?.flagged_for_review
-                ? "bg-accent text-accent-foreground"
-                : "hover:bg-accent"
-            }`}
-          >
-            <Flag className={`w-5 h-5 ${answer?.flagged_for_review ? "fill-current" : ""}`} />
-          </button>
+          <p className="mb-2 font-mono text-[0.6875rem] uppercase tracking-[0.12em] text-muted-foreground">
+            {question.question_type.replace("_", " ")}
+          </p>
+          <p className="mb-6 text-lg">{question.question_text}</p>
+          <QuestionAttachments attachments={question.attachments} />
         </div>
-        <p className="text-xs uppercase tracking-wide text-muted-foreground mb-2">
-          {question.question_type.replace("_", " ")}
-        </p>
-        <p className="text-lg mb-6">{question.question_text}</p>
-        <QuestionAttachments attachments={question.attachments} />
-      </div>
 
-      <div className="mb-8">
-        <QuestionAnswerFields question={question} value={answerText} onChange={onAnswerChange} />
-      </div>
+        <div className="mb-8">
+          <QuestionAnswerFields question={question} value={answerText} onChange={onAnswerChange} />
+        </div>
+      </motion.div>
 
-      <div className="flex justify-between items-center pt-6 border-t border-border">
-        <button
+      <div className="flex items-center justify-between border-t border-border/60 pt-6">
+        <Button
           type="button"
+          variant="outline"
           onClick={onPrevious}
           disabled={questionIndex === 0}
-          className="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-border hover:bg-accent transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+          className="active:scale-100"
         >
-          <ChevronLeft className="w-5 h-5" />
+          <ChevronLeft className="h-5 w-5" />
           Previous
-        </button>
+        </Button>
         {isLast ? (
-          <button
+          <Button
             type="button"
             onClick={onSubmitClick}
             disabled={submitting}
-            className="inline-flex items-center gap-2 px-6 py-2 rounded-lg bg-primary text-primary-foreground font-medium hover:opacity-90 transition-opacity disabled:opacity-50"
+            className="px-6 active:scale-100"
           >
-            {submitting ? <Loader2 className="w-4 h-4 animate-spin" /> : submitLabel}
-          </button>
+            {submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : submitLabel}
+          </Button>
         ) : (
-          <button
-            type="button"
-            onClick={onNext}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-border hover:bg-accent transition-colors"
-          >
+          <Button type="button" variant="outline" onClick={onNext} className="active:scale-100">
             Next
-            <ChevronRight className="w-5 h-5" />
-          </button>
+            <ChevronRight className="h-5 w-5" />
+          </Button>
         )}
       </div>
     </div>

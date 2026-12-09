@@ -7,7 +7,7 @@ export function PreviewBanner({ onExit }: { onExit?: () => void }) {
         <button
           type="button"
           onClick={onExit}
-          className="rounded-md border border-current/30 px-3 py-1 hover:bg-status-watch/10"
+          className="rounded-full border border-current/30 px-3 py-1 transition-colors hover:bg-status-watch/10"
         >
           Exit preview
         </button>

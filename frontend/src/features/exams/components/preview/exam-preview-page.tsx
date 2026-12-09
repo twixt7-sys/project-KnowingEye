@@ -60,13 +60,15 @@ export function ExamPreviewPage() {
       <div className="min-h-screen bg-background">
         <PreviewBanner onExit={exit} />
         <div className="container max-w-3xl mx-auto py-10 px-4 space-y-6">
-          <div>
-            <p className="text-xs font-medium uppercase tracking-wide text-primary mb-1">
-              Exam preview
-            </p>
-            <h1 className="text-2xl md:text-3xl font-bold">{exam.title}</h1>
+          <div className="relative overflow-hidden rounded-3xl bg-card p-5 shadow-sm ring-1 ring-border/50 sm:p-6">
+            <div
+              aria-hidden
+              className="pointer-events-none absolute -left-12 -top-12 h-44 w-44 rounded-full bg-primary/10 blur-3xl"
+            />
+            <p className="kicker relative mb-1">Exam preview</p>
+            <h1 className="relative text-2xl md:text-3xl font-bold">{exam.title}</h1>
             {exam.monitoring_enabled !== false && (
-              <p className="text-sm text-muted-foreground mt-2">
+              <p className="relative mt-2 text-sm text-muted-foreground">
                 Monitored exams show students the camera rules and a camera and identity check
                 before they begin. Those steps are skipped in previews.
               </p>
@@ -99,7 +101,7 @@ export function ExamPreviewPage() {
     >
       <div className="container mx-auto px-4 py-8">
         {preview.requestedQuestionMissing && (
-          <p className="mb-4 rounded-lg border border-border bg-muted/40 px-4 py-2 text-sm text-muted-foreground">
+          <p className="mb-4 rounded-xl bg-card px-4 py-2.5 text-sm text-muted-foreground shadow-sm ring-1 ring-border/50">
             That question isn't part of this random draw (question pool or shuffle), so the preview
             starts at question 1.
           </p>

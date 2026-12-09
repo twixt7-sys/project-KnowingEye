@@ -1,5 +1,3 @@
-import { useState } from "react";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   AlertCircle,
   Building2,
@@ -9,17 +7,19 @@ import {
   PowerOff,
   RefreshCw,
   Trash2,
-  X,
 } from "@/shared/icons";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useState } from "react";
 
-import { formatApiError, type Department } from "@/core/config/api";
+import { type Department, formatApiError } from "@/core/config/api";
 import {
   createDepartment,
   deleteDepartment,
   updateDepartment,
 } from "@/features/admin/api/admin-api";
-import { adminQueries } from "@/features/admin/queries/queries";
 import { adminKeys } from "@/features/admin/queries/keys";
+import { adminQueries } from "@/features/admin/queries/queries";
+import { AppearancePicker } from "@/shared/components/appearance-picker";
 import { useConfirm } from "@/shared/components/common/confirm-dialog";
 import { IconAction } from "@/shared/components/common/icon-action";
 import { ScrollableDataTable } from "@/shared/components/common/scrollable-data-table";
@@ -29,6 +29,13 @@ import { EmptyState } from "@/shared/components/patterns/empty-state";
 import { TableLoadingRow } from "@/shared/components/patterns/loading-state";
 import { PageHeaderV2 } from "@/shared/components/patterns/page-header-v2";
 import { Button } from "@/shared/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/shared/components/ui/dialog";
 import { Input } from "@/shared/components/ui/input";
 
 type DepartmentForm = {
@@ -55,8 +62,7 @@ export function SettingsPage() {
   const departmentsQuery = useQuery(adminQueries.departments());
   const departments = departmentsQuery.data ?? [];
 
-  const invalidate = () =>
-    queryClient.invalidateQueries({ queryKey: adminKeys.departments() });
+  const invalidate = () => queryClient.invalidateQueries({ queryKey: adminKeys.departments() });
 
   const saveMutation = useMutation({
     mutationFn: async () => {
@@ -75,8 +81,7 @@ export function SettingsPage() {
   });
 
   const toggleMutation = useMutation({
-    mutationFn: (dept: Department) =>
-      updateDepartment(dept.id, { is_active: !dept.is_active }),
+    mutationFn: (dept: Department) => updateDepartment(dept.id, { is_active: !dept.is_active }),
     onSuccess: invalidate,
     onError: (err) => setActionError(formatApiError(err, "Could not update department")),
   });
@@ -122,8 +127,10 @@ export function SettingsPage() {
       : null);
 
   return (
-    <PageShell>
+    <PageShell accent="settings" enter>
       <PageHeaderV2
+        hero
+        accent="settings"
         eyebrow="Examiner"
         title="Settings"
         description="Configure departments and abbreviations used when generating exam codes."
@@ -148,13 +155,14 @@ export function SettingsPage() {
       />
 
       {displayError && (
-        <div className="mb-4 flex items-center gap-2 rounded-lg border border-destructive/30 bg-destructive/5 px-4 py-3 text-sm text-destructive">
+        <div className="flex items-center gap-2 rounded-xl border border-destructive/30 bg-destructive/5 px-4 py-3 text-sm text-destructive">
           <AlertCircle className="h-4 w-4 shrink-0" />
           {displayError}
         </div>
       )}
 
       <SectionPanel
+        accent="settings"
         title="Departments"
         description="Each department's abbreviation is used in auto-generated exam codes (e.g. WCC-2026-A)."
       >
@@ -193,9 +201,7 @@ export function SettingsPage() {
                   </td>
                   <td>
                     {dept.is_active !== false ? (
-                      <span className="status-pill bg-status-safe/12 text-status-safe">
-                        active
-                      </span>
+                      <span className="status-pill bg-status-safe/12 text-status-safe">active</span>
                     ) : (
                       <span className="status-pill bg-muted text-muted-foreground">inactive</span>
                     )}
@@ -228,86 +234,75 @@ export function SettingsPage() {
         </ScrollableDataTable>
       </SectionPanel>
 
-      {showForm && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm"
-          onClick={() => setShowForm(false)}
-        >
-          <div className="surface-panel w-full max-w-lg p-6" onClick={(e) => e.stopPropagation()}>
-            <div className="mb-6 flex items-start justify-between">
-              <div>
-                <p className="kicker">Departments</p>
-                <h3 className="mt-1.5 font-serif text-xl font-semibold tracking-tight">
-                  {editing ? "Edit department" : "Add department"}
-                </h3>
-              </div>
-              <IconAction label="Close" icon={X} onClick={() => setShowForm(false)} />
+      <AppearancePicker className="mt-6" />
+
+      <Dialog open={showForm} onOpenChange={setShowForm}>
+        <DialogContent className="sm:max-w-lg">
+          <DialogHeader className="text-left">
+            <p className="kicker">Departments</p>
+            <DialogTitle className="text-xl font-bold tracking-tight">
+              {editing ? "Edit department" : "Add department"}
+            </DialogTitle>
+            <DialogDescription className="sr-only">
+              Department name, abbreviation and sort order.
+            </DialogDescription>
+          </DialogHeader>
+
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              saveMutation.mutate();
+            }}
+            className="space-y-4"
+          >
+            <div>
+              <label className="mb-1 block text-sm">Department name</label>
+              <Input
+                required
+                value={form.name}
+                onChange={(e) => setForm({ ...form, name: e.target.value })}
+                placeholder="Wellness and Care Center"
+              />
+            </div>
+            <div>
+              <label className="mb-1 block text-sm">Abbreviation</label>
+              <Input
+                required
+                value={form.abbreviation}
+                onChange={(e) => setForm({ ...form, abbreviation: e.target.value.toUpperCase() })}
+                placeholder="WCC"
+                maxLength={16}
+                className="font-mono uppercase"
+              />
+            </div>
+            <div>
+              <label className="mb-1 block text-sm">Sort order</label>
+              <Input
+                type="number"
+                min={0}
+                value={form.sort_order}
+                onChange={(e) => setForm({ ...form, sort_order: Number(e.target.value) })}
+              />
             </div>
 
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                saveMutation.mutate();
-              }}
-              className="space-y-4"
-            >
-              <div>
-                <label className="mb-1 block text-sm">Department name</label>
-                <Input
-                  required
-                  value={form.name}
-                  onChange={(e) => setForm({ ...form, name: e.target.value })}
-                  placeholder="Wellness and Care Center"
-                />
-              </div>
-              <div>
-                <label className="mb-1 block text-sm">Abbreviation</label>
-                <Input
-                  required
-                  value={form.abbreviation}
-                  onChange={(e) =>
-                    setForm({ ...form, abbreviation: e.target.value.toUpperCase() })
-                  }
-                  placeholder="WCC"
-                  maxLength={16}
-                  className="font-mono uppercase"
-                />
-              </div>
-              <div>
-                <label className="mb-1 block text-sm">Sort order</label>
-                <Input
-                  type="number"
-                  min={0}
-                  value={form.sort_order}
-                  onChange={(e) =>
-                    setForm({ ...form, sort_order: Number(e.target.value) })
-                  }
-                />
-              </div>
+            {formError && <p className="text-sm text-destructive">{formError}</p>}
 
-              {formError && <p className="text-sm text-destructive">{formError}</p>}
-
-              <div className="flex gap-3 pt-2">
-                <Button
-                  type="button"
-                  variant="outline"
-                  className="flex-1"
-                  onClick={() => setShowForm(false)}
-                >
-                  Cancel
-                </Button>
-                <Button type="submit" disabled={saveMutation.isPending} className="flex-1">
-                  {saveMutation.isPending
-                    ? "Saving…"
-                    : editing
-                      ? "Save changes"
-                      : "Add department"}
-                </Button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
+            <div className="flex gap-3 pt-2">
+              <Button
+                type="button"
+                variant="outline"
+                className="flex-1"
+                onClick={() => setShowForm(false)}
+              >
+                Cancel
+              </Button>
+              <Button type="submit" disabled={saveMutation.isPending} className="flex-1">
+                {saveMutation.isPending ? "Saving…" : editing ? "Save changes" : "Add department"}
+              </Button>
+            </div>
+          </form>
+        </DialogContent>
+      </Dialog>
     </PageShell>
   );
 }

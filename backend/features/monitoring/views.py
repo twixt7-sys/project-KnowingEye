@@ -18,7 +18,7 @@ from ai.adapter import (
     enroll_reference as _enroll_reference,
     get_pipeline_mode,
 )
-from ai.frame_utils import decode_base64_image
+from ai.frame_utils import FrameDecoderUnavailable, decode_base64_image, decoder_available
 from features.behavior.services import persist_analysis
 from features.monitoring.broadcast import broadcast_frame_result
 from features.session.models import ExamSession
@@ -42,6 +42,15 @@ def _resolve_session(request, session_id):
     return session, None
 
 
+def _decoder_unavailable(exc: Exception) -> Response:
+    """503 with a readable reason when the server lacks NumPy/OpenCV (not a client error)."""
+    logger.error("frame decoding unavailable: %s", exc)
+    return Response(
+        {"error": str(exc), "code": "decoder_unavailable"},
+        status=status.HTTP_503_SERVICE_UNAVAILABLE,
+    )
+
+
 @api_view(["POST"])
 @permission_classes([IsAuthenticated])
 def receive_frame(request):
@@ -54,7 +63,10 @@ def receive_frame(request):
     if not session_id:
         return Response({"error": "session_id is required"}, status=status.HTTP_400_BAD_REQUEST)
 
-    frame = decode_base64_image(image_data)
+    try:
+        frame = decode_base64_image(image_data)
+    except FrameDecoderUnavailable as exc:
+        return _decoder_unavailable(exc)
     if frame is None:
         return Response({"error": "Invalid image"}, status=status.HTTP_400_BAD_REQUEST)
 
@@ -156,7 +168,10 @@ def enroll_reference_view(request):
             status=status.HTTP_400_BAD_REQUEST,
         )
 
-    frames = [f for f in (decode_base64_image(img) for img in images) if f is not None]
+    try:
+        frames = [f for f in (decode_base64_image(img) for img in images) if f is not None]
+    except FrameDecoderUnavailable as exc:
+        return _decoder_unavailable(exc)
     if not frames:
         return Response({"error": "invalid image"}, status=status.HTTP_400_BAD_REQUEST)
 
@@ -192,5 +207,6 @@ def monitoring_health(request):
             "status": "ok",
             "service": "knowing-eye-monitoring",
             "pipeline_mode": get_pipeline_mode(),
+            "image_decoder": decoder_available(),
         }
     )

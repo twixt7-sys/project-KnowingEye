@@ -8,3 +8,12 @@
 @source inline('ring-{slate,gray,zinc,neutral,stone,red,orange,amber,yellow,lime,green,emerald,teal,cyan,sky,blue,indigo,violet,purple,fuchsia,pink,rose}-{50,100,200,300,400,500,600,700,800,900,950}');
 @source inline('stroke-{slate,gray,zinc,neutral,stone,red,orange,amber,yellow,lime,green,emerald,teal,cyan,sky,blue,indigo,violet,purple,fuchsia,pink,rose}-{50,100,200,300,400,500,600,700,800,900,950}');
 @source inline('fill-{slate,gray,zinc,neutral,stone,red,orange,amber,yellow,lime,green,emerald,teal,cyan,sky,blue,indigo,violet,purple,fuchsia,pink,rose}-{50,100,200,300,400,500,600,700,800,900,950}');
+
+/*
+ * Theme-aware series colours. Tremor turns any non-built-in colour name into
+ * plain `bg-<name>` / `fill-<name>` / `stroke-<name>` / `text-<name>` classes
+ * (plus `dark:` and `hover:` twins), so `colors={["chart-1"]}` paints with the
+ * active palette (`--chart-1` ... via the @theme bridge in theme.css). Those
+ * class strings never appear literally in source, hence the safelist.
+ */
+@source inline('{,dark:}{,hover:,data-[selected]:}{bg,text,fill,stroke,border,ring}-{chart-1,chart-2,chart-3,chart-4,chart-5,primary,secondary,destructive,status-safe,status-watch,status-alert,care,gold,foreground,muted-foreground}');

@@ -1,9 +1,11 @@
+import { CheckCircle, FileText, Home, Loader2 } from "@/shared/icons";
+import { motion } from "motion/react";
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router";
-import { CheckCircle, FileText, Home, Loader2 } from "@/shared/icons";
 
 import { StepFlow } from "@/shared/components/patterns/step-flow";
 import { Button } from "@/shared/components/ui/button";
+import { useMotionSafe } from "@/shared/lib/motion";
 
 const submissionSteps = [
   { id: "processing", label: "Processing", icon: Loader2 },
@@ -11,6 +13,48 @@ const submissionSteps = [
 ] as const;
 
 type SubmissionStep = (typeof submissionSteps)[number]["id"];
+
+/** Success mark: a soft halo with a checkmark that draws itself in. */
+function SuccessMark() {
+  const { safe, reduced } = useMotionSafe();
+  const pop = safe({
+    initial: { opacity: 0, scale: 0.85 },
+    animate: { opacity: 1, scale: 1 },
+    transition: { duration: 0.22, ease: "easeOut" as const },
+  });
+  return (
+    <motion.div
+      {...pop}
+      className="mx-auto mb-6 flex h-20 w-20 items-center justify-center rounded-full bg-status-safe/12 ring-8 ring-status-safe/10"
+    >
+      <span className="flex h-14 w-14 items-center justify-center rounded-full bg-status-safe text-white shadow-md">
+        <svg
+          viewBox="0 0 24 24"
+          width={30}
+          height={30}
+          fill="none"
+          role="img"
+          aria-label="Submitted"
+        >
+          <motion.path
+            d="M4.5 12.5l5 5L19.5 6.5"
+            stroke="currentColor"
+            strokeWidth={2.6}
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            initial={reduced ? false : { pathLength: 0, opacity: 0 }}
+            animate={{ pathLength: 1, opacity: 1 }}
+            transition={{
+              delay: reduced ? 0 : 0.12,
+              duration: reduced ? 0 : 0.28,
+              ease: "easeOut",
+            }}
+          />
+        </svg>
+      </span>
+    </motion.div>
+  );
+}
 
 export function ExamSubmittedPage() {
   const { examId } = useParams();
@@ -28,24 +72,20 @@ export function ExamSubmittedPage() {
 
         {step === "processing" ? (
           <>
-            <div className="mx-auto mb-6 h-20 w-20 animate-spin rounded-full border-4 border-primary/20 border-t-primary" />
+            <div className="mx-auto mb-6 h-20 w-20 animate-spin rounded-full border-4 border-primary/20 border-t-primary motion-reduce:animate-none" />
             <h2 className="mb-2 text-2xl font-semibold">Processing Your Exam...</h2>
-            <p className="text-muted-foreground">
-              Analyzing your responses and behavior data
-            </p>
+            <p className="text-muted-foreground">Analyzing your responses and behavior data</p>
           </>
         ) : (
           <>
-            <div className="mx-auto mb-6 flex h-20 w-20 items-center justify-center rounded-full bg-status-safe">
-              <CheckCircle className="h-12 w-12 text-white" />
-            </div>
-            <h1 className="mb-4 text-3xl font-bold">Exam Submitted!</h1>
+            <SuccessMark />
+            <h1 className="mb-4 text-3xl font-bold tracking-tight">Exam Submitted!</h1>
             <p className="mb-8 text-lg text-muted-foreground">
               Your exam has been successfully submitted. You can now view your results and
               behavioral analysis.
             </p>
 
-            <div className="mb-6 rounded-xl border border-border bg-card p-6 text-left">
+            <div className="mb-6 rounded-2xl bg-card p-6 text-left shadow-sm ring-1 ring-border/50">
               <h3 className="mb-4 font-semibold">What&apos;s Next?</h3>
               <ul className="space-y-3 text-sm text-muted-foreground">
                 <li className="flex items-start gap-2">

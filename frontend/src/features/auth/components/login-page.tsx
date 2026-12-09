@@ -1,11 +1,13 @@
-import { zodResolver } from "@hookform/resolvers/zod";
 import { AlertCircle, Eye, EyeOff, Loader2, Lock, User } from "@/shared/icons";
-import { useState } from "react";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { motion } from "motion/react";
+import { Suspense, lazy, useState } from "react";
 import { useForm } from "react-hook-form";
 import { Link, useLocation, useNavigate } from "react-router";
 
 import { formatApiError } from "@/core/config/api";
 import { brand } from "@/core/config/brand";
+import { DEMO_MODE } from "@/core/config/env";
 import { useAuth } from "@/core/providers/auth-provider";
 import {
   type LoginFormValues,
@@ -13,8 +15,9 @@ import {
   loginSchema,
   registerSchema,
 } from "@/features/auth/schemas/login-schemas";
+import { FloatingSeals, HeroBlobs } from "@/features/marketing/components/marketing-primitives";
 import { ProfilePhotoInput } from "@/shared/components/common/profile-photo-input";
-import { DepartmentLogo, InstitutionLogo, Logo } from "@/shared/components/layout/logo";
+import { Logo } from "@/shared/components/layout/logo";
 import { Button } from "@/shared/components/ui/button";
 import {
   Form,
@@ -25,8 +28,16 @@ import {
   FormMessage,
 } from "@/shared/components/ui/form";
 import { Input } from "@/shared/components/ui/input";
+import { pageEnter, useMotionSafe } from "@/shared/lib/motion";
+
+// Demo builds only: a hint box with one-click sign-in. Lazy so normal builds never load it.
+const DemoLoginHint = DEMO_MODE ? lazy(() => import("@/core/demo/login-hint")) : null;
+
+const SUBMIT_CLASS =
+  "mt-1 h-12 w-full rounded-xl bg-gradient-to-r from-primary via-primary to-secondary text-[0.9375rem] font-semibold text-primary-foreground shadow-none transition-[filter,opacity] hover:brightness-[1.06]";
 
 export function LoginPage() {
+  const { safe } = useMotionSafe();
   const [isLogin, setIsLogin] = useState(true);
   const [showPassword, setShowPassword] = useState(false);
   const [profilePhoto, setProfilePhoto] = useState<File | null>(null);
@@ -107,71 +118,73 @@ export function LoginPage() {
   };
 
   return (
-    <div className="flex min-h-screen">
-      {/* Brand panel — visible on large screens only */}
-      <div className="relative hidden w-[42%] max-w-xl flex-col justify-between overflow-hidden bg-[var(--lcc-green)] p-10 text-[var(--lcc-white)] lg:flex xl:p-14">
-        <Logo
-          className="pointer-events-none absolute -bottom-24 -right-24 h-96 w-96 opacity-[0.07]"
-          aria-hidden
-        />
-        <div
-          className="pointer-events-none absolute inset-0"
-          style={{
-            backgroundImage: "radial-gradient(rgba(247,245,234,0.06) 1px, transparent 1px)",
-            backgroundSize: "26px 26px",
-          }}
-          aria-hidden
-        />
+    <div className="relative flex min-h-screen overflow-hidden">
+      {/* Static ambient blobs */}
+      <HeroBlobs />
 
-        <div className="relative flex items-center gap-3">
-          <Logo className="h-9 w-9" />
-          <div>
-            <p className="font-serif text-lg font-semibold tracking-tight">{brand.appName}</p>
-            <p className="font-mono text-[0.625rem] uppercase tracking-[0.16em] opacity-70">
-              {brand.tagline}
+      {/* Brand panel — visible on large screens only */}
+      <aside className="relative hidden w-[44%] max-w-xl shrink-0 p-4 lg:flex xl:p-6">
+        <motion.div
+          {...safe(pageEnter)}
+          className="relative flex w-full flex-col justify-between overflow-hidden rounded-3xl border border-border/60 bg-gradient-to-br from-primary/15 via-card/80 to-secondary/15 p-9 shadow-lg backdrop-blur-md xl:p-12"
+        >
+          <HeroBlobs />
+          <Logo
+            className="pointer-events-none absolute -bottom-24 -right-24 h-96 w-96 opacity-[0.06]"
+            aria-hidden
+          />
+
+          <div className="relative flex items-center gap-3">
+            <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-card/80 shadow-sm">
+              <Logo className="h-7 w-7" />
+            </span>
+            <div>
+              <p className="font-serif text-lg font-semibold tracking-tight">{brand.appName}</p>
+              <p className="font-mono text-[0.625rem] uppercase tracking-[0.16em] text-muted-foreground">
+                {brand.tagline}
+              </p>
+            </div>
+          </div>
+
+          <div className="relative">
+            <p className="font-mono text-[0.6875rem] font-medium uppercase tracking-[0.2em] text-primary">
+              {brand.institutionName}
+            </p>
+            <h2 className="mt-4 max-w-sm font-serif text-3xl font-medium leading-snug tracking-tight xl:text-4xl">
+              Every examination, observed with fairness.
+            </h2>
+            <p className="mt-4 max-w-sm text-sm leading-relaxed text-muted-foreground">
+              Secure sign-in for examiners and examinees. Sessions are proctored to protect academic
+              integrity.
             </p>
           </div>
-        </div>
 
-        <div className="relative">
-          <p className="font-mono text-[0.6875rem] uppercase tracking-[0.2em] opacity-70">
-            {brand.institutionName}
-          </p>
-          <h2 className="mt-4 max-w-sm font-serif text-3xl font-medium leading-snug tracking-tight xl:text-4xl">
-            Every examination, observed with fairness.
-          </h2>
-          <p className="mt-4 max-w-sm text-sm leading-relaxed opacity-80">
-            Secure sign-in for examiners and examinees. Sessions are proctored to protect academic
-            integrity.
-          </p>
-        </div>
-
-        <div className="relative flex items-center gap-3 border-t border-white/15 pt-6">
-          <div className="flex items-center gap-2">
-            <InstitutionLogo className="h-10 w-10 rounded-md border border-white/20 bg-white/10 p-1" />
-            <DepartmentLogo className="h-10 w-10 rounded-md border border-white/20 bg-white/90 p-1" />
+          <div className="relative flex items-center gap-4 border-t border-border/60 pt-6">
+            <FloatingSeals size="sm" />
+            <p className="font-mono text-[0.6875rem] leading-relaxed tracking-[0.06em] text-muted-foreground">
+              {brand.institutionName}
+              <span className="block opacity-80">{brand.departmentName}</span>
+            </p>
           </div>
-          <p className="font-mono text-[0.6875rem] leading-relaxed tracking-[0.06em] opacity-70">
-            {brand.institutionName}
-            <span className="block opacity-80">{brand.departmentName}</span>
-          </p>
-        </div>
-      </div>
+        </motion.div>
+      </aside>
 
       {/* Form column */}
-      <div className="flex flex-1 items-center justify-center px-4 py-12 sm:px-6 lg:px-8">
-        <div className="w-full max-w-md">
-          <div className="mb-8">
-            <div className="mb-6 flex items-center gap-3 lg:hidden">
-              <Logo className="h-10 w-10 text-primary" />
-              <InstitutionLogo className="h-10 w-10 rounded-md border border-border bg-card p-1" />
-              <DepartmentLogo className="h-10 w-10 rounded-md border border-border bg-card p-1" />
-            </div>
-            <p className="kicker mb-2">{brand.departmentName}</p>
-            <h1 className="font-serif text-3xl font-semibold tracking-tight">
+      <div className="relative flex flex-1 items-center justify-center px-4 py-10 sm:px-6 lg:px-8">
+        <motion.div {...safe(pageEnter)} className="w-full max-w-md">
+          <div className="mb-6 text-center lg:hidden">
+            <FloatingSeals size="sm" />
+          </div>
+
+          {/* The campus photo sits behind this column: keep the heading on a translucent chip so it stays readable. */}
+          <div className="mx-auto mb-6 w-fit max-w-full rounded-2xl border border-border/50 bg-card/85 px-6 py-4 text-center shadow-sm backdrop-blur-md">
+            <p className="font-mono text-[0.6875rem] font-medium uppercase tracking-[0.18em] text-primary">
+              {brand.departmentName}
+            </p>
+            <h1 className="mt-2 font-serif text-3xl font-semibold tracking-tight">
               {isLogin ? "Welcome back" : "Create your account"}
             </h1>
-            <p className="mt-2 text-sm text-muted-foreground">
+            <p className="mt-2 text-sm text-foreground">
               {isLogin
                 ? `Sign in to continue to ${brand.appName}.`
                 : `Register to start using ${brand.appName}.`}
@@ -179,39 +192,44 @@ export function LoginPage() {
           </div>
 
           <div
-            className="mb-6 grid grid-cols-2 gap-1 rounded-lg border border-border bg-muted/70 p-1"
+            className="mb-5 flex items-baseline justify-center gap-8"
             role="tablist"
             aria-label="Authentication mode"
           >
-            <button
-              type="button"
-              role="tab"
-              aria-selected={isLogin}
-              onClick={() => switchMode(true)}
-              className={`rounded-md px-4 py-2 font-mono text-xs font-medium uppercase tracking-[0.1em] transition-colors ${
-                isLogin
-                  ? "bg-card text-foreground shadow-sm"
-                  : "text-muted-foreground hover:text-foreground"
-              }`}
-            >
-              Login
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={!isLogin}
-              onClick={() => switchMode(false)}
-              className={`rounded-md px-4 py-2 font-mono text-xs font-medium uppercase tracking-[0.1em] transition-colors ${
-                !isLogin
-                  ? "bg-card text-foreground shadow-sm"
-                  : "text-muted-foreground hover:text-foreground"
-              }`}
-            >
-              Register
-            </button>
+            {(
+              [
+                { label: "Login", active: isLogin, onSelect: () => switchMode(true) },
+                { label: "Register", active: !isLogin, onSelect: () => switchMode(false) },
+              ] as const
+            ).map((tab) => (
+              <button
+                key={tab.label}
+                type="button"
+                role="tab"
+                aria-selected={tab.active}
+                onClick={tab.onSelect}
+                className={`rounded-md text-[1.5rem] font-semibold tracking-tight outline-none transition-colors duration-300 focus-visible:ring-[3px] focus-visible:ring-ring/50 sm:text-[1.625rem] ${
+                  tab.active ? "text-foreground" : "text-muted-foreground hover:text-foreground"
+                }`}
+              >
+                {tab.label}
+              </button>
+            ))}
           </div>
 
-          <div className="surface-panel p-8">
+          <div className="float-surface rounded-3xl border border-border/60 p-6 sm:p-8">
+            {DemoLoginHint && isLogin && (
+              <Suspense fallback={null}>
+                <DemoLoginHint
+                  disabled={isSubmitting}
+                  onPick={(username, password) => {
+                    loginForm.setValue("username", username);
+                    loginForm.setValue("password", password);
+                    void loginForm.handleSubmit(onLogin)();
+                  }}
+                />
+              </Suspense>
+            )}
             {isLogin ? (
               <Form {...loginForm} key="login">
                 <form onSubmit={loginForm.handleSubmit(onLogin)} className="space-y-6">
@@ -224,7 +242,11 @@ export function LoginPage() {
                         <FormControl>
                           <div className="relative">
                             <User className="pointer-events-none absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-muted-foreground" />
-                            <Input className="pl-11" placeholder="Enter your username" {...field} />
+                            <Input
+                              className="h-11 pl-11"
+                              placeholder="Enter your username"
+                              {...field}
+                            />
                           </div>
                         </FormControl>
                         <FormMessage />
@@ -242,7 +264,7 @@ export function LoginPage() {
                             <Lock className="pointer-events-none absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-muted-foreground" />
                             <Input
                               type={showPassword ? "text" : "password"}
-                              className="pl-11 pr-12"
+                              className="h-11 pl-11 pr-12"
                               placeholder="Enter your password"
                               {...field}
                             />
@@ -264,12 +286,12 @@ export function LoginPage() {
                     )}
                   />
                   {submitError && (
-                    <div className="flex items-center gap-2 rounded-lg bg-destructive/10 p-3 text-destructive">
+                    <div className="flex items-center gap-2 rounded-xl bg-destructive/10 p-3 text-destructive">
                       <AlertCircle className="h-5 w-5 shrink-0" />
                       <span className="text-sm">{submitError}</span>
                     </div>
                   )}
-                  <Button type="submit" disabled={isSubmitting} className="w-full">
+                  <Button type="submit" disabled={isSubmitting} className={SUBMIT_CLASS}>
                     {isSubmitting && <Loader2 className="h-4 w-4 animate-spin" />}
                     Sign In
                   </Button>
@@ -288,7 +310,7 @@ export function LoginPage() {
                             First name <span className="text-destructive">*</span>
                           </FormLabel>
                           <FormControl>
-                            <Input placeholder="Your first name" {...field} />
+                            <Input className="h-11" placeholder="Your first name" {...field} />
                           </FormControl>
                           <FormMessage />
                         </FormItem>
@@ -303,7 +325,7 @@ export function LoginPage() {
                             Last name <span className="text-destructive">*</span>
                           </FormLabel>
                           <FormControl>
-                            <Input placeholder="Your last name" {...field} />
+                            <Input className="h-11" placeholder="Your last name" {...field} />
                           </FormControl>
                           <FormMessage />
                         </FormItem>
@@ -324,7 +346,11 @@ export function LoginPage() {
                         <FormControl>
                           <div className="relative">
                             <User className="pointer-events-none absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-muted-foreground" />
-                            <Input className="pl-11" placeholder="Enter your username" {...field} />
+                            <Input
+                              className="h-11 pl-11"
+                              placeholder="Enter your username"
+                              {...field}
+                            />
                           </div>
                         </FormControl>
                         <FormMessage />
@@ -338,7 +364,12 @@ export function LoginPage() {
                       <FormItem>
                         <FormLabel>Email</FormLabel>
                         <FormControl>
-                          <Input type="email" placeholder="Enter your email" {...field} />
+                          <Input
+                            type="email"
+                            className="h-11"
+                            placeholder="Enter your email"
+                            {...field}
+                          />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
@@ -355,7 +386,7 @@ export function LoginPage() {
                             <Lock className="pointer-events-none absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-muted-foreground" />
                             <Input
                               type={showPassword ? "text" : "password"}
-                              className="pl-11 pr-12"
+                              className="h-11 pl-11 pr-12"
                               placeholder="Enter your password"
                               {...field}
                             />
@@ -387,7 +418,7 @@ export function LoginPage() {
                             <Lock className="pointer-events-none absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-muted-foreground" />
                             <Input
                               type={showPassword ? "text" : "password"}
-                              className="pl-11"
+                              className="h-11 pl-11"
                               placeholder="Confirm your password"
                               {...field}
                             />
@@ -398,12 +429,12 @@ export function LoginPage() {
                     )}
                   />
                   {submitError && (
-                    <div className="flex items-center gap-2 rounded-lg bg-destructive/10 p-3 text-destructive">
+                    <div className="flex items-center gap-2 rounded-xl bg-destructive/10 p-3 text-destructive">
                       <AlertCircle className="h-5 w-5 shrink-0" />
                       <span className="text-sm">{submitError}</span>
                     </div>
                   )}
-                  <Button type="submit" disabled={isSubmitting} className="w-full">
+                  <Button type="submit" disabled={isSubmitting} className={SUBMIT_CLASS}>
                     {isSubmitting && <Loader2 className="h-4 w-4 animate-spin" />}
                     Create Account
                   </Button>
@@ -415,12 +446,12 @@ export function LoginPage() {
           <div className="mt-6 text-center">
             <Link
               to="/"
-              className="font-mono text-xs uppercase tracking-[0.1em] text-muted-foreground transition-colors hover:text-foreground"
+              className="inline-block rounded-full border border-border/50 bg-card/85 px-4 py-1.5 font-mono text-xs uppercase tracking-[0.1em] text-foreground shadow-sm backdrop-blur-md transition-colors hover:text-primary"
             >
               ← Back to home
             </Link>
           </div>
-        </div>
+        </motion.div>
       </div>
     </div>
   );
