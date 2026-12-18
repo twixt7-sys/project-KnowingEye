@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from "react";
-import { Link } from "react-router";
+import { Link, useNavigate } from "react-router";
+import { toast } from "sonner";
 import { Bell, Loader2 } from "@/shared/icons";
-import { apiClient, type AlertRow } from "../../../core/config/api";
+import { ApiError, apiClient, formatApiError, type AlertRow } from "../../../core/config/api";
 import { cn } from "../ui/utils";
 
 const SEVERITY_DOT: Record<string, string> = {
@@ -10,17 +11,47 @@ const SEVERITY_DOT: Record<string, string> = {
   low: "bg-secondary",
 };
 
+// Sessions a proctor can still watch (what the monitoring grid lists).
+const LIVE_SESSION_STATUSES = ["in_progress", "paused"];
+
+/**
+ * Whether the alert's live session can still be opened: the session exists,
+ * is still running or paused, and the alert is still unresolved. Only a 404
+ * counts as "gone"; any other failure is thrown so the caller keeps the alert.
+ */
+async function isAlertTargetAvailable(alert: AlertRow): Promise<boolean> {
+  try {
+    const report = await apiClient.getSessionReport(alert.session);
+    if (!LIVE_SESSION_STATUSES.includes(report.session?.status)) return false;
+    const current = report.alerts.find((a) => a.id === alert.id);
+    return Boolean(current && !current.resolved);
+  } catch (e) {
+    if (e instanceof ApiError && e.status === 404) return false;
+    throw e;
+  }
+}
+
 export function WorkspaceAlertsBell() {
+  const navigate = useNavigate();
   const [open, setOpen] = useState(false);
   const [alerts, setAlerts] = useState<AlertRow[]>([]);
   const [loading, setLoading] = useState(false);
+  const [checkingId, setCheckingId] = useState<string | null>(null);
   const panelRef = useRef<HTMLDivElement>(null);
+  // Alerts removed from this view. Read when a poll resolves (not when it starts), so a
+  // request in flight during a removal cannot bring the row back.
+  const dismissedRef = useRef(new Set<string>());
 
   const load = async () => {
     setLoading(true);
     try {
       const rows = await apiClient.listAlerts({ resolved: false });
-      setAlerts(rows.slice(0, 12));
+      const serverIds = new Set(rows.map((r) => r.id));
+      // The server no longer returns it: nothing left to suppress.
+      for (const id of dismissedRef.current) {
+        if (!serverIds.has(id)) dismissedRef.current.delete(id);
+      }
+      setAlerts(rows.filter((r) => !dismissedRef.current.has(r.id)).slice(0, 12));
     } catch {
       /* silent - bell is non-blocking */
     } finally {
@@ -46,6 +77,29 @@ export function WorkspaceAlertsBell() {
   }, [open]);
 
   const count = alerts.length;
+
+  const openAlert = async (alert: AlertRow) => {
+    if (checkingId) return;
+    const who = alert.session_user ?? "Examinee";
+    setCheckingId(alert.id);
+    let available: boolean;
+    try {
+      available = await isAlertTargetAvailable(alert);
+    } catch (e) {
+      toast.error(`Couldn't open ${who}'s session: ${formatApiError(e)}`);
+      return;
+    } finally {
+      setCheckingId(null);
+    }
+    if (!available) {
+      dismissedRef.current.add(alert.id);
+      setAlerts((prev) => prev.filter((a) => a.id !== alert.id));
+      toast.info(`Alert removed: ${who} is no longer available`);
+      return;
+    }
+    setOpen(false);
+    navigate(`/monitoring/${alert.session}`);
+  };
 
   return (
     <div className="relative" ref={panelRef}>
@@ -80,7 +134,17 @@ export function WorkspaceAlertsBell() {
               </p>
             )}
             {alerts.map((alert) => (
-              <div key={alert.id} className="px-4 py-3 hover:bg-accent/40">
+              <button
+                key={alert.id}
+                type="button"
+                onClick={() => void openAlert(alert)}
+                disabled={checkingId !== null}
+                aria-busy={checkingId === alert.id}
+                aria-label={`${alert.session_user ?? "Examinee"}, ${alert.alert_type}${
+                  alert.exam_title ? `, ${alert.exam_title}` : ""
+                }. Open live session`}
+                className="block w-full px-4 py-3 text-left hover:bg-accent/40 focus-visible:bg-accent/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring disabled:cursor-wait disabled:opacity-70"
+              >
                 <div className="flex items-start gap-2">
                   <span
                     className={cn(
@@ -95,8 +159,11 @@ export function WorkspaceAlertsBell() {
                     <p className="truncate text-xs text-muted-foreground">{alert.exam_title}</p>
                     <p className="text-xs">{alert.alert_type}</p>
                   </div>
+                  {checkingId === alert.id && (
+                    <Loader2 className="mt-1 h-3.5 w-3.5 shrink-0 animate-spin text-muted-foreground" />
+                  )}
                 </div>
-              </div>
+              </button>
             ))}
           </div>
           <div className="border-t border-border p-2">
