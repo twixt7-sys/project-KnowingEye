@@ -62,7 +62,8 @@ export function WorkspaceAlertsBell() {
     } catch {
       /* silent - bell is non-blocking */
     } finally {
-      setLoading(false);
+      // An older refresh settling must not hide the spinner while a newer one is pending.
+      if (seq === requestSeqRef.current) setLoading(false);
     }
   };
 

@@ -145,6 +145,35 @@ describe("WorkspaceAlertsBell rows", () => {
   });
 });
 
+describe("WorkspaceAlertsBell loading indicator", () => {
+  afterEach(() => {
+    cleanup();
+    vi.clearAllMocks();
+  });
+
+  it("stays on while a newer refresh is pending after an older one settles", async () => {
+    const releases: Array<(rows: AlertRow[]) => void> = [];
+    vi.mocked(apiClient.listAlerts).mockImplementation(
+      () => new Promise<AlertRow[]>((resolve) => releases.push(resolve)),
+    );
+    render(
+      <MemoryRouter>
+        <WorkspaceAlertsBell />
+      </MemoryRouter>,
+    );
+    fireEvent.click(screen.getByRole("button", { name: /^Notifications/ })); // 2nd refresh
+    await waitFor(() => expect(releases).toHaveLength(2));
+    const spinner = () => document.querySelector("svg.animate-spin");
+    expect(spinner()).not.toBeNull();
+
+    await act(async () => releases[0]([A1])); // older refresh settles, newer still pending
+    expect(spinner()).not.toBeNull();
+
+    await act(async () => releases[1]([A1, A2])); // latest settles
+    expect(spinner()).toBeNull();
+  });
+});
+
 describe("WorkspaceAlertsBell polling", () => {
   // The 30 s interval is created on mount, so timers must be faked before rendering.
   beforeEach(() => {
