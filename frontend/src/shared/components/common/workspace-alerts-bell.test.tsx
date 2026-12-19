@@ -43,6 +43,9 @@ function Where() {
   return <p data-testid="where">{useLocation().pathname}</p>;
 }
 
+// toHaveTextContent(string) is a substring match; pin the whole pathname instead.
+const expectPath = (path: string) => expect(screen.getByTestId("where").textContent).toBe(path);
+
 async function renderBell(rows: AlertRow[] = [A1, A2]) {
   vi.mocked(apiClient.listAlerts).mockResolvedValue(rows);
   render(
@@ -77,7 +80,7 @@ describe("WorkspaceAlertsBell rows", () => {
     await renderBell();
     fireEvent.click(row("Grace Hopper"));
 
-    await waitFor(() => expect(screen.getByTestId("where")).toHaveTextContent("/monitoring/s2"));
+    await waitFor(() => expectPath("/monitoring/s2"));
     expect(apiClient.getSessionReport).toHaveBeenCalledWith("s2");
     expect(screen.queryByText("Alerts")).not.toBeInTheDocument();
     expect(toast.info).not.toHaveBeenCalled();
@@ -85,6 +88,13 @@ describe("WorkspaceAlertsBell rows", () => {
 
   // jsdom does not turn Enter/Space into a click, so assert what the browser's native
   // behaviour depends on: a real, focusable, non-submitting button (also checked in-browser).
+  it("keeps each row's content phrasing-only, as HTML requires inside a button", async () => {
+    await renderBell();
+    expect(
+      row("Ada Lovelace").querySelectorAll("div, p, ul, ol, h1, h2, h3, h4, h5, h6"),
+    ).toHaveLength(0);
+  });
+
   it("renders each row as a native focusable button", async () => {
     await renderBell();
     const el = row("Ada Lovelace");
@@ -114,7 +124,7 @@ describe("WorkspaceAlertsBell rows", () => {
     expect(screen.queryByRole("button", { name: /Ada Lovelace/ })).not.toBeInTheDocument();
     expect(row("Grace Hopper")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Notifications, 1 unresolved" })).toBeInTheDocument();
-    expect(screen.getByTestId("where")).toHaveTextContent("/home");
+    expectPath("/home");
   });
 
   it.each([
@@ -131,7 +141,7 @@ describe("WorkspaceAlertsBell rows", () => {
     expect(toast.info).not.toHaveBeenCalled();
     expect(row("Ada Lovelace")).toBeEnabled();
     expect(screen.getByRole("button", { name: "Notifications, 2 unresolved" })).toBeInTheDocument();
-    expect(screen.getByTestId("where")).toHaveTextContent("/home");
+    expectPath("/home");
   });
 });
 

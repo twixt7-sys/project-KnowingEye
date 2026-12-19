@@ -145,24 +145,26 @@ export function WorkspaceAlertsBell() {
                 }. Open live session`}
                 className="block w-full px-4 py-3 text-left hover:bg-accent/40 focus-visible:bg-accent/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring disabled:cursor-wait disabled:opacity-70"
               >
-                <div className="flex items-start gap-2">
+                <span className="flex items-start gap-2">
                   <span
                     className={cn(
                       "mt-1.5 h-2 w-2 shrink-0 rounded-full",
                       SEVERITY_DOT[alert.severity] ?? "bg-muted-foreground"
                     )}
                   />
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-medium">
+                  <span className="block min-w-0 flex-1">
+                    <span className="block truncate text-sm font-medium">
                       {alert.session_user ?? "Examinee"}
-                    </p>
-                    <p className="truncate text-xs text-muted-foreground">{alert.exam_title}</p>
-                    <p className="text-xs">{alert.alert_type}</p>
-                  </div>
+                    </span>
+                    <span className="block truncate text-xs text-muted-foreground">
+                      {alert.exam_title}
+                    </span>
+                    <span className="block text-xs">{alert.alert_type}</span>
+                  </span>
                   {checkingId === alert.id && (
                     <Loader2 className="mt-1 h-3.5 w-3.5 shrink-0 animate-spin text-muted-foreground" />
                   )}
-                </div>
+                </span>
               </button>
             ))}
           </div>
