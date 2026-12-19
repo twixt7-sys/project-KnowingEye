@@ -61,4 +61,25 @@ describe("ExamOverview", () => {
     expect(card).toHaveTextContent("No EBI yet");
     expect(card).not.toHaveTextContent("unresolved");
   });
+  it("dates the start of an exam that began on an earlier day", () => {
+    const yesterday = new Date();
+    yesterday.setDate(yesterday.getDate() - 1);
+    yesterday.setHours(19, 26, 0, 0);
+    renderOverview([group({ startedAt: yesterday.toISOString() })]);
+
+    const card = screen.getByRole("link", { name: "Monitor Algebra" });
+    const expectedDate = yesterday.toLocaleDateString([], { month: "short", day: "numeric" });
+    expect(card).toHaveTextContent(`since ${expectedDate}`);
+  });
+
+  it("shows just the time for an exam that began today", () => {
+    const today = new Date();
+    today.setHours(0, 5, 0, 0);
+    renderOverview([group({ startedAt: today.toISOString() })]);
+
+    const time = today.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+    expect(screen.getByRole("link", { name: "Monitor Algebra" })).toHaveTextContent(
+      `since ${time}`,
+    );
+  });
 });

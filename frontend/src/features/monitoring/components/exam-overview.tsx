@@ -1,7 +1,7 @@
 import { motion } from "motion/react";
 import { Link } from "react-router";
 
-import type { ExamGroup } from "@/features/monitoring/lib/exam-groups";
+import { type ExamGroup, formatStarted } from "@/features/monitoring/lib/exam-groups";
 import { cn } from "@/shared/components/ui/utils";
 import { ChevronRight, Clock, Pause, ShieldAlert, Users } from "@/shared/icons";
 import { cardEnterAt, useMotionSafe } from "@/shared/lib/motion";
@@ -9,13 +9,6 @@ import { cardEnterAt, useMotionSafe } from "@/shared/lib/motion";
 /** Where the monitoring page shows one exam's candidates. */
 export function examMonitoringPath(examId: number): string {
   return `/monitoring?exam=${examId}`;
-}
-
-function formatStarted(iso: string | null): string | null {
-  if (!iso) return null;
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return null;
-  return d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
 }
 
 function Figure({
