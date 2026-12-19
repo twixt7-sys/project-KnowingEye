@@ -41,14 +41,14 @@ export function LiveSessionsPanel() {
 
   const totalPages = getTotalPages(totalCount, pageSize);
   const pastTheEnd = sessionsQuery.data != null && page > totalPages;
-  // The server refuses a page past the end (404). It only says so when we asked for that
-  // page before knowing the count, e.g. a poll that landed after sessions ended.
+  // The server refuses a page past the end (404) and gives no count, so we can't jump to the
+  // last page. Step back one page at a time; each step lands nearer the end than page 1 would.
   const pageGone =
     sessionsQuery.error instanceof ApiError && sessionsQuery.error.status === 404 && page > 1;
 
   useEffect(() => {
     if (pastTheEnd) setPage(totalPages);
-    else if (pageGone) setPage(1);
+    else if (pageGone) setPage((current) => Math.max(1, current - 1));
   }, [pastTheEnd, pageGone, totalPages, setPage]);
 
   const hasRows = sessions.length > 0;
@@ -95,7 +95,7 @@ export function LiveSessionsPanel() {
                 className="flex items-center gap-3 rounded-xl bg-card px-3 py-2.5 shadow-sm ring-1 ring-border/50 transition-shadow hover:shadow-md"
               >
                 <span className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-secondary/15 text-sm font-bold text-secondary">
-                  {(name?.[0] ?? "?").toUpperCase()}
+                  {(Array.from(name ?? "")[0] ?? "?").toUpperCase()}
                   <span className="live-dot absolute -right-1 -top-1 !h-2 !w-2" aria-hidden />
                 </span>
                 <div className="min-w-0 flex-1">

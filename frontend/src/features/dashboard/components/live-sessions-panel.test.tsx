@@ -125,6 +125,42 @@ describe("LiveSessionsPanel", () => {
     expect(screen.queryByText("Couldn't load sessions")).not.toBeInTheDocument();
   });
 
+  it("steps back to the last page that exists, not to page 1, when a later page ends", async () => {
+    const server = serve(25);
+    const client = renderPanel();
+    await screen.findByText("Examinee 1");
+    fireEvent.click(screen.getByRole("link", { name: "3" }));
+    await screen.findByText("Showing 21–25 of 25");
+
+    // 14 left: page 3 is gone (404), page 2 still holds the last four.
+    server.total = 14;
+    await client.invalidateQueries();
+
+    expect(await screen.findByText("Showing 11–14 of 14")).toBeInTheDocument();
+    expect(screen.getByText("Examinee 14")).toBeInTheDocument();
+  });
+
+  it("shows the first letter of a name that starts with an emoji", async () => {
+    fetchLive.mockResolvedValue({
+      count: 1,
+      next: null,
+      previous: null,
+      results: [
+        {
+          id: "s1",
+          user: "zed",
+          user_full_name: "\u{1F642} Zed",
+          exam_title: "Entrance Exam",
+          behavior_event_count: 0,
+        },
+      ],
+    } as never);
+    renderPanel();
+
+    // A lone surrogate half would render as a replacement glyph instead.
+    expect(await screen.findByText("\u{1F642}")).toBeInTheDocument();
+  });
+
   it("says there are no live sessions, without a pager, when none are in progress", async () => {
     serve(0);
     renderPanel();
