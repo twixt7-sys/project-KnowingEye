@@ -9,7 +9,7 @@ import { brand } from "@/core/config/brand";
 import { useAuth } from "@/core/providers/auth-provider";
 import { ExamCatalog } from "@/features/dashboard/components/exam-catalog";
 import { LiveSessionsPanel } from "@/features/dashboard/components/live-sessions-panel";
-import { dashboardQueries } from "@/features/dashboard/queries/queries";
+import { EXAMINER_POLL_MS, dashboardQueries } from "@/features/dashboard/queries/queries";
 import { createExam } from "@/features/exams/api/exam-api";
 import {
   CheckboxSetting,
@@ -134,7 +134,13 @@ export function ExaminerDashboardPage() {
   const navigate = useNavigate();
   const { safe } = useMotionSafe();
   const { user } = useAuth();
-  const dashboardQuery = useQuery(dashboardQueries.examiner());
+  // Independent queries: the exam list renders as soon as it arrives instead of waiting on
+  // the (slower) KPI aggregation. Live sessions load themselves in `LiveSessionsPanel`.
+  const summaryQuery = useQuery(dashboardQueries.examinerSummary());
+  const examsQuery = useQuery({
+    ...dashboardQueries.examinerExams(),
+    refetchInterval: EXAMINER_POLL_MS,
+  });
   const [showCreate, setShowCreate] = useState(false);
   const [form, setForm] = useState<CreateExamForm>(EMPTY_FORM);
   const [createError, setCreateError] = useState<string | null>(null);
@@ -146,8 +152,8 @@ export function ExaminerDashboardPage() {
   });
   const categoriesQuery = useQuery(dashboardQueries.categories(true));
 
-  const summary = dashboardQuery.data?.summary ?? null;
-  const exams = dashboardQuery.data?.exams ?? [];
+  const summary = summaryQuery.data ?? null;
+  const exams = examsQuery.data ?? [];
   const departments = departmentsQuery.data ?? [];
   const departmentsLoading = departmentsQuery.isLoading;
   const categories = categoriesQuery.data ?? [];
@@ -155,11 +161,11 @@ export function ExaminerDashboardPage() {
   // `isLoading` is true only for the first fetch with nothing cached, so the
   // lists show a spinner until the server has actually answered - and "no exams"
   // is only ever claimed after that.
-  const loading = dashboardQuery.isLoading;
+  const examsLoading = examsQuery.isLoading;
   const loadError =
-    dashboardQuery.error != null
-      ? formatApiError(dashboardQuery.error, "Could not load exams")
-      : null;
+    examsQuery.error != null ? formatApiError(examsQuery.error, "Could not load exams") : null;
+  // KPI cards otherwise sit on "-", indistinguishable from still loading.
+  const summaryFailed = summaryQuery.error != null && !summary;
 
   const selectedDepartment = departments.find((d) => d.id === form.department_id);
   const codePreview = selectedDepartment
@@ -290,7 +296,13 @@ export function ExaminerDashboardPage() {
             accent="monitoring"
             label="Active sessions"
             value={summary ? String(summary.active_sessions) : "-"}
-            hint={summary ? `${summary.total_sessions} total` : undefined}
+            hint={
+              summary
+                ? `${summary.total_sessions} total`
+                : summaryFailed
+                  ? "Unavailable"
+                  : undefined
+            }
             icon={Activity}
           />,
           <StatCard
@@ -299,7 +311,7 @@ export function ExaminerDashboardPage() {
             accent="exams"
             label="Behavior events"
             value={summary ? String(summary.behavior_events) : "-"}
-            hint="CV pipeline"
+            hint={summaryFailed ? "Unavailable" : "CV pipeline"}
             icon={BarChart3}
           />,
           <StatCard
@@ -307,7 +319,7 @@ export function ExaminerDashboardPage() {
             className="h-full"
             label="Unresolved alerts"
             value={summary ? String(summary.unresolved_alerts) : "-"}
-            hint="Needs review"
+            hint={summaryFailed ? "Unavailable" : "Needs review"}
             icon={AlertTriangle}
             tone="warning"
           />,
@@ -317,7 +329,11 @@ export function ExaminerDashboardPage() {
             label="Average score"
             value={summary?.average_score != null ? `${summary.average_score.toFixed(1)}%` : "-"}
             hint={
-              summary?.pass_rate != null ? `Pass rate ${summary.pass_rate.toFixed(0)}%` : undefined
+              summary?.pass_rate != null
+                ? `Pass rate ${summary.pass_rate.toFixed(0)}%`
+                : summaryFailed
+                  ? "Unavailable"
+                  : undefined
             }
             icon={TrendingUp}
             tone="success"
@@ -333,9 +349,9 @@ export function ExaminerDashboardPage() {
         <ExamCatalog
           view="active"
           exams={exams}
-          loading={loading}
+          loading={examsLoading}
           error={loadError}
-          onRetry={() => void dashboardQuery.refetch()}
+          onRetry={() => void examsQuery.refetch()}
           onCreate={() => setShowCreate(true)}
         />
 

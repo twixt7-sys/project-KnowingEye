@@ -19,21 +19,19 @@ export const STUDENT_EXAMS_POLL_MS = 30_000;
 export const EXAMINER_POLL_MS = 30_000;
 
 export const dashboardQueries = {
-  examiner: () => ({
-    queryKey: dashboardKeys.examiner(),
-    queryFn: async () => {
-      const [summary, exams, alerts] = await Promise.all([
-        apiClient.getReportSummary(),
-        apiClient.getExams(),
-        apiClient.listAlerts({ resolved: false }),
-      ]);
-      return { summary, exams, recentAlerts: alerts.slice(0, 8) };
-    },
+  /**
+   * The examiner dashboard loads its parts as independent queries rather than one
+   * `Promise.all`: a combined query only resolves when its slowest request does, so the
+   * slow KPI aggregation held back the exam list that is ready in a fraction of the time.
+   */
+  examinerSummary: () => ({
+    queryKey: dashboardKeys.examinerSummary(),
+    queryFn: () => apiClient.getReportSummary(),
     refetchInterval: EXAMINER_POLL_MS,
   }),
   /**
-   * One page of live sessions; the server does the paging. Kept out of `examiner()` so
-   * turning a page refetches only this list, not the KPIs and the whole exam catalog.
+   * One page of live sessions; the server does the paging. Separate from the summary and
+   * the exam catalog so turning a page refetches only this list.
    */
   liveSessions: (params: LiveSessionParams) => ({
     queryKey: dashboardKeys.liveSessions(params),

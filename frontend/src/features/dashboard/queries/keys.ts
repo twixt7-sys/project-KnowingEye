@@ -1,6 +1,6 @@
 export const dashboardKeys = {
   all: ["dashboard"] as const,
-  examiner: () => [...dashboardKeys.all, "examiner"] as const,
+  examinerSummary: () => [...dashboardKeys.all, "examiner-summary"] as const,
   examinerExams: () => [...dashboardKeys.all, "examiner-exams"] as const,
   liveSessions: (params: Record<string, unknown>) =>
     [...dashboardKeys.all, "live-sessions", params] as const,
