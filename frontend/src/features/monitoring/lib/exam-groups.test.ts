@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import type { SessionReportRow } from "@/core/config/api";
 
-import { groupSessionsByExam, parseExamParam } from "./exam-groups";
+import { formatStarted, groupSessionsByExam, parseExamParam } from "./exam-groups";
 
 function row(over: Partial<SessionReportRow>): SessionReportRow {
   return {
@@ -76,5 +76,37 @@ describe("parseExamParam", () => {
     for (const bad of [null, "", "abc", "0", "-3", "1.5"]) {
       expect(parseExamParam(bad)).toBeNull();
     }
+  });
+});
+
+describe("formatStarted", () => {
+  // Local-time dates, so the same-day comparison holds in any timezone.
+  const now = new Date(2026, 11, 19, 16, 0);
+  const at = (y: number, m: number, d: number, h: number, min: number) =>
+    new Date(y, m, d, h, min).toISOString();
+  const timeOf = (iso: string) =>
+    new Date(iso).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+
+  it("shows only the time for a session that started today", () => {
+    const iso = at(2026, 11, 19, 7, 26);
+    expect(formatStarted(iso, now)).toBe(timeOf(iso));
+  });
+
+  it("adds the date for a session left open from an earlier day", () => {
+    const iso = at(2026, 11, 18, 19, 26);
+    const out = formatStarted(iso, now) ?? "";
+    expect(out).toContain("Dec");
+    expect(out).toContain("18");
+    expect(out).toContain(timeOf(iso));
+    expect(out).not.toContain("2026");
+  });
+
+  it("adds the year too when it started in an earlier year", () => {
+    expect(formatStarted(at(2025, 11, 30, 9, 5), now)).toContain("2025");
+  });
+
+  it("returns null for a missing or unreadable timestamp", () => {
+    expect(formatStarted(null, now)).toBeNull();
+    expect(formatStarted("not a date", now)).toBeNull();
   });
 });
