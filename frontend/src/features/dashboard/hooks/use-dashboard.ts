@@ -23,6 +23,8 @@ export function useDashboard(pollMs = 30_000) {
     loading: summary.isLoading || exams.isLoading || sessions.isLoading,
     error:
       failure instanceof ApiError ? failure.detail() : failure ? formatApiError(failure) : null,
-    reload: () => Promise.all([summary.refetch(), exams.refetch(), sessions.refetch()]),
+    reload: async () => {
+      await Promise.all([summary.refetch(), exams.refetch(), sessions.refetch()]);
+    },
   };
 }

@@ -170,6 +170,8 @@ export function ExaminerDashboardPage() {
   const loadError =
     examsQuery.error != null ? formatApiError(examsQuery.error, "Could not load exams") : null;
   const sessionsError = sessionsQuery.error != null;
+  // KPI cards otherwise sit on "-", indistinguishable from still loading.
+  const summaryFailed = summaryQuery.error != null && !summary;
 
   const selectedDepartment = departments.find((d) => d.id === form.department_id);
   const codePreview = selectedDepartment
@@ -300,7 +302,13 @@ export function ExaminerDashboardPage() {
             accent="monitoring"
             label="Active sessions"
             value={summary ? String(summary.active_sessions) : "-"}
-            hint={summary ? `${summary.total_sessions} total` : undefined}
+            hint={
+              summary
+                ? `${summary.total_sessions} total`
+                : summaryFailed
+                  ? "Unavailable"
+                  : undefined
+            }
             icon={Activity}
           />,
           <StatCard
@@ -309,7 +317,7 @@ export function ExaminerDashboardPage() {
             accent="exams"
             label="Behavior events"
             value={summary ? String(summary.behavior_events) : "-"}
-            hint="CV pipeline"
+            hint={summaryFailed ? "Unavailable" : "CV pipeline"}
             icon={BarChart3}
           />,
           <StatCard
@@ -317,7 +325,7 @@ export function ExaminerDashboardPage() {
             className="h-full"
             label="Unresolved alerts"
             value={summary ? String(summary.unresolved_alerts) : "-"}
-            hint="Needs review"
+            hint={summaryFailed ? "Unavailable" : "Needs review"}
             icon={AlertTriangle}
             tone="warning"
           />,
@@ -327,7 +335,11 @@ export function ExaminerDashboardPage() {
             label="Average score"
             value={summary?.average_score != null ? `${summary.average_score.toFixed(1)}%` : "-"}
             hint={
-              summary?.pass_rate != null ? `Pass rate ${summary.pass_rate.toFixed(0)}%` : undefined
+              summary?.pass_rate != null
+                ? `Pass rate ${summary.pass_rate.toFixed(0)}%`
+                : summaryFailed
+                  ? "Unavailable"
+                  : undefined
             }
             icon={TrendingUp}
             tone="success"

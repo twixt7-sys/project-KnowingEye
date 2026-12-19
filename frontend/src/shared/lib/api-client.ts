@@ -59,6 +59,11 @@ function notifyForbidden() {
 const LIST_ALL_PAGE_SIZE = 100;
 /** Backstop so a misbehaving `next` link can never loop forever. */
 const LIST_ALL_MAX_PAGES = 50;
+/**
+ * Pages in flight at once. Bounded because the API sits behind a small database
+ * connection pool: a long list must not fan out into dozens of simultaneous requests.
+ */
+const LIST_ALL_CONCURRENCY = 4;
 
 class ApiClient {
   constructor(public baseURL: string) {}
@@ -72,7 +77,7 @@ class ApiClient {
    * returned as they come.
    *
    * Page 1 reports the total `count`, so the remaining pages are requested
-   * together instead of one round trip after another. `next` stays the source
+   * a few at a time instead of one round trip after another. `next` stays the source
    * of truth: if the count was short, the loop below keeps following it.
    */
   private async listAll<T>(
@@ -93,9 +98,22 @@ class ApiClient {
       Math.max(2, Math.ceil((first.count ?? 0) / LIST_ALL_PAGE_SIZE)),
       LIST_ALL_MAX_PAGES,
     );
-    const rest = await Promise.all(
-      Array.from({ length: lastPage - 1 }, (_, i) => fetchPage(i + 2)),
-    );
+    const rest: (PaginatedResponse<T> | T[])[] = [];
+    let nextPage = 2;
+    let failed = false;
+    const worker = async () => {
+      while (!failed && nextPage <= lastPage) {
+        const page = nextPage;
+        nextPage += 1;
+        try {
+          rest[page - 2] = await fetchPage(page);
+        } catch (err) {
+          failed = true;
+          throw err;
+        }
+      }
+    };
+    await Promise.all(Array.from({ length: Math.min(LIST_ALL_CONCURRENCY, lastPage - 1) }, worker));
     let last: PaginatedResponse<T> | T[] = first;
     for (const data of rest) {
       items.push(...(Array.isArray(data) ? data : (data.results ?? [])));

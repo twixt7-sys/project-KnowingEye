@@ -151,6 +151,32 @@ describe("ApiClient list endpoints", () => {
     expect(peak).toBe(2);
   });
 
+  it("getExams never has more than a few pages in flight and keeps page order", async () => {
+    let inFlight = 0;
+    let peak = 0;
+    const fetchMock = vi.fn(async (input: RequestInfo | URL) => {
+      const page = Number(new URL(String(input)).searchParams.get("page"));
+      inFlight += 1;
+      peak = Math.max(peak, inFlight);
+      await new Promise((resolve) => setTimeout(resolve, 5 + (page % 3) * 4));
+      inFlight -= 1;
+      return jsonResponse({
+        count: 1200,
+        next: page < 12 ? "more" : null,
+        previous: null,
+        results: [{ id: page }],
+      });
+    });
+    vi.stubGlobal("fetch", fetchMock);
+
+    const exams = await apiClient.getExams();
+
+    expect(exams.map((e) => e.id)).toEqual(Array.from({ length: 12 }, (_, i) => i + 1));
+    expect(fetchMock).toHaveBeenCalledTimes(12);
+    expect(peak).toBeLessThanOrEqual(4);
+    expect(peak).toBeGreaterThan(1);
+  });
+
   it("getExams keeps following `next` if the reported count was too low", async () => {
     const fetchMock = vi.fn(async (input: RequestInfo | URL) => {
       const page = Number(new URL(String(input)).searchParams.get("page"));
