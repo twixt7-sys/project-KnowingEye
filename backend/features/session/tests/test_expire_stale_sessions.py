@@ -10,6 +10,7 @@ from unittest import mock
 
 from django.contrib.auth import get_user_model
 from django.core.management import call_command
+from django.core import mail
 from django.core.management.base import CommandError
 from django.test import override_settings
 from django.utils import timezone
@@ -100,6 +101,40 @@ class ExpireStaleSessionsTests(_SessionFactoryMixin, APITestCase):
         self.assertIsNotNone(stale.submitted_at)
         log = SessionLog.objects.get(session=stale, event_type=SessionLog.EventType.SUBMITTED)
         self.assertEqual(log.details["source"], "auto_timeout")
+
+    @override_settings(SESSION_AUTO_SUBMIT_EMAIL_GRACE_MINUTES=60)
+    def test_recently_timed_out_session_emails_the_examinee(self):
+        recent = self.make_session(
+            status_=ExamSession.Status.IN_PROGRESS,
+            elapsed=timedelta(minutes=EXAM_MINUTES + 5),
+        )
+
+        expire_stale_sessions()
+
+        recent.refresh_from_db()
+        self.assertEqual(recent.status, ExamSession.Status.COMPLETED)
+        self.assertEqual([m.to for m in mail.outbox], [[recent.user.email]])
+        log = SessionLog.objects.get(session=recent, event_type=SessionLog.EventType.SUBMITTED)
+        self.assertTrue(log.details["email_sent"])
+
+    @override_settings(SESSION_AUTO_SUBMIT_EMAIL_GRACE_MINUTES=60)
+    def test_long_overdue_session_is_graded_without_an_email(self):
+        # Ended 19 days ago, like a session left open since Nov 30.
+        stale = self.make_session(
+            status_=ExamSession.Status.IN_PROGRESS,
+            elapsed=timedelta(days=19, minutes=EXAM_MINUTES),
+        )
+
+        result = expire_stale_sessions()
+
+        self.assertEqual((result.expired, result.failed), (1, 0))
+        stale.refresh_from_db()
+        self.assertEqual(stale.status, ExamSession.Status.COMPLETED)
+        self.assertIsNotNone(stale.percentage_score)
+        self.assertEqual(mail.outbox, [])
+        log = SessionLog.objects.get(session=stale, event_type=SessionLog.EventType.SUBMITTED)
+        self.assertEqual(log.details["source"], "auto_timeout")
+        self.assertFalse(log.details["email_sent"])
 
     def test_in_progress_session_with_time_left_is_left_alone(self):
         live = self.make_session(

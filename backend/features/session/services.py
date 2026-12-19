@@ -158,7 +158,14 @@ def expire_session_if_timed_out(
     if not session.is_expired():
         return False
 
-    if auto_submit_expired_session(session, ip_address=ip_address):
+    # A "your results are ready" email is only useful close to the end of the
+    # exam. A session closed long afterwards (nobody was sweeping, or the
+    # examinee never came back) is still graded, but not announced.
+    end_at = session.timed_end_at
+    overdue = (timezone.now() - end_at).total_seconds() if end_at else 0
+    notify = overdue <= settings.SESSION_AUTO_SUBMIT_EMAIL_GRACE_MINUTES * 60
+
+    if auto_submit_expired_session(session, ip_address=ip_address, notify=notify):
         return True
 
     session.status = ExamSession.Status.EXPIRED

@@ -98,6 +98,11 @@ live candidate, so this must run on a schedule in production. The monitoring
 and summary endpoints also run the same sweep before they answer, so the page
 stays correct between scheduled runs.
 
+Auto-submitting a timed-out attempt emails the examinee "results are ready" only
+when it happens within `SESSION_AUTO_SUBMIT_EMAIL_GRACE_MINUTES` (default 60) of
+the deadline. A session closed later than that, such as one found stale weeks
+after its exam, is still graded but no email is sent.
+
 Railway (dashboard only - Config as Code is deprecated, so new services cannot
 use a railway.json): add a second service from this repo with the same
 `backend` root directory and Dockerfile, then under Settings set

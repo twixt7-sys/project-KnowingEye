@@ -325,6 +325,13 @@ SEED_ADMIN = {
 # because its exam clock is frozen. Past this many minutes in one pause it is
 # expired. 0 disables the cap.
 SESSION_PAUSE_MAX_MINUTES = int(decouple_config("SESSION_PAUSE_MAX_MINUTES", default="120"))
+# A timed-out attempt is auto-submitted and graded. The examinee is emailed
+# "results are ready" only if that happens within this many minutes of the
+# attempt's deadline; closing one later (a stale session found by the sweep)
+# grades it silently.
+SESSION_AUTO_SUBMIT_EMAIL_GRACE_MINUTES = int(
+    decouple_config("SESSION_AUTO_SUBMIT_EMAIL_GRACE_MINUTES", default="60")
+)
 
 # OTP / email verification (Directive Area 01 - "Registration & verification").
 # Environment-overridable so a longer TTL or lower attempt cap can be tuned
