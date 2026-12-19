@@ -69,3 +69,66 @@ class BehaviorAPITests(APITestCase):
         self.client.force_authenticate(user=self.examinee)
         response = self.client.get(f"/api/behavior/logs/?session={self.session.id}")
         self.assertEqual(response.status_code, status.HTTP_200_OK)
+
+
+class AlertPermissionTests(APITestCase):
+    """Regression tests for DEF-006: only ``behavior.resolve`` holders may clear alerts."""
+
+    def setUp(self):
+        self.admin = User.objects.create_user(
+            username="admin_alert", email="admin_alert@test.local",
+            password="TestPass123!", role=User.Role.ADMIN,
+        )
+        self.examinee = User.objects.create_user(
+            username="student_alert", email="student_alert@test.local",
+            password="TestPass123!", role=User.Role.STUDENT,
+        )
+        exam = Exam.objects.create(
+            title="Alert Exam", description="", duration_minutes=10, passing_score=50,
+            status=Exam.Status.ACTIVE, created_by=self.admin,
+        )
+        self.session = ExamSession.objects.create(exam=exam, user=self.examinee)
+        self.alert = Alert.objects.create(
+            session=self.session, alert_type="no_face", message="Face missing", metric_pct=0.0,
+        )
+        self.url = f"/api/behavior/alerts/{self.alert.id}/"
+
+    def _resolved(self):
+        self.alert.refresh_from_db()
+        return self.alert.resolved
+
+    def test_examinee_cannot_patch_alert_resolved(self):
+        self.client.force_authenticate(user=self.examinee)
+        response = self.client.patch(self.url, {"resolved": True}, format="json")
+        self.assertEqual(response.status_code, status.HTTP_405_METHOD_NOT_ALLOWED)
+        self.assertFalse(self._resolved())
+
+    def test_admin_cannot_use_generic_patch_either(self):
+        self.client.force_authenticate(user=self.admin)
+        response = self.client.patch(self.url, {"resolved": True}, format="json")
+        self.assertEqual(response.status_code, status.HTTP_405_METHOD_NOT_ALLOWED)
+        self.assertFalse(self._resolved())
+
+    def test_examinee_cannot_use_resolve_action(self):
+        self.client.force_authenticate(user=self.examinee)
+        response = self.client.post(f"{self.url}resolve/")
+        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
+        self.assertFalse(self._resolved())
+
+    def test_examinee_cannot_use_resolve_all(self):
+        self.client.force_authenticate(user=self.examinee)
+        response = self.client.post("/api/behavior/alerts/resolve_all/", {"session": str(self.session.id)}, format="json")
+        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
+        self.assertFalse(self._resolved())
+
+    def test_examinee_cannot_delete_alert(self):
+        self.client.force_authenticate(user=self.examinee)
+        response = self.client.delete(self.url)
+        self.assertEqual(response.status_code, status.HTTP_405_METHOD_NOT_ALLOWED)
+        self.assertTrue(Alert.objects.filter(pk=self.alert.pk).exists())
+
+    def test_admin_can_resolve_via_action(self):
+        self.client.force_authenticate(user=self.admin)
+        response = self.client.post(f"{self.url}resolve/")
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertTrue(self._resolved())

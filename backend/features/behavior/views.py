@@ -31,7 +31,10 @@ class AlertViewSet(viewsets.ModelViewSet):
     permission_classes = [IsAuthenticated]
     filter_backends = [DjangoFilterBackend]
     filterset_fields = ["session", "severity", "resolved", "alert_type"]
-    http_method_names = ["get", "patch", "post", "head", "options"]
+    # No generic update: alerts change only through the ``resolve`` / ``resolve_all``
+    # actions below, which enforce ``behavior.resolve``. Allowing PATCH here let an
+    # examinee mark their own alert resolved (DEF-006).
+    http_method_names = ["get", "post", "head", "options"]
 
     def get_queryset(self):
         qs = Alert.objects.select_related("session", "session__user", "session__exam")
