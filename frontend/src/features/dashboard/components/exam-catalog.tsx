@@ -16,7 +16,7 @@ import {
 } from "@/shared/icons";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { motion } from "motion/react";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router";
 
 import { type Exam, apiClient, formatApiError } from "@/core/config/api";
@@ -32,6 +32,10 @@ import {
 import { useCanPreviewExam } from "@/features/exams/hooks/use-can-preview-exam";
 import { examPreviewPath } from "@/features/exams/lib/exam-paths";
 import { useConfirm } from "@/shared/components/common/confirm-dialog";
+import {
+  DataTablePagination,
+  getTotalPages,
+} from "@/shared/components/common/data-table-pagination";
 import { IconAction } from "@/shared/components/common/icon-action";
 import { SectionPanel } from "@/shared/components/layout/section-panel";
 import { EmptyState } from "@/shared/components/patterns/empty-state";
@@ -40,6 +44,7 @@ import { LoadingState } from "@/shared/components/patterns/loading-state";
 import { Button } from "@/shared/components/ui/button";
 import { cn } from "@/shared/components/ui/utils";
 import { useDebounce } from "@/shared/hooks/use-debounce";
+import { usePagination } from "@/shared/hooks/use-pagination";
 import { cardEnterAt, useMotionSafe } from "@/shared/lib/motion";
 import { withProcessing } from "@/shared/lib/processing";
 
@@ -56,6 +61,9 @@ const VIEW_COPY: Record<ExamCatalogView, { title: string; description: string }>
     description: "Closed exams kept for the record. Unarchive one to bring it back.",
   },
 };
+
+// Cards sit two to a row, so every size is even and the last row is never half empty.
+const PAGE_SIZE_OPTIONS = [6, 12, 24] as const;
 
 const ACTIVE_STATUS_CHIPS = ["all", "draft", "active"] as const;
 
@@ -126,6 +134,7 @@ export function ExamCatalog({ view, exams, loading, error, onRetry, onCreate }: 
   const [categoryFilter, setCategoryFilter] = useState<string>("all");
   const [sort, setSort] = useState<string>("-created_at");
   const [actionError, setActionError] = useState<string | null>(null);
+  const { page, pageSize, setPage, setPageSize, resetPage } = usePagination(PAGE_SIZE_OPTIONS[0]);
 
   const copy = VIEW_COPY[view];
   const inView = useMemo(() => exams.filter((e) => belongsToView(e, view)), [exams, view]);
@@ -148,6 +157,25 @@ export function ExamCatalog({ view, exams, loading, error, onRetry, onCreate }: 
     return sortExams(filtered, sort);
   }, [inView, debouncedQuery, statusFilter, categoryFilter, sort]);
 
+  // A new search, filter or sort starts again from the first page. The debounced query is
+  // used so typing doesn't jump pages before the list has actually changed.
+  useEffect(() => {
+    resetPage();
+  }, [debouncedQuery, statusFilter, categoryFilter, sort, view, resetPage]);
+
+  // The list also shrinks without a filter change (archive, delete, a poll that drops an
+  // exam); step back if that leaves the current page past the end.
+  const totalPages = getTotalPages(filteredExams.length, pageSize);
+  const currentPage = Math.min(page, totalPages);
+  useEffect(() => {
+    if (page > totalPages) setPage(totalPages);
+  }, [page, totalPages, setPage]);
+
+  const pageExams = useMemo(
+    () => filteredExams.slice((currentPage - 1) * pageSize, currentPage * pageSize),
+    [filteredExams, currentPage, pageSize],
+  );
+
   const filtersActive =
     debouncedQuery.trim() !== "" || statusFilter !== "all" || categoryFilter !== "all";
 
@@ -155,6 +183,7 @@ export function ExamCatalog({ view, exams, loading, error, onRetry, onCreate }: 
     setQuery("");
     setStatusFilter("all");
     setCategoryFilter("all");
+    resetPage();
   };
 
   /**
@@ -345,7 +374,7 @@ export function ExamCatalog({ view, exams, loading, error, onRetry, onCreate }: 
       ) : (
         <div className="min-h-0 flex-1 overflow-y-auto p-4">
           <div className="grid content-start gap-3 sm:grid-cols-2">
-            {filteredExams.map((exam, index) => (
+            {pageExams.map((exam, index) => (
               <motion.article
                 key={exam.id}
                 {...safe(cardEnterAt(Math.min(index, 8)))}
@@ -437,6 +466,17 @@ export function ExamCatalog({ view, exams, loading, error, onRetry, onCreate }: 
             ))}
           </div>
         </div>
+      )}
+
+      {filteredExams.length > 0 && (
+        <DataTablePagination
+          page={currentPage}
+          pageSize={pageSize}
+          totalCount={filteredExams.length}
+          onPageChange={setPage}
+          onPageSizeChange={setPageSize}
+          pageSizeOptions={PAGE_SIZE_OPTIONS}
+        />
       )}
     </SectionPanel>
   );
