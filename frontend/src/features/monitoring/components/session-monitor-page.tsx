@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
-import { Link, useParams } from "react-router";
+import { Link, useNavigate, useParams } from "react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner";
 import {
   AlertTriangle,
   ArrowLeft,
@@ -11,7 +12,7 @@ import {
   RefreshCw,
 } from "@/shared/icons";
 
-import { formatApiError } from "@/core/config/api";
+import { ApiError, formatApiError } from "@/core/config/api";
 import { useAuth } from "@/core/providers/auth-provider";
 import { resolveAlertsBulk, terminateSession } from "@/features/monitoring/api/monitoring-api";
 import { SessionEvidencePanel } from "@/features/monitoring/components/session-evidence-panel";
@@ -44,7 +45,21 @@ export function SessionMonitorPage() {
   const [error, setError] = useState<string | null>(null);
   const [resolvingGroup, setResolvingGroup] = useState<string | null>(null);
 
-  const reportQuery = useQuery(monitoringQueries.sessionReport(sessionId ?? ""));
+  const navigate = useNavigate();
+  const reportQuery = useQuery({
+    ...monitoringQueries.sessionReport(sessionId ?? ""),
+    // A missing session will not appear on retry; fail fast so we can leave the page.
+    retry: (count, err) => !(err instanceof ApiError && err.status === 404) && count < 1,
+  });
+
+  // Opened from a stale link or notification for a session that no longer exists.
+  const sessionMissing =
+    reportQuery.error instanceof ApiError && reportQuery.error.status === 404;
+  useEffect(() => {
+    if (!sessionMissing) return;
+    toast.info("That session is no longer available");
+    navigate("/monitoring", { replace: true });
+  }, [sessionMissing, navigate]);
 
   useEffect(() => {
     if (!sessionId) return;
