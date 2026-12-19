@@ -41,11 +41,18 @@ export function WorkspaceAlertsBell() {
   // Alerts removed from this view. Read when a poll resolves (not when it starts), so a
   // request in flight during a removal cannot bring the row back.
   const dismissedRef = useRef(new Set<string>());
+  // Refreshes can resolve out of order (mount, open and the 30 s poll overlap). Only a
+  // response newer than the last one applied may change the list or the suppression set.
+  const requestSeqRef = useRef(0);
+  const appliedSeqRef = useRef(0);
 
   const load = async () => {
+    const seq = ++requestSeqRef.current;
     setLoading(true);
     try {
       const rows = await apiClient.listAlerts({ resolved: false });
+      if (seq < appliedSeqRef.current) return;
+      appliedSeqRef.current = seq;
       const serverIds = new Set(rows.map((r) => r.id));
       // The server no longer returns it: nothing left to suppress.
       for (const id of dismissedRef.current) {

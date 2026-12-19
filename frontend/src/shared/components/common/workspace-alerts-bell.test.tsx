@@ -193,6 +193,31 @@ describe("WorkspaceAlertsBell polling", () => {
     expect(row("Grace Hopper")).toBeInTheDocument();
   });
 
+  it("ignores an older refresh that resolves after a newer one", async () => {
+    vi.mocked(apiClient.getSessionReport).mockRejectedValue(new ApiError(404, null));
+    await renderBell();
+    fireEvent.click(row("Ada Lovelace"));
+    await waitFor(() => expect(toast.info).toHaveBeenCalled());
+
+    // Older refresh (still lists A1) is slow; a newer one (server dropped A1) answers first.
+    let releaseOld!: (rows: AlertRow[]) => void;
+    vi.mocked(apiClient.listAlerts)
+      .mockReturnValueOnce(
+        new Promise<AlertRow[]>((resolve) => {
+          releaseOld = resolve;
+        }),
+      )
+      .mockResolvedValueOnce([A2]);
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(30_000); // older refresh starts
+      await vi.advanceTimersByTimeAsync(30_000); // newer refresh starts and resolves
+    });
+    await act(async () => releaseOld([A1, A2]));
+
+    expect(screen.queryAllByRole("button", { name: /Ada Lovelace/ })).toHaveLength(0);
+    expect(screen.getByRole("button", { name: "Notifications, 1 unresolved" })).toBeInTheDocument();
+  });
+
   it("forgets a removal once the server stops returning the alert", async () => {
     vi.mocked(apiClient.getSessionReport).mockRejectedValue(new ApiError(404, null));
     await renderBell();
