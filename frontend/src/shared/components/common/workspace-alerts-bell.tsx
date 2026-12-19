@@ -37,6 +37,7 @@ export function WorkspaceAlertsBell() {
   const [alerts, setAlerts] = useState<AlertRow[]>([]);
   const [loading, setLoading] = useState(false);
   const [checkingId, setCheckingId] = useState<string | null>(null);
+  const [clearing, setClearing] = useState(false);
   const panelRef = useRef<HTMLDivElement>(null);
   // Alerts removed from this view. Read when a poll resolves (not when it starts), so a
   // request in flight during a removal cannot bring the row back.
@@ -86,8 +87,44 @@ export function WorkspaceAlertsBell() {
 
   const count = alerts.length;
 
+  // Resolves exactly the alerts listed in the panel (never a blanket resolve-all, which would
+  // also resolve alerts beyond the 12-row cap that the proctor has not seen).
+  const clearAll = async () => {
+    if (clearing || checkingId || alerts.length === 0) return;
+    const targets = alerts;
+    setClearing(true);
+    try {
+      const results = await Promise.allSettled(targets.map((a) => apiClient.resolveAlert(a.id)));
+      const clearedIds = new Set<string>();
+      let firstError: unknown;
+      results.forEach((result, i) => {
+        // A 404 means the alert is already gone, which is what clearing wanted.
+        if (
+          result.status === "fulfilled" ||
+          (result.reason instanceof ApiError && result.reason.status === 404)
+        ) {
+          clearedIds.add(targets[i].id);
+        } else {
+          firstError ??= result.reason;
+        }
+      });
+      for (const id of clearedIds) dismissedRef.current.add(id);
+      setAlerts((prev) => prev.filter((a) => !clearedIds.has(a.id)));
+      const failed = targets.length - clearedIds.size;
+      if (failed === 0) {
+        toast.success(`Cleared ${clearedIds.size} ${clearedIds.size === 1 ? "alert" : "alerts"}`);
+      } else {
+        toast.error(
+          `Couldn't clear ${failed} of ${targets.length} alerts: ${formatApiError(firstError)}`,
+        );
+      }
+    } finally {
+      setClearing(false);
+    }
+  };
+
   const openAlert = async (alert: AlertRow) => {
-    if (checkingId) return;
+    if (checkingId || clearing) return;
     const who = alert.session_user ?? "Examinee";
     setCheckingId(alert.id);
     let available: boolean;
@@ -133,7 +170,22 @@ export function WorkspaceAlertsBell() {
         <div className="absolute right-0 top-full z-50 mt-2 w-[min(100vw-2rem,22rem)] overflow-hidden rounded-xl border border-border bg-popover shadow-lg">
           <div className="flex items-center justify-between border-b border-border px-4 py-3">
             <p className="text-sm font-semibold">Alerts</p>
-            {loading && <Loader2 className="h-3.5 w-3.5 animate-spin text-muted-foreground" />}
+            <div className="flex items-center gap-3">
+              {loading && <Loader2 className="h-3.5 w-3.5 animate-spin text-muted-foreground" />}
+              {count > 0 && (
+                <button
+                  type="button"
+                  onClick={() => void clearAll()}
+                  disabled={clearing || checkingId !== null}
+                  aria-busy={clearing}
+                  aria-label={`Clear all ${count} ${count === 1 ? "alert" : "alerts"}`}
+                  className="inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-xs font-medium text-primary hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-wait disabled:opacity-60"
+                >
+                  {clearing && <Loader2 className="h-3 w-3 animate-spin" />}
+                  Clear all
+                </button>
+              )}
+            </div>
           </div>
           <div className="max-h-72 overflow-y-auto divide-y divide-border">
             {alerts.length === 0 && !loading && (
@@ -146,7 +198,7 @@ export function WorkspaceAlertsBell() {
                 key={alert.id}
                 type="button"
                 onClick={() => void openAlert(alert)}
-                disabled={checkingId !== null}
+                disabled={checkingId !== null || clearing}
                 aria-busy={checkingId === alert.id}
                 aria-label={`${alert.session_user ?? "Examinee"}, ${alert.alert_type}${
                   alert.exam_title ? `, ${alert.exam_title}` : ""

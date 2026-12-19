@@ -11,7 +11,7 @@ vi.mock("@/core/config/api", async (importOriginal) => {
   const actual = await importOriginal<typeof import("@/core/config/api")>();
   return {
     ...actual,
-    apiClient: { listAlerts: vi.fn(), getSessionReport: vi.fn() },
+    apiClient: { listAlerts: vi.fn(), getSessionReport: vi.fn(), resolveAlert: vi.fn() },
   };
 });
 
@@ -142,6 +142,86 @@ describe("WorkspaceAlertsBell rows", () => {
     expect(row("Ada Lovelace")).toBeEnabled();
     expect(screen.getByRole("button", { name: "Notifications, 2 unresolved" })).toBeInTheDocument();
     expectPath("/home");
+  });
+});
+
+describe("WorkspaceAlertsBell clear all", () => {
+  afterEach(() => {
+    cleanup();
+    vi.clearAllMocks();
+  });
+
+  const clearButton = () => screen.getByRole("button", { name: /^Clear all/ });
+
+  it("resolves every listed alert, empties the panel and resets the badge", async () => {
+    vi.mocked(apiClient.resolveAlert).mockResolvedValue(A1);
+    await renderBell();
+    fireEvent.click(clearButton());
+
+    await waitFor(() => expect(toast.success).toHaveBeenCalledWith("Cleared 2 alerts"));
+    expect(apiClient.resolveAlert).toHaveBeenCalledTimes(2);
+    expect(apiClient.resolveAlert).toHaveBeenCalledWith("a1");
+    expect(apiClient.resolveAlert).toHaveBeenCalledWith("a2");
+    expect(screen.getByText("No unresolved alerts.")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Notifications" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /^Clear all/ })).not.toBeInTheDocument();
+  });
+
+  it("keeps the alerts that failed to resolve and reports the failure", async () => {
+    vi.mocked(apiClient.resolveAlert).mockImplementation((id: string) =>
+      id === "a1" ? Promise.resolve(A1) : Promise.reject(new ApiError(403, null)),
+    );
+    await renderBell();
+    fireEvent.click(clearButton());
+
+    await waitFor(() =>
+      expect(toast.error).toHaveBeenCalledWith(expect.stringContaining("Couldn't clear 1 of 2")),
+    );
+    expect(toast.success).not.toHaveBeenCalled();
+    expect(screen.queryByRole("button", { name: /Ada Lovelace/ })).not.toBeInTheDocument();
+    expect(row("Grace Hopper")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Notifications, 1 unresolved" })).toBeInTheDocument();
+    expect(clearButton()).toBeEnabled();
+  });
+
+  it("treats an already-deleted alert (404) as cleared", async () => {
+    vi.mocked(apiClient.resolveAlert).mockRejectedValue(new ApiError(404, null));
+    await renderBell();
+    fireEvent.click(clearButton());
+
+    await waitFor(() => expect(toast.success).toHaveBeenCalledWith("Cleared 2 alerts"));
+    expect(toast.error).not.toHaveBeenCalled();
+  });
+
+  it("disables the button and rows while clearing, and ignores a second click", async () => {
+    let release!: () => void;
+    vi.mocked(apiClient.resolveAlert).mockImplementation(
+      () =>
+        new Promise<AlertRow>((resolve) => {
+          release = () => resolve(A1);
+        }),
+    );
+    await renderBell();
+    fireEvent.click(clearButton());
+
+    await waitFor(() => expect(clearButton()).toBeDisabled());
+    fireEvent.click(clearButton());
+    expect(row("Ada Lovelace")).toBeDisabled();
+    expect(apiClient.resolveAlert).toHaveBeenCalledTimes(2);
+
+    await act(async () => release());
+  });
+
+  it("does not show the button when there are no alerts", async () => {
+    vi.mocked(apiClient.listAlerts).mockResolvedValue([]);
+    render(
+      <MemoryRouter>
+        <WorkspaceAlertsBell />
+      </MemoryRouter>,
+    );
+    fireEvent.click(screen.getByRole("button", { name: /^Notifications/ }));
+    await screen.findByText("No unresolved alerts.");
+    expect(screen.queryByRole("button", { name: /^Clear all/ })).not.toBeInTheDocument();
   });
 });
 
