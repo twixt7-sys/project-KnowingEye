@@ -8,7 +8,7 @@ import { formatApiError } from "@/core/config/api";
 import { brand } from "@/core/config/brand";
 import { useAuth } from "@/core/providers/auth-provider";
 import { ExamCatalog } from "@/features/dashboard/components/exam-catalog";
-import { dashboardQueries } from "@/features/dashboard/queries/queries";
+import { dashboardQueries, EXAMINER_DASHBOARD_POLL_MS } from "@/features/dashboard/queries/queries";
 import { createExam } from "@/features/exams/api/exam-api";
 import {
   CheckboxSetting,
@@ -136,7 +136,14 @@ export function ExaminerDashboardPage() {
   const navigate = useNavigate();
   const { safe } = useMotionSafe();
   const { user } = useAuth();
-  const dashboardQuery = useQuery(dashboardQueries.examiner());
+  // Three independent queries: the exam list renders as soon as it arrives instead of
+  // waiting on the (slower) KPI aggregation.
+  const summaryQuery = useQuery(dashboardQueries.examinerSummary());
+  const examsQuery = useQuery({
+    ...dashboardQueries.examinerExams(),
+    refetchInterval: EXAMINER_DASHBOARD_POLL_MS,
+  });
+  const sessionsQuery = useQuery(dashboardQueries.examinerSessions());
   const [showCreate, setShowCreate] = useState(false);
   const [form, setForm] = useState<CreateExamForm>(EMPTY_FORM);
   const [createError, setCreateError] = useState<string | null>(null);
@@ -148,9 +155,9 @@ export function ExaminerDashboardPage() {
   });
   const categoriesQuery = useQuery(dashboardQueries.categories(true));
 
-  const summary = dashboardQuery.data?.summary ?? null;
-  const exams = dashboardQuery.data?.exams ?? [];
-  const activeSessions = dashboardQuery.data?.activeSessions ?? [];
+  const summary = summaryQuery.data ?? null;
+  const exams = examsQuery.data ?? [];
+  const activeSessions = sessionsQuery.data ?? [];
   const departments = departmentsQuery.data ?? [];
   const departmentsLoading = departmentsQuery.isLoading;
   const categories = categoriesQuery.data ?? [];
@@ -158,11 +165,11 @@ export function ExaminerDashboardPage() {
   // `isLoading` is true only for the first fetch with nothing cached, so the
   // lists show a spinner until the server has actually answered - and "no exams"
   // is only ever claimed after that.
-  const loading = dashboardQuery.isLoading;
+  const examsLoading = examsQuery.isLoading;
+  const sessionsLoading = sessionsQuery.isLoading;
   const loadError =
-    dashboardQuery.error != null
-      ? formatApiError(dashboardQuery.error, "Could not load exams")
-      : null;
+    examsQuery.error != null ? formatApiError(examsQuery.error, "Could not load exams") : null;
+  const sessionsError = sessionsQuery.error != null;
 
   const selectedDepartment = departments.find((d) => d.id === form.department_id);
   const codePreview = selectedDepartment
@@ -336,9 +343,9 @@ export function ExaminerDashboardPage() {
         <ExamCatalog
           view="active"
           exams={exams}
-          loading={loading}
+          loading={examsLoading}
           error={loadError}
-          onRetry={() => void dashboardQuery.refetch()}
+          onRetry={() => void examsQuery.refetch()}
           onCreate={() => setShowCreate(true)}
         />
 
@@ -361,9 +368,9 @@ export function ExaminerDashboardPage() {
             actionHref="/monitoring"
             actionLabel="Open monitoring"
           >
-            {loading ? (
+            {sessionsLoading ? (
               <LoadingState label="Loading sessions…" />
-            ) : loadError && activeSessions.length === 0 ? (
+            ) : sessionsError && activeSessions.length === 0 ? (
               <EmptyState
                 icon={AlertTriangle}
                 title="Couldn't load sessions"

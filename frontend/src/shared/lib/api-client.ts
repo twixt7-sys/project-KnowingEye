@@ -70,19 +70,42 @@ class ApiClient {
    * silently drops everything past the first page: the 11th exam, department
    * or alert simply never shows up. Unpaginated endpoints (plain arrays) are
    * returned as they come.
+   *
+   * Page 1 reports the total `count`, so the remaining pages are requested
+   * together instead of one round trip after another. `next` stays the source
+   * of truth: if the count was short, the loop below keeps following it.
    */
   private async listAll<T>(
     path: string,
     params: Record<string, QueryParamValue> = {},
   ): Promise<T[]> {
-    const items: T[] = [];
-    for (let page = 1; page <= LIST_ALL_MAX_PAGES; page += 1) {
-      const data = await this.request<PaginatedResponse<T> | T[]>(
+    const fetchPage = (page: number) =>
+      this.request<PaginatedResponse<T> | T[]>(
         `${path}${toQuery({ ...params, page, page_size: LIST_ALL_PAGE_SIZE })}`,
       );
-      if (Array.isArray(data)) return data;
-      items.push(...(data.results ?? []));
-      if (!data.next) break;
+
+    const first = await fetchPage(1);
+    if (Array.isArray(first)) return first;
+    const items: T[] = [...(first.results ?? [])];
+    if (!first.next) return items;
+
+    const lastPage = Math.min(
+      Math.max(2, Math.ceil((first.count ?? 0) / LIST_ALL_PAGE_SIZE)),
+      LIST_ALL_MAX_PAGES,
+    );
+    const rest = await Promise.all(
+      Array.from({ length: lastPage - 1 }, (_, i) => fetchPage(i + 2)),
+    );
+    let last: PaginatedResponse<T> | T[] = first;
+    for (const data of rest) {
+      items.push(...(Array.isArray(data) ? data : (data.results ?? [])));
+      last = data;
+    }
+
+    for (let page = lastPage + 1; page <= LIST_ALL_MAX_PAGES; page += 1) {
+      if (Array.isArray(last) || !last.next) break;
+      last = await fetchPage(page);
+      items.push(...(Array.isArray(last) ? last : (last.results ?? [])));
     }
     return items;
   }

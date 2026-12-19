@@ -375,7 +375,10 @@ class ExamListSerializer(serializers.ModelSerializer):
         return creator.get_full_name() or creator.username
 
     def get_question_count(self, obj):
-        return obj.questions.count()
+        # ``ExamViewSet`` annotates this for list responses; fall back to a query
+        # for any other caller that serializes a plain ``Exam``.
+        annotated = getattr(obj, "_question_count", None)
+        return annotated if annotated is not None else obj.questions.count()
 
     def get_is_open(self, obj):
         from . import services

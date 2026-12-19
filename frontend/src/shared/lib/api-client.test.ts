@@ -123,6 +123,51 @@ describe("ApiClient list endpoints", () => {
     expect(first.searchParams.get("page_size")).toBe("100");
   });
 
+  it("getExams requests the remaining pages together, not one after another", async () => {
+    // 250 exams at 100 per page: pages 2 and 3 must both be in flight before either answers.
+    let inFlight = 0;
+    let peak = 0;
+    const fetchMock = vi.fn(async (input: RequestInfo | URL) => {
+      const page = Number(new URL(String(input)).searchParams.get("page"));
+      inFlight += 1;
+      peak = Math.max(peak, inFlight);
+      await new Promise((resolve) => setTimeout(resolve, 5));
+      inFlight -= 1;
+      const size = page === 3 ? 50 : 100;
+      return jsonResponse({
+        count: 250,
+        next: page < 3 ? "more" : null,
+        previous: page > 1 ? "prev" : null,
+        results: Array.from({ length: size }, (_, i) => ({ id: (page - 1) * 100 + i })),
+      });
+    });
+    vi.stubGlobal("fetch", fetchMock);
+
+    const exams = await apiClient.getExams();
+
+    expect(exams).toHaveLength(250);
+    expect(exams.map((e) => e.id)).toEqual(Array.from({ length: 250 }, (_, i) => i));
+    expect(fetchMock).toHaveBeenCalledTimes(3);
+    expect(peak).toBe(2);
+  });
+
+  it("getExams keeps following `next` if the reported count was too low", async () => {
+    const fetchMock = vi.fn(async (input: RequestInfo | URL) => {
+      const page = Number(new URL(String(input)).searchParams.get("page"));
+      return jsonResponse({
+        count: 100,
+        next: page < 3 ? "more" : null,
+        previous: null,
+        results: [{ id: page }],
+      });
+    });
+    vi.stubGlobal("fetch", fetchMock);
+
+    const exams = await apiClient.getExams();
+
+    expect(exams.map((e) => e.id)).toEqual([1, 2, 3]);
+  });
+
   it("listDepartments passes active_only and accepts an unpaginated array", async () => {
     const fetchMock = vi.fn(async (_input: RequestInfo | URL) => jsonResponse([{ id: 1 }, { id: 2 }]));
     vi.stubGlobal("fetch", fetchMock);
