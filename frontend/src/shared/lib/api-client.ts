@@ -108,6 +108,12 @@ class ApiClient {
         try {
           rest[page - 2] = await fetchPage(page);
         } catch (err) {
+          // Page 1 already worked, so a 404 here is DRF's "Invalid page": the list
+          // shrank after `count` was read. Treat it as the end, not a failed load.
+          if (err instanceof ApiError && err.status === 404) {
+            rest[page - 2] = { count: 0, next: null, previous: null, results: [] };
+            continue;
+          }
           failed = true;
           throw err;
         }

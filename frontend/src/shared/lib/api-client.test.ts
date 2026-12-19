@@ -177,6 +177,41 @@ describe("ApiClient list endpoints", () => {
     expect(peak).toBeGreaterThan(1);
   });
 
+  it("getExams treats a page past the end as empty if the list shrank mid-load", async () => {
+    // Page 1 reports 250 (3 pages) but only 150 exist by the time pages 2-3 are read.
+    const fetchMock = vi.fn(async (input: RequestInfo | URL) => {
+      const page = Number(new URL(String(input)).searchParams.get("page"));
+      if (page === 3) {
+        return new Response(JSON.stringify({ detail: "Invalid page." }), {
+          status: 404,
+          headers: { "Content-Type": "application/json" },
+        });
+      }
+      return jsonResponse({
+        count: 250,
+        next: "more",
+        previous: null,
+        results: Array.from({ length: 100 }, (_, i) => ({ id: (page - 1) * 100 + i })),
+      });
+    });
+    vi.stubGlobal("fetch", fetchMock);
+
+    const exams = await apiClient.getExams();
+
+    expect(exams).toHaveLength(200);
+  });
+
+  it("getExams still fails the load on a non-404 error from a later page", async () => {
+    const fetchMock = vi.fn(async (input: RequestInfo | URL) => {
+      const page = Number(new URL(String(input)).searchParams.get("page"));
+      if (page === 2) return new Response("{}", { status: 500 });
+      return jsonResponse({ count: 250, next: "more", previous: null, results: [{ id: page }] });
+    });
+    vi.stubGlobal("fetch", fetchMock);
+
+    await expect(apiClient.getExams()).rejects.toMatchObject({ status: 500 });
+  });
+
   it("getExams keeps following `next` if the reported count was too low", async () => {
     const fetchMock = vi.fn(async (input: RequestInfo | URL) => {
       const page = Number(new URL(String(input)).searchParams.get("page"));
