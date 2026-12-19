@@ -89,3 +89,23 @@ pip install -r requirements-identity.txt
 ```powershell
 python manage.py expire_stale_sessions
 ```
+
+Closes every open session that has outlived its time: auto-submits in-progress
+attempts past their deadline, expires paused attempts left paused longer than
+`SESSION_PAUSE_MAX_MINUTES` (default 120, 0 = off) and expires idle setup
+sessions. The monitoring page counts anything still `in_progress`/`paused` as a
+live candidate, so this must run on a schedule in production. The monitoring
+and summary endpoints also run the same sweep before they answer, so the page
+stays correct between scheduled runs.
+
+Railway (dashboard only - Config as Code is deprecated, so new services cannot
+use a railway.json): add a second service from this repo with the same
+`backend` root directory and Dockerfile, then under Settings set
+
+- Custom Start Command: `python manage.py expire_stale_sessions`
+- Cron Schedule: `*/5 * * * *`
+- the same environment variables as the web service (database, secret key).
+
+The start command replaces the Dockerfile's `entrypoint.sh`, so the cron
+service does not run migrations. The command exits non-zero if any session
+could not be closed.
