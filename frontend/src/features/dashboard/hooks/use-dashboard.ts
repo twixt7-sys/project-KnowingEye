@@ -4,8 +4,9 @@ import { ApiError, formatApiError } from "@/core/config/api";
 import { dashboardQueries } from "@/features/dashboard/queries/queries";
 
 /**
- * Admin dashboard feature hook: aggregates KPIs, exams, unresolved alerts and
- * live sessions (Objective 6: administrative dashboard).
+ * Admin dashboard feature hook: aggregates KPIs, exams and unresolved alerts
+ * (Objective 6: administrative dashboard). Live sessions are paged separately;
+ * see `dashboardQueries.liveSessions`.
  */
 export function useDashboard(pollMs = 30_000) {
   const query = useQuery({
@@ -17,7 +18,6 @@ export function useDashboard(pollMs = 30_000) {
     summary: query.data?.summary ?? null,
     exams: query.data?.exams ?? [],
     recentAlerts: query.data?.recentAlerts ?? [],
-    activeSessions: query.data?.activeSessions ?? [],
     loading: query.isLoading,
     error:
       query.error instanceof ApiError

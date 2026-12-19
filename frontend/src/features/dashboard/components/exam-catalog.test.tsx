@@ -149,10 +149,7 @@ describe("ExamCatalog active vs archived pages", () => {
     expect(screen.getByText("Exam 3")).toBeInTheDocument();
     expect(screen.queryByText("Exam 1")).not.toBeInTheDocument();
     expect(screen.queryByText("Exam 2")).not.toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Active exams" })).toHaveAttribute(
-      "href",
-      "/examiner",
-    );
+    expect(screen.getByRole("link", { name: "Active exams" })).toHaveAttribute("href", "/examiner");
   });
 
   it("shows an archive-specific empty state when nothing is archived", () => {
@@ -195,5 +192,97 @@ describe("ExamCatalog filters", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Clear filters" }));
     expect(await screen.findByText("Exam 1")).toBeInTheDocument();
+  });
+});
+
+describe("ExamCatalog pagination", () => {
+  // Fifteen drafts, newest first by default: "Exam 15" ... "Exam 1".
+  const many = Array.from({ length: 15 }, (_, i) =>
+    exam(i + 1, { created_at: `2026-09-${String(i + 1).padStart(2, "0")}T00:00:00Z` }),
+  );
+
+  function renderMutable(initial: Exam[]) {
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const ui = (exams: Exam[]) => (
+      <QueryClientProvider client={client}>
+        <MemoryRouter>
+          <ExamCatalog view="active" exams={exams} loading={false} error={null} onRetry={vi.fn()} />
+        </MemoryRouter>
+      </QueryClientProvider>
+    );
+    const utils = render(ui(initial));
+    return { setExams: (exams: Exam[]) => utils.rerender(ui(exams)) };
+  }
+
+  it("shows one page of cards and the range being shown", () => {
+    renderCatalog("active", { exams: many });
+
+    expect(screen.getAllByRole("article")).toHaveLength(6);
+    expect(screen.getByText("Exam 15")).toBeInTheDocument();
+    expect(screen.queryByText("Exam 9")).not.toBeInTheDocument();
+    expect(screen.getByText("Showing 1–6 of 15")).toBeInTheDocument();
+  });
+
+  it("moves to the next page and back", () => {
+    renderCatalog("active", { exams: many });
+
+    fireEvent.click(screen.getByRole("link", { name: "Go to next page" }));
+    expect(screen.getByText("Exam 9")).toBeInTheDocument();
+    expect(screen.queryByText("Exam 15")).not.toBeInTheDocument();
+    expect(screen.getByText("Showing 7–12 of 15")).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("link", { name: "Go to previous page" }));
+    expect(screen.getByText("Exam 15")).toBeInTheDocument();
+  });
+
+  it("shows the short last page", () => {
+    renderCatalog("active", { exams: many });
+
+    fireEvent.click(screen.getByRole("link", { name: "3" }));
+    expect(screen.getAllByRole("article")).toHaveLength(3);
+    expect(screen.getByText("Showing 13–15 of 15")).toBeInTheDocument();
+  });
+
+  it("returns to page 1 when a search narrows the list", async () => {
+    renderCatalog("active", { exams: many });
+    fireEvent.click(screen.getByRole("link", { name: "Go to next page" }));
+    expect(screen.queryByText("Exam 15")).not.toBeInTheDocument();
+
+    fireEvent.change(screen.getByPlaceholderText("Search by title or code…"), {
+      target: { value: "Exam 1" },
+    });
+
+    // "Exam 1" matches 1 and 10-15: seven exams, so page 1 holds six of them.
+    await waitFor(() => expect(screen.getByText("Showing 1–6 of 7")).toBeInTheDocument());
+    expect(screen.getByText("Exam 15")).toBeInTheDocument();
+  });
+
+  it("changes how many cards a page holds and returns to page 1", () => {
+    renderCatalog("active", { exams: many });
+    fireEvent.click(screen.getByRole("link", { name: "Go to next page" }));
+
+    fireEvent.change(screen.getByLabelText("Rows"), { target: { value: "12" } });
+
+    expect(screen.getAllByRole("article")).toHaveLength(12);
+    expect(screen.getByText("Showing 1–12 of 15")).toBeInTheDocument();
+  });
+
+  it("steps back when the exams on the last page go away", () => {
+    const { setExams } = renderMutable(many);
+    fireEvent.click(screen.getByRole("link", { name: "3" }));
+    expect(screen.getByText("Showing 13–15 of 15")).toBeInTheDocument();
+
+    // Archiving or deleting the last three leaves page 3 past the end.
+    setExams(many.slice(3));
+
+    expect(screen.getByText("Showing 7–12 of 12")).toBeInTheDocument();
+    expect(screen.getAllByRole("article")).toHaveLength(6);
+  });
+
+  it("has no pager when there is nothing to page", () => {
+    renderCatalog("active");
+
+    expect(screen.queryByText(/^Showing/)).not.toBeInTheDocument();
+    expect(screen.queryByLabelText("Rows")).not.toBeInTheDocument();
   });
 });

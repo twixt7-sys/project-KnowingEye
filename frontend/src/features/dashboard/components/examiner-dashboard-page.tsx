@@ -8,6 +8,7 @@ import { formatApiError } from "@/core/config/api";
 import { brand } from "@/core/config/brand";
 import { useAuth } from "@/core/providers/auth-provider";
 import { ExamCatalog } from "@/features/dashboard/components/exam-catalog";
+import { LiveSessionsPanel } from "@/features/dashboard/components/live-sessions-panel";
 import { dashboardQueries } from "@/features/dashboard/queries/queries";
 import { createExam } from "@/features/exams/api/exam-api";
 import {
@@ -19,13 +20,10 @@ import {
   toDatetimeLocal,
   toIsoOrNull,
 } from "@/features/exams/schemas/builder-schemas";
-import { IconAction } from "@/shared/components/common/icon-action";
 import { PageShell } from "@/shared/components/layout/page-shell";
 import { SectionPanel } from "@/shared/components/layout/section-panel";
 import { StatCard } from "@/shared/components/layout/stat-card";
-import { EmptyState } from "@/shared/components/patterns/empty-state";
 import { IrisGauge } from "@/shared/components/patterns/iris-gauge";
-import { LoadingState } from "@/shared/components/patterns/loading-state";
 import { Button } from "@/shared/components/ui/button";
 import {
   Dialog,
@@ -150,7 +148,6 @@ export function ExaminerDashboardPage() {
 
   const summary = dashboardQuery.data?.summary ?? null;
   const exams = dashboardQuery.data?.exams ?? [];
-  const activeSessions = dashboardQuery.data?.activeSessions ?? [];
   const departments = departmentsQuery.data ?? [];
   const departmentsLoading = departmentsQuery.isLoading;
   const categories = categoriesQuery.data ?? [];
@@ -354,63 +351,7 @@ export function ExaminerDashboardPage() {
             </div>
           </SectionPanel>
 
-          <SectionPanel
-            fill
-            title="Live sessions"
-            description="Examinees currently in progress."
-            actionHref="/monitoring"
-            actionLabel="Open monitoring"
-          >
-            {loading ? (
-              <LoadingState label="Loading sessions…" />
-            ) : loadError && activeSessions.length === 0 ? (
-              <EmptyState
-                icon={AlertTriangle}
-                title="Couldn't load sessions"
-                description="Live sessions will appear here once the dashboard reloads."
-              />
-            ) : activeSessions.length === 0 ? (
-              <EmptyState
-                icon={Activity}
-                title="No live sessions"
-                description="When an examinee starts a monitored exam, their session appears here."
-              />
-            ) : (
-              <div className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto p-3">
-                {activeSessions.map((s) => {
-                  const name = s.user_full_name || s.user;
-                  return (
-                    <div
-                      key={s.id}
-                      className="flex items-center gap-3 rounded-xl bg-card px-3 py-2.5 shadow-sm ring-1 ring-border/50 transition-shadow hover:shadow-md"
-                    >
-                      <span className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-secondary/15 text-sm font-bold text-secondary">
-                        {(name?.[0] ?? "?").toUpperCase()}
-                        <span className="live-dot absolute -right-1 -top-1 !h-2 !w-2" aria-hidden />
-                      </span>
-                      <div className="min-w-0 flex-1">
-                        <p className="truncate text-sm font-medium">{name}</p>
-                        <p className="truncate text-xs text-muted-foreground">{s.exam_title}</p>
-                      </div>
-                      <span
-                        className="shrink-0 rounded-full bg-muted px-2 py-0.5 font-mono text-[0.65rem] tabular-nums text-muted-foreground"
-                        title="Behavior events"
-                      >
-                        {s.behavior_event_count} ev
-                      </span>
-                      <IconAction
-                        label="Inspect session"
-                        icon={Eye}
-                        tone="primary"
-                        to={`/monitoring/${s.id}`}
-                        className="rounded-full"
-                      />
-                    </div>
-                  );
-                })}
-              </div>
-            )}
-          </SectionPanel>
+          <LiveSessionsPanel />
         </div>
       </div>
 
