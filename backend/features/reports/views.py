@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import csv
+import logging
 from io import BytesIO, StringIO
 
 from django.db.models import Avg, Count, F, Q
@@ -26,6 +27,9 @@ from features.session.serializers import (
     ExamSessionDetailSerializer,
     _requester_is_grader,
 )
+
+
+logger = logging.getLogger(__name__)
 
 
 def _session_queryset(user):
@@ -174,6 +178,7 @@ def _serialize_session_rows(sessions):
 @cache_get_response("reports", scope=_report_cache_scope)
 def report_summary(request):
     """GET /api/reports/summary/ - dashboard KPIs for admins/examinees."""
+    _expire_if_listing_open(("in_progress", "paused"))
     sessions = _session_queryset(request.user)
     completed = sessions.filter(status=ExamSession.Status.COMPLETED)
     active = sessions.filter(
@@ -438,6 +443,26 @@ def session_report_pdf(request, session_id):
     return response
 
 
+def _expire_if_listing_open(statuses) -> None:
+    """Run the stale-session sweep when a listing includes open sessions.
+
+    Never lets a failure here break the listing itself.
+    """
+    open_statuses = {
+        ExamSession.Status.SETUP,
+        ExamSession.Status.IN_PROGRESS,
+        ExamSession.Status.PAUSED,
+    }
+    if not open_statuses.intersection(statuses):
+        return
+    from features.session.services import expire_stale_sessions
+
+    try:
+        expire_stale_sessions()
+    except Exception:  # noqa: BLE001
+        logger.exception("stale-session sweep failed before listing sessions")
+
+
 @api_view(["GET"])
 @permission_classes([IsAuthenticated])
 def list_session_reports(request):
@@ -455,6 +480,10 @@ def list_session_reports(request):
         if part.strip()
     ]
     if statuses:
+        # The monitoring page asks for "in_progress,paused" and shows every row
+        # as a live candidate. Close out anything past its time first, so a
+        # session nobody is looking after can't linger there.
+        _expire_if_listing_open(statuses)
         qs = qs.filter(status__in=statuses)
 
     passed = request.query_params.get("passed")

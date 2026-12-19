@@ -320,6 +320,19 @@ SEED_ADMIN = {
     "last_name": decouple_config("SEED_ADMIN_LAST_NAME", default="User"),
 }
 
+# Exam sessions. A proctor-paused attempt that nobody resumes would otherwise
+# stay "paused" (and show as a live candidate on the monitoring page) forever,
+# because its exam clock is frozen. Past this many minutes in one pause it is
+# expired. 0 disables the cap.
+SESSION_PAUSE_MAX_MINUTES = int(decouple_config("SESSION_PAUSE_MAX_MINUTES", default="120"))
+# A timed-out attempt is auto-submitted and graded. The examinee is emailed
+# "results are ready" only if that happens within this many minutes of the
+# attempt's deadline; closing one later (a stale session found by the sweep)
+# grades it silently.
+SESSION_AUTO_SUBMIT_EMAIL_GRACE_MINUTES = int(
+    decouple_config("SESSION_AUTO_SUBMIT_EMAIL_GRACE_MINUTES", default="60")
+)
+
 # OTP / email verification (Directive Area 01 - "Registration & verification").
 # Environment-overridable so a longer TTL or lower attempt cap can be tuned
 # without a code change; defaults match what's documented in Chapter 2.

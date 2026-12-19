@@ -5,6 +5,7 @@ from __future__ import annotations
 import logging
 import random
 from datetime import timedelta
+from typing import NamedTuple
 
 from django.conf import settings
 from django.core.mail import send_mail
@@ -157,7 +158,14 @@ def expire_session_if_timed_out(
     if not session.is_expired():
         return False
 
-    if auto_submit_expired_session(session, ip_address=ip_address):
+    # A "your results are ready" email is only useful close to the end of the
+    # exam. A session closed long afterwards (nobody was sweeping, or the
+    # examinee never came back) is still graded, but not announced.
+    end_at = session.timed_end_at
+    overdue = (timezone.now() - end_at).total_seconds() if end_at else 0
+    notify = overdue <= settings.SESSION_AUTO_SUBMIT_EMAIL_GRACE_MINUTES * 60
+
+    if auto_submit_expired_session(session, ip_address=ip_address, notify=notify):
         return True
 
     session.status = ExamSession.Status.EXPIRED
@@ -177,11 +185,110 @@ def expire_session_if_timed_out(
     return True
 
 
+def expire_paused_session_if_abandoned(
+    session: ExamSession,
+    *,
+    ip_address: str | None = None,
+    max_minutes: int | None = None,
+) -> bool:
+    """Expire a proctor-paused attempt that has sat paused for too long.
+
+    A paused attempt's exam clock is frozen, so it can never time out on its
+    own: without this cap a pause nobody resumes keeps the session open (and
+    counted as live on the monitoring page) indefinitely. The saved responses
+    are kept; the attempt is closed as EXPIRED, not graded. Returns True when
+    the session was expired.
+    """
+    if session.status != ExamSession.Status.PAUSED or not session.paused_at:
+        return False
+    if max_minutes is None:
+        max_minutes = settings.SESSION_PAUSE_MAX_MINUTES
+    if max_minutes <= 0:
+        return False
+
+    now = timezone.now()
+    paused_for = (now - session.paused_at).total_seconds()
+    if paused_for <= max_minutes * 60:
+        return False
+
+    # Close the running pause out first so the recorded totals add up, the
+    # same way a terminate does.
+    folded = session.fold_pause(now)
+    session.status = ExamSession.Status.EXPIRED
+    session.submitted_at = now
+    session.save(
+        update_fields=[
+            "status",
+            "submitted_at",
+            "paused_at",
+            "paused_total_seconds",
+            "pause_reason",
+        ]
+    )
+
+    SessionLog.objects.create(
+        session=session,
+        event_type=SessionLog.EventType.EXPIRED,
+        ip_address=ip_address,
+        details={
+            "reason": "pause_timeout",
+            "paused_seconds": folded,
+            "max_minutes": max_minutes,
+        },
+    )
+    # The examinee's screen and any proctor tile should react at once.
+    broadcast_session_state(session)
+    return True
+
+
 def ensure_active_session(session: ExamSession, *, ip_address: str | None = None) -> bool:
     """Expire if timed out; return True if proctoring/exam is still active."""
     expire_setup_session_if_idle(session, ip_address=ip_address)
     expire_session_if_timed_out(session, ip_address=ip_address)
+    expire_paused_session_if_abandoned(session, ip_address=ip_address)
     return session.status in ACTIVE_STATUSES
+
+
+class SweepResult(NamedTuple):
+    """Outcome of one expire_stale_sessions() pass."""
+
+    expired: int
+    failed: int
+
+
+def expire_stale_sessions() -> SweepResult:
+    """Close every open session whose time has run out or whose pause was abandoned.
+
+    Covers setup (idle too long), in-progress (exam time elapsed: auto-submit)
+    and paused (paused past SESSION_PAUSE_MAX_MINUTES). Safe to call from
+    several places at once - the scheduled command and the monitoring
+    endpoints both do: each row is locked and re-read before it is touched,
+    and a row another caller is already working on is skipped. One session
+    that fails to close is logged and does not stop the rest.
+    """
+    candidate_ids = list(
+        ExamSession.objects.filter(status__in=ACTIVE_STATUSES).values_list("pk", flat=True)
+    )
+    expired = failed = 0
+    for pk in candidate_ids:
+        try:
+            with transaction.atomic():
+                session = (
+                    ExamSession.objects.select_for_update(skip_locked=True, of=("self",))
+                    .select_related("exam")
+                    .filter(pk=pk, status__in=ACTIVE_STATUSES)
+                    .first()
+                )
+                if session is None:
+                    continue  # finished, or locked by another caller
+                before = session.status
+                ensure_active_session(session)
+                if session.status != before:
+                    expired += 1
+        except Exception:  # noqa: BLE001 - keep sweeping the others
+            failed += 1
+            logger.exception("could not expire session %s", pk)
+    return SweepResult(expired=expired, failed=failed)
 
 
 def assert_no_other_active_exam(user, exam, *, ip_address: str | None = None) -> None:
