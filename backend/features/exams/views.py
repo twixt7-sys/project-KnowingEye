@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from django.contrib.auth import get_user_model
-from django.db.models import Max
+from django.db.models import Count, Max
 from django.shortcuts import get_object_or_404
 from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework import filters, status, viewsets
@@ -172,10 +172,26 @@ class ExamViewSet(viewsets.ModelViewSet):
     ordering = ["-created_at"]
     exam_service = ExamService()
 
+    @staticmethod
+    def _with_list_relations(qs):
+        """Load everything ``ExamListSerializer`` reads for a row in fixed queries.
+
+        Without this each exam costs ~5 extra queries (creator, home department,
+        category, department set, question count), so a 100-exam page is ~500
+        round trips to the database - the dominant cost of the dashboard load.
+        ``distinct=True`` keeps the count right when a ``?departments=`` filter
+        joins the M2M table.
+        """
+        return qs.select_related("created_by", "department", "category").prefetch_related(
+            "departments"
+        ).annotate(_question_count=Count("questions", distinct=True))
+
     def get_queryset(self):
         """Return exams visible to the requester, prefetching for detail views."""
         qs = self.exam_service.visible_to(self.request.user)
-        if self.action in {"retrieve", "preview"}:
+        if self.action == "list":
+            qs = self._with_list_relations(qs)
+        elif self.action in {"retrieve", "preview"}:
             qs = qs.prefetch_related("questions__attachments")
         return qs
 
@@ -346,7 +362,7 @@ class ExamViewSet(viewsets.ModelViewSet):
         """Exams available to the current examinee with attempt metadata."""
         from .serializers import ExamMineSerializer
 
-        qs = self.exam_service.visible_to(request.user)
+        qs = self._with_list_relations(self.exam_service.visible_to(request.user))
         serializer = ExamMineSerializer(
             qs,
             many=True,

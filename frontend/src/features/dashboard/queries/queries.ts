@@ -12,25 +12,27 @@ import { dashboardKeys } from "@/features/dashboard/queries/keys";
 
 /** How often the examinee's exam list re-checks for newly published or newly opened exams. */
 export const STUDENT_EXAMS_POLL_MS = 30_000;
+/** How often the examiner dashboard's KPIs, exam list and live sessions refresh. */
+export const EXAMINER_DASHBOARD_POLL_MS = 30_000;
 
 export const dashboardQueries = {
-  examiner: () => ({
-    queryKey: dashboardKeys.examiner(),
-    queryFn: async () => {
-      const [summary, exams, alerts, sessions] = await Promise.all([
-        apiClient.getReportSummary(),
-        apiClient.getExams(),
-        apiClient.listAlerts({ resolved: false }),
-        apiClient.listSessionReports({ status: "in_progress,paused", page_size: 50 }),
-      ]);
-      return {
-        summary,
-        exams,
-        recentAlerts: alerts.slice(0, 8),
-        activeSessions: sessions.results,
-      };
-    },
-    refetchInterval: 30_000,
+  /**
+   * The examiner dashboard loads as three independent queries rather than one
+   * `Promise.all`: a combined query only resolves when its slowest request does,
+   * so the slow KPI aggregation held back the exam list that is ready in a
+   * fraction of the time. Each panel now fills in as its own data arrives.
+   */
+  examinerSummary: () => ({
+    queryKey: dashboardKeys.examinerSummary(),
+    queryFn: () => apiClient.getReportSummary(),
+    refetchInterval: EXAMINER_DASHBOARD_POLL_MS,
+  }),
+  /** Examinees currently mid-exam (one page; the dashboard shows the first few). */
+  examinerSessions: () => ({
+    queryKey: dashboardKeys.examinerSessions(),
+    queryFn: async () =>
+      (await apiClient.listSessionReports({ status: "in_progress,paused", page_size: 50 })).results,
+    refetchInterval: EXAMINER_DASHBOARD_POLL_MS,
   }),
   /** Just the exam list, for pages (like the archive) that don't need the dashboard's KPIs. */
   examinerExams: () => ({

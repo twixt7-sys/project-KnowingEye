@@ -1,6 +1,7 @@
 export const dashboardKeys = {
   all: ["dashboard"] as const,
-  examiner: () => [...dashboardKeys.all, "examiner"] as const,
+  examinerSummary: () => [...dashboardKeys.all, "examiner-summary"] as const,
+  examinerSessions: () => [...dashboardKeys.all, "examiner-sessions"] as const,
   examinerExams: () => [...dashboardKeys.all, "examiner-exams"] as const,
   student: () => [...dashboardKeys.all, "student"] as const,
   studentExams: () => [...dashboardKeys.student(), "exams"] as const,
@@ -8,6 +9,5 @@ export const dashboardKeys = {
     [...dashboardKeys.student(), "sessions", params] as const,
   departments: (activeOnly = true) =>
     [...dashboardKeys.all, "departments", { activeOnly }] as const,
-  categories: (activeOnly = true) =>
-    [...dashboardKeys.all, "categories", { activeOnly }] as const,
+  categories: (activeOnly = true) => [...dashboardKeys.all, "categories", { activeOnly }] as const,
 };
