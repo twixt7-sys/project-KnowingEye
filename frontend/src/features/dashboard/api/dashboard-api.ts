@@ -23,3 +23,13 @@ export type CompletedSessionParams = {
 export function fetchCompletedSessions(params: CompletedSessionParams) {
   return apiClient.listSessionReports({ ...params, status: "completed" });
 }
+
+export type LiveSessionParams = {
+  page: number;
+  page_size: number;
+};
+
+/** One page of sessions that are in progress or paused, i.e. still on the examinee's screen. */
+export function fetchLiveSessions(params: LiveSessionParams) {
+  return apiClient.listSessionReports({ ...params, status: "in_progress,paused" });
+}

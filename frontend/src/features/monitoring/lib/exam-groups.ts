@@ -62,3 +62,26 @@ export function parseExamParam(value: string | null): number | null {
   const id = Number(value);
   return Number.isInteger(id) && id > 0 ? id : null;
 }
+
+/**
+ * When an exam's earliest candidate started, for a card's "since ..." line.
+ *
+ * Just the time when it was today; with the date too when it was an earlier day
+ * (and the year when it was an earlier year), so a session left open from
+ * yesterday can't pass for one that started this morning.
+ */
+export function formatStarted(iso: string | null, now: Date = new Date()): string | null {
+  if (!iso) return null;
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return null;
+
+  const time = d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+  if (d.toDateString() === now.toDateString()) return time;
+
+  const date = d.toLocaleDateString([], {
+    month: "short",
+    day: "numeric",
+    ...(d.getFullYear() === now.getFullYear() ? {} : { year: "numeric" }),
+  });
+  return `${date}, ${time}`;
+}
